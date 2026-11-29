@@ -21,7 +21,7 @@ The following files were found in `docs/` on the documentation branch.
 | `IMPLEMENTATION-ROADMAP.md` | Milestone plan M0–M11 exists | Link each milestone to specific documents, routes, tests, and release gates |
 | `ARCHITECTURE.md` | High-level topology and layers | Expand and split into backend and frontend architecture |
 | `DATABASE-SCHEMA.md` | Tables/domains are summarized | Expand into field-level schema, keys, indexes, constraints, retention, and Prisma mapping |
-| `DATABASE-MIGRATIONS.md` | Migration sequence exists | Expand operational, rollback, recovery, and production migration procedures |
+| `DATABASE-MIGRATIONS.md` | Expanded on `docs/architecture-baseline` | 25-section PostgreSQL/Prisma migration operating model: dependency phases, migration governance, preflight/stop conditions, locks and NOT VALID validation, concurrent indexes, resumable backfills, app/worker compatibility, version-pinned Prisma workflow, CI/staging/production rehearsal, failure recovery, forward-fix/restore, evidence, security, product decision gates, and PR template. Proposed workflow only; no migration tooling is claimed as configured. |
 | `API-CONTRACTS.md` | Expanded on `docs/architecture-baseline` | Versioned wire contract, DTO/Zod ownership, response envelopes, auth/scope, serialization, pagination, ETag concurrency, idempotency, async operations, payment/webhook/file transfer, caching, security and contract tests |
 | `FOLDER-STRUCTURE.md` | Expanded on `docs/architecture-baseline` | Canonical current-vs-target repository tree, module ownership, route-to-feature mapping, dependency direction, worker/database boundaries, import restrictions, conditional feature generation, tests and staged migration |
 | `AUTHENTICATION.md` | Expanded authentication and account security specification | Review remaining policy decisions; keep aligned with implementation |
@@ -365,6 +365,13 @@ Completed payment reliability specifications on this branch:
 
 These documents are specifications, not implemented functionality. Reconcile them with `PAYMENT-FLOWS.md`, `FINANCIAL-DOMAIN.md`, `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `API-ROUTES.md`, and `DATABASE-SCHEMA.md` before payment implementation.
 
+### Database migration expansion progress
+
+- Expanded `DATABASE-MIGRATIONS.md` from an ordered phase list into a 25-section operational specification covering migration governance/status, change classification, preflight SQL and stop conditions, PostgreSQL lock/validation strategy, concurrent index failure handling, resumable backfills, mixed web/worker compatibility, CI migration test architecture, staging rehearsal, production execution, unknown outcomes, recovery/forward-fix/restore, post-migration evidence, enum/money/tenant/financial special cases, least-privilege access, policy decision gates and a migration PR template.
+- Clarified that the repository currently has no verified Prisma schema or migration directory and no Prisma dependency; all commands remain target workflow examples.
+- Added an explicit Prisma major-version pinning gate. Prisma ORM 7 command examples are version-specific; verify the exact stable CLI/Client version before implementation and do not mix major-version workflows. Official versioned guidance: [Prisma ORM 7 migration workflow](https://www.prisma.io/docs/orm/v7/prisma-migrate/workflows/development-and-production).
+- Updated the roadmap and README to reflect the expanded migration specification. No database migration was generated or applied.
+
 ### Database schema expansion progress
 
 - Expanded `DATABASE-SCHEMA.md` from an abbreviated entity catalogue into a detailed field-level contract. Added explicit nullability/normalization, timestamps and date semantics, Prisma/PostgreSQL mappings, organization/platform authorization separation, challenge-versus-delivery state separation, listing/application history options, tenancy/agreement fields, versioned rent schedules, immutable invoice/credit-note contracts, payment-attempt intent, allocations/refunds/webhook inbox/settlement, deposits, ledger, reconciliation, expenses, maintenance, notifications, audit, idempotency, outbox/inbox, and later SaaS subscription/support tables.
@@ -374,6 +381,10 @@ These documents are specifications, not implemented functionality. Reconcile the
 - Expanded `DATABASE-CONSTRAINTS.md` to 839 lines with a schema-alignment addendum: exact field names, nullable email and provider identity uniqueness, provider merchant-account scoping, invoice number/billing-key uniqueness, invoice line uniqueness, organization-scoped composite-FK patterns, row-local checks, transaction/locking requirements for allocations/refunds/deposits, reversal integrity, balanced per-currency journals, immutable financial records, and a migration verification checklist.
 - Updated `DATABASE-SCHEMA.md` to add the matching invoice `billing_key`, provider-account keys, allocation currency, provider-scoped refund identity, and deposit reversal reference. Updated the README index.
 - Remaining before implementation: resolve open policy decisions, complete the full composite-FK inventory against final Prisma models, then generate and test migrations and two-connection concurrency cases against real PostgreSQL. These documents remain proposed specifications, not deployed constraints.
+
+## Next recommended authoring task
+
+Reconcile `BUSINESS-RULES.md` against `PRD.md`, `STATE-MACHINES.md`, `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, and the payment documents. Focus on resolving contradictions and making each business invariant traceable to its owning use case, authorization guard, database enforcement, emitted event, and test. Expand the existing file; do not create a duplicate business-rules document.
 
 ## Next recommended authoring task
 
