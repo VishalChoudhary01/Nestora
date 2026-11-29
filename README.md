@@ -55,7 +55,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**Platform admin governance**](docs/ADMIN-GOVERNANCE.md) — privileged grants, MFA/step-up, dual approval, break-glass, support access, suspension, moderation, appeals, audit, and emergency revocation.
 - [**Audit logging and activity history**](docs/AUDIT-LOGGING.md) — attributable organization/platform events, sensitive-read auditing, atomic writes, append-only controls, tamper-evident archives, scoped audit access, retention, and incident investigation.
 - [Authorization](docs/AUTHORIZATION.md)
-- [Security and privacy](docs/SECURITY.md)
+- [**Security engineering specification**](docs/SECURITY.md) — threat model, trust boundaries, identity/session hardening, tenant isolation, API and file security, payment/webhook integrity, secrets, infrastructure, secure SDLC, monitoring, incident response, security tests and production release gates.
 - [**Data lifecycle, retention and privacy operations**](docs/DATA-LIFECYCLE.md) — data inventory, classification, India DPDP phased-readiness, account/organization closure, legal holds, rights requests, anonymization, deletion propagation, processor copies, backup tombstones and retention controls.
 
 ### Financial and operational domains
