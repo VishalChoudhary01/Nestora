@@ -27,7 +27,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [Product requirements overview](docs/PRODUCT-REQUIREMENTS.md) — earlier requirements baseline; PRD is authoritative.
 - [Milestone implementation plan](docs/IMPLEMENTATION-ROADMAP.md)
 - [**Production readiness and release go/no-go checklist**](docs/PRODUCTION-READINESS-CHECKLIST.md) — evidence-based release gates for product scope, identity, tenant isolation, API, data integrity, marketplace, billing, payments, files, workers, security, performance, tests, monitoring, backup/DR, deployment, incident response and sign-off.
-- [**Canonical business rules**](docs/BUSINESS-RULES.md) — domain invariants and edge-case behavior.
+- [**Canonical business rules**](docs/BUSINESS-RULES.md) — 40-section domain rulebook with module/use-case ownership, enforcement and test traceability, end-to-end workflows, cross-document decision gates, and business-rule change checklist.
 - [**State machines and lifecycle transitions**](docs/STATE-MACHINES.md) — states, guards, actors, side effects, retries, and terminal behavior.
 - [**Documentation completion roadmap**](docs/DOCUMENTATION-ROADMAP.md) — current inventory, gaps, required next documents, platform/organization role hierarchy, payment resilience requirements, and authoring order.
 
