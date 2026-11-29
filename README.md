@@ -36,7 +36,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**Backend architecture specification**](docs/BACKEND-ARCHITECTURE.md) — modular monolith boundaries, domain/application/infrastructure layers, request pipeline, server-derived actor context, transaction ownership, provider adapters, outbox/inbox, financial consistency, security, testing and implementation sequence.
 - [Architecture decision record](docs/ADR.md)
 - [Detailed entity relationship diagram](docs/ERD.md)
-- [Database schema specification](docs/DATABASE-SCHEMA.md)
+- [**Database schema specification**](docs/DATABASE-SCHEMA.md) — canonical field-level PostgreSQL/Prisma data dictionary, nullability and type conventions, identity/access, inventory, marketplace, tenancy, billing, payments, ledger, operations, infrastructure records, enum alignment, indexes, relationships and unresolved schema decisions.
 - [**PostgreSQL constraints and integrity specification**](docs/DATABASE-CONSTRAINTS.md) — composite foreign keys, tenancy/rent overlap, allocation/refund limits, balanced ledger, idempotency, and concurrency enforcement.
 - [Database migration plan](docs/DATABASE-MIGRATIONS.md)
 - [**Repository and monorepo folder structure**](docs/FOLDER-STRUCTURE.md) — current starter versus target workspace layout, app/feature/domain/application/infrastructure ownership, Prisma and worker boundaries, import rules, conditional feature generation, tests and staged migration.
