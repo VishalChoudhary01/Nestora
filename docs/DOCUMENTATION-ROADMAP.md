@@ -60,7 +60,7 @@ These documents contain decisions that can materially change the database, autho
 
 | File | Action | Required contents |
 |---|---|---|
-| `BACKEND-ARCHITECTURE.md` | New | Modular monolith boundaries, layers, dependency direction, application use cases, domain services, repositories, adapters, transactions, outbox, worker, error mapping, and module interaction rules |
+| `BACKEND-ARCHITECTURE.md` | Authored on `docs/architecture-baseline` | Modular monolith boundaries, layers, dependency direction, application use cases, domain services, repositories, adapters, transactions, outbox/inbox, worker, error mapping, module interaction rules, security, testing, and implementation sequence |
 | `BUSINESS-RULES.md` | New | Canonical rules and invariants for organizations, properties, listings, applicants, tenants, tenancies, rent, invoices, payments, deposits, expenses, maintenance, and subscriptions |
 | `STATE-MACHINES.md` | New | State diagrams, allowed transitions, guards, actor permissions, side effects, terminal states, retries, cancellation, and audit requirements |
 | `API-ROUTES.md` | New | Complete route inventory with HTTP method, path, DTO, auth requirement, permission key, resource scope, idempotency, rate limits, response, and error codes |
@@ -461,3 +461,10 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Distinguished documentation/target architecture from verified implementation and release evidence.
 - Added capability activation matrix, PASS/FAIL/BLOCKED/N/A semantics, hard NO-GO invariants, evidence requirements, functional/security/financial/operational gates, payment-specific enablement, final sign-off, release record and post-release verification.
 - The checklist is a template, not a claim that the current branch or product is production-ready. Each release must complete it against its exact commit and environment.
+
+
+### Backend architecture specification progress
+
+- Added `BACKEND-ARCHITECTURE.md` on `docs/architecture-baseline`. It defines Nestora's modular-monolith boundaries, inward dependency direction, domain/application/infrastructure separation, module ownership, suggested module layout, server-derived actor context, request pipeline, scoped repository contracts, transaction ownership, financial write path, provider ports/adapters, durable outbox/inbox, idempotency, read models, error handling, audit/observability, caching, security, testing, failure recovery, implementation sequence, and open decisions.
+- The document explicitly distinguishes the proposed target architecture from the inspected root-level Next.js repository. It does not claim that Prisma, Redis, workers, provider integrations, or the proposed module folders are already implemented.
+- Next recommended work: reconcile `BACKEND-ARCHITECTURE.md` with `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, and `API-ROUTES.md`; then expand the canonical schema and route contracts against approved domain decisions.
