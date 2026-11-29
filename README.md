@@ -41,7 +41,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 
 ### Frontend architecture
 - [**Frontend architecture specification**](docs/FRONTEND-ARCHITECTURE.md) — App Router topology with one shared permission-driven organization workspace, public/tenant/platform boundaries, Server/Client Components, server loaders and API use cases, feature ownership, cache isolation, forms, accessibility, security, performance and release verification.
-- [**Frontend state management specification**](docs/FRONTEND-STATE-MANAGEMENT.md) — state ownership, Server Components vs TanStack Query, typed cache keys, user/workspace/tenant isolation, invalidation, mutation retries, optimistic-update boundaries, forms, URL state and Redux Toolkit criteria.
+- [**Frontend state management specification**](docs/FRONTEND-STATE-MANAGEMENT.md) — implementation contracts for typed query-key factories, SSR QueryClient isolation, hydration ownership, security-context epochs, mutation/idempotency lifecycles, invalidation matrices, payment unknown states, form conflicts, URL state, polling, offline boundaries and Redux Toolkit criteria.
 - [**UI routes and navigation specification**](docs/UI-ROUTES-AND-NAVIGATION.md) — public/auth/workspace/tenant/platform route inventory, shared permission-aware workspace navigation, direct-link authorization, redirects, breadcrumbs, responsive navigation, SEO and route-level tests.
 
 ### Security and application contracts
