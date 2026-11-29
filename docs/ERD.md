@@ -213,3 +213,29 @@ erDiagram
 ## 8. Migration readiness
 
 Do not generate production migrations from this ERD alone. Translate each entity into Prisma models, review relation cardinality and onDelete behavior, generate SQL, add custom PostgreSQL constraints, and test all invariants against a real PostgreSQL test database. See DATABASE-MIGRATIONS.md.
+
+
+---
+
+## 9. Schema alignment addendum
+
+The detailed field/type/enum/index contract is maintained in [DATABASE-SCHEMA.md](DATABASE-SCHEMA.md). This ERD remains the logical relationship overview; it does not duplicate the complete data dictionary.
+
+The following clarifications must be reflected in future generated Prisma models and migration SQL:
+
+1. **Identity:** mobile is mandatory per PRD; email is optional until product owner approval changes that requirement. Store a normalized email value only when supplied and use a partial unique index.
+2. **Verification:** phone/email challenge verification state and message-delivery state are independent. Delivery timeout does not mean the challenge is invalid.
+3. **Authorization planes:** organization roles/memberships and platform administrator grants are separate relationship graphs. Platform privileges do not create organization membership.
+4. **Listing history:** a listing is tied to a rental unit; it is not a duplicate property record. Optional listing revision snapshots preserve published content only if product/legal history requires it.
+5. **Tenancy:** occupancy is derived from tenancy intervals. The date boundary convention must be approved before exclusion constraints are finalized.
+6. **Invoice state:** immutable invoice document lifecycle is separate from derived settlement/overdue balance. Credits and allocations affect balance without rewriting issued totals.
+7. **Payment workflow:** payment attempt, confirmed payment, allocation, refund, webhook inbox, and gateway settlement are separate facts. Settlement is not synonymous with capture.
+8. **Multi-invoice checkout:** if one attempt may cover multiple invoices, model intended amounts in `payment_attempt_allocations`; otherwise keep a single invoice intent and explicitly prohibit multi-invoice checkout.
+9. **Ledger:** each ledger entry has one positive amount and a debit/credit side. Do not model both a side enum and duplicate debit/credit amount columns.
+10. **Idempotency:** internal command idempotency records and provider webhook event deduplication are separate concerns with distinct uniqueness scopes.
+11. **Notifications:** user notification, per-channel delivery, and user preference are separate records; provider acceptance is not proof of handset delivery.
+12. **Retention:** account closure, documents, audit and financial history follow DATA-LIFECYCLE.md; avoid destructive cascades.
+
+### Repository implementation status
+
+The documentation branch's root package manifest does not currently include Prisma, and `prisma/schema.prisma` was not found at the expected path during schema review. Therefore the ERD and schema remain target specifications, not generated or verified ORM models.
