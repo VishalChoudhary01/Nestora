@@ -290,7 +290,7 @@ Do not write every document in arbitrary order. Later documents depend on earlie
 | 4 | Expand `AUTHENTICATION.md`; create `VERIFICATION-FLOWS.md`, `ROLE-PERMISSIONS-MATRIX.md`, and `ADMIN-GOVERNANCE.md` | Document identity proof, platform/org role boundaries, and privileged administration; completed as documentation, with policy decisions still open |
 | 5 | Create `PAYMENT-INTEGRATION.md`, `PAYMENT-RESILIENCE-AND-RECOVERY.md`, `WEBHOOKS-AND-IDEMPOTENCY.md`; expand financial/payment docs | Financial correctness must be designed before gateway integration |
 | 6 | Create `FRONTEND-ARCHITECTURE.md`, `UI-ROUTES-AND-NAVIGATION.md`, `FRONTEND-STATE-MANAGEMENT.md`; expand folder structure | Build UI against stable API, states, and permission definitions (frontend architecture, route map, state-management and repository structure specifications authored; implementation migration and folder creation remain) |
-| 7 | Create `BACKGROUND-JOBS.md`, `FILE-STORAGE.md`, `NOTIFICATIONS.md`, `ERROR-HANDLING.md` | Background job/worker architecture authored; file storage, notification policy/provider behavior and error-handling catalogue remain |
+| 7 | Create `BACKGROUND-JOBS.md`, `FILE-STORAGE.md`, `NOTIFICATIONS.md`, `ERROR-HANDLING.md` | Background job/worker and file-storage specifications authored; notification policy/provider behavior and error-handling catalogue remain |
 | 8 | Expand `TESTING.md`, `DEPLOYMENT.md`; create observability, backup/recovery, runbooks | Define production release readiness and recovery |
 | 9 | P2 product documents | Add later capabilities after core lifecycle decisions are stable |
 
@@ -381,3 +381,10 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - `BACKGROUND-JOBS.md` has been authored on `docs/architecture-baseline`. It defines the durable PostgreSQL inbox/outbox and Redis queue relationship, job envelopes and lifecycle, recurring billing, payment/refund jobs, notification/OTP delivery, retry classification, leases, concurrency/fairness, scheduling/time semantics, graceful shutdown, health checks, security, metrics/alerts, failure scenarios, tests and operational runbooks.
 - The document is a target implementation contract. It does not claim that Redis, a worker process, queue processors, schedulers or the described database tables have already been deployed.
 - Next recommended documentation: `FILE-STORAGE.md`, followed by `NOTIFICATIONS.md` and `ERROR-HANDLING.md`.
+
+
+### File storage and document security progress
+
+- `FILE-STORAGE.md` has been authored on `docs/architecture-baseline`. It defines private object storage, upload intent/finalization, quarantine and scanning, MIME/content validation, safe image derivatives, private signed downloads, public listing-media publication, authorization, audit, tenant isolation, retention, deletion, backup/recovery, tests and operational runbooks.
+- The existing logical data model already separates property/unit media, listing media, tenant documents and agreement versions. The new storage specification preserves those ownership and privacy distinctions. A storage key is not an authorization grant, and a valid signed URL is a temporary bearer capability.
+- This is a target contract only; it does not claim a storage provider, bucket, scanner, upload endpoint or lifecycle policy has been deployed. Provider, region, retention periods, malware scanning service and legal retention schedule require approval before production.
