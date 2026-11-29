@@ -52,7 +52,7 @@ These documents contain decisions that can materially change the database, autho
 | `DATABASE-SCHEMA.md` | Expand existing | Every table, column, PostgreSQL type, nullability, default, PK/FK, unique/check constraint, composite tenant FK, index, enum, soft-delete/retention rule, and Prisma mapping |
 | `DATABASE-CONSTRAINTS.md` | New | Organization-scoped composite FKs, one-primary-owner invariant, exclusive tenancy date-range exclusion, invoice uniqueness, payment allocation caps, refund caps, balanced journal enforcement, and concurrency-safe constraints |
 | `DATABASE-MIGRATIONS.md` | Expand existing | Migration dependencies, SQL review, expand/contract, backfills, locks, concurrent indexes, staging rehearsal, production deployment, recovery and forward-fix policy |
-| `DATA-LIFECYCLE.md` | New | PII classification, document retention, account closure, anonymization, deletion/legal hold, audit retention, backup retention, export and correction workflows |
+| `DATA-LIFECYCLE.md` | Authored on `docs/architecture-baseline` | Data inventory/classification, India DPDP phased-readiness, account and organization closure, retention policy model, legal holds, rights requests, anonymization, deletion propagation, processors, backups and verification |
 
 ### P0.2 Backend and domain design
 
