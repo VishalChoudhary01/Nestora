@@ -45,7 +45,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**UI routes and navigation specification**](docs/UI-ROUTES-AND-NAVIGATION.md) — public/auth/workspace/tenant/platform route inventory, shared permission-aware workspace navigation, direct-link authorization, redirects, breadcrumbs, responsive navigation, SEO and route-level tests.
 
 ### Security and application contracts
-- [API contracts](docs/API-CONTRACTS.md)
+- [**API contracts and DTO specification**](docs/API-CONTRACTS.md) — shared `/api/v1` wire conventions, TypeScript/Zod DTO patterns, success/error envelopes, auth and tenant scope, serialization for money/dates, cursor pagination, ETag concurrency, idempotency, async operations, uploads/webhooks, caching, security and contract testing.
 - [**Error handling and failure semantics**](docs/ERROR-HANDLING.md) — canonical error taxonomy and HTTP mapping, safe response details, domain/infrastructure translation, retry rules, payment unknown outcomes, worker/frontend recovery, request correlation and test requirements.
 - [**Complete API route specification**](docs/API-ROUTES.md)
 - [**API business logic and application use cases**](docs/API-BUSINESS-LOGIC.md)
