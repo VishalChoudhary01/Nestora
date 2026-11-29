@@ -20,27 +20,37 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 | Mobile | Later: Expo / React Native using same API |
 | Initial market | India; INR and Asia/Kolkata defaults |
 
-## Documentation
+## Documentation — source of truth
 
-- [Product requirements](docs/PRODUCT-REQUIREMENTS.md)
+### Product and delivery
+- [Product requirements document](docs/PRODUCT-REQUIREMENTS.md)
+- [Milestone implementation plan](docs/IMPLEMENTATION-ROADMAP.md)
+
+### Architecture and data
 - [System architecture](docs/ARCHITECTURE.md)
-- [Architecture decisions (ADR)](docs/ADR.md)
-- [Database schema](docs/DATABASE-SCHEMA.md)
-- [ERD](docs/ERD.md)
-- [Migration plan](docs/DATABASE-MIGRATIONS.md)
+- [Architecture decision record](docs/ADR.md)
+- [Detailed entity relationship diagram](docs/ERD.md)
+- [Database schema specification](docs/DATABASE-SCHEMA.md)
+- [Database migration plan](docs/DATABASE-MIGRATIONS.md)
 - [TypeScript folder structure](docs/FOLDER-STRUCTURE.md)
+
+### Security and application contracts
 - [API contracts](docs/API-CONTRACTS.md)
-- [Authentication and required mobile](docs/AUTHENTICATION.md)
+- [Authentication and required mobile registration](docs/AUTHENTICATION.md)
 - [Authorization](docs/AUTHORIZATION.md)
+- [Security and privacy](docs/SECURITY.md)
+
+### Financial and operational domains
 - [Financial domain](docs/FINANCIAL-DOMAIN.md)
 - [Payment flows](docs/PAYMENT-FLOWS.md)
-- [Security and privacy](docs/SECURITY.md)
-- [Testing](docs/TESTING.md)
-- [Deployment](docs/DEPLOYMENT.md)
-- [Implementation roadmap](docs/IMPLEMENTATION-ROADMAP.md)
+- [Testing strategy](docs/TESTING.md)
+- [Deployment and operations](docs/DEPLOYMENT.md)
+
+### Engineering standards
 - [Engineering standards](docs/ENGINEERING-STANDARDS.md)
+- [Rental SaaS engineering checklist](docs/Engineering%20Standards%20%E2%80%94%20Rental%20SaaS.md)
 
 ## Repository status
-These documents define the approved target architecture and implementation plan. They do not claim that application domains, schema, migrations, integrations, or infrastructure are already implemented.
+These documents define the approved target architecture and implementation plan. They do not claim that application domains, database schema, migrations, integrations, or infrastructure are already implemented.
 
-Update relevant docs and ADRs whenever implementation changes an architectural decision. Code, migration SQL, and tests must agree with documented invariants.
+Update relevant documents and ADRs whenever implementation changes an architectural decision. Code, migration SQL, and tests must agree with documented invariants. If documents conflict, the accepted ADR defines the technical decision; PRD defines product scope; implementation plan defines milestone sequencing and acceptance gates.
