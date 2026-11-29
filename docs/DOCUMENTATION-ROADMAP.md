@@ -32,7 +32,7 @@ The following files were found in `docs/` on the documentation branch.
 | `FINANCIAL-DOMAIN.md` | Invoice/payment/deposit/ledger concepts exist | Specify accounting postings, allocation rules, rounding, adjustments, and reconciliation examples |
 | `SECURITY.md` | Expanded on `docs/architecture-baseline` | Threat model/trust boundaries, identity/session, tenant isolation, API/XSS/CSRF/SSRF, private files, payment/webhook, database, secrets/KMS, infrastructure, secure SDLC, abuse controls, monitoring, privacy, incident response, test strategy and production release gates |
 | `TESTING.md` | Expanded on `docs/architecture-baseline` | 47-section test strategy: domain/application/component/API, PostgreSQL/Prisma, tenant isolation, payment/ledger, worker/webhook, concurrency, failure injection, E2E, frontend cache, accessibility, mutation testing, CI tiers, test platform readiness and ownership |
-| `DEPLOYMENT.md` | Deployment overview exists | Expand environments, CI/CD, migrations, worker rollout, rollback, backups, and disaster recovery |
+| `DEPLOYMENT.md` | Expanded on `docs/architecture-baseline` | 29-section target release/operations specification: Vercel topology, repository reality, environment isolation, branch promotion, connection pooling, version-gated Prisma migration, worker compatibility, secrets, CI/CD, smoke checks, domains/TLS, payments, recurring jobs, observability, rollback, DR, open decisions and implementation sequence |
 | `ENGINEERING-STANDARDS.md` | TypeScript and engineering rules exist | Keep as cross-cutting implementation standard |
 | `PRODUCT-REQUIREMENTS.md` | Earlier requirements overview duplicates part of PRD | Keep temporarily for compatibility; mark PRD as canonical and avoid parallel edits |
 | `Engineering Standards — Rental SaaS.md` | Original engineering note | Consolidate unique rules into `ENGINEERING-STANDARDS.md`, then archive/remove only through a reviewed change |
@@ -431,3 +431,13 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Added API/application harness requirements, deterministic PostgreSQL concurrency recipes, trust-boundary failure-injection matrix and payment/ledger test oracle.
 - Added Playwright browser isolation, frontend cache/session transition tests, accessibility regression contract, targeted mutation testing, suite ownership and test-platform readiness checklist.
 - The testing document remains a target specification. Vitest, Playwright, PostgreSQL/Redis test services, scripts and CI gates must be verified from actual implementation before being marked complete.
+
+
+### Deployment specification expansion progress
+
+- Expanded `DEPLOYMENT.md` from a short deployment overview into a 29-section release and operations specification.
+- Recorded the inspected repository baseline and clearly separated verified files/scripts from target infrastructure that is not yet implemented.
+- Added Vercel deployment topology, preview/staging/production isolation, single production release authority, database connection budgets and a version-gated Prisma migration decision.
+- Added independent worker deployment, message compatibility, graceful shutdown, environment variable/secret inventory, CI/CD gates, smoke checks, domain/TLS, payment enablement, recurring billing and observability requirements.
+- Added rollback/forward-fix policy, disaster recovery coordination, production access controls, open decisions and a sequenced implementation plan.
+- The document remains a target specification. No infrastructure, workflow, credentials or live production deployment was provisioned by this documentation change.
