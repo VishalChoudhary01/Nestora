@@ -61,7 +61,7 @@ These documents contain decisions that can materially change the database, autho
 | File | Action | Required contents |
 |---|---|---|
 | `BACKEND-ARCHITECTURE.md` | Authored on `docs/architecture-baseline` | Modular monolith boundaries, layers, dependency direction, application use cases, domain services, repositories, adapters, transactions, outbox/inbox, worker, error mapping, module interaction rules, security, testing, and implementation sequence |
-| `BUSINESS-RULES.md` | New | Canonical rules and invariants for organizations, properties, listings, applicants, tenants, tenancies, rent, invoices, payments, deposits, expenses, maintenance, and subscriptions |
+| `BUSINESS-RULES.md` | Expanded and reconciled on `docs/architecture-baseline` | 40-section canonical rulebook with rule ownership/use-case map, enforcement/traceability matrix, cross-document reconciliation, required-email alignment with PRD/auth/schema/constraints, end-to-end workflows, API/command invariants, domain event contract, decision register, test contract, and PR checklist. Proposed business contract; product decisions and implementation evidence remain separate. |
 | `STATE-MACHINES.md` | New | State diagrams, allowed transitions, guards, actor permissions, side effects, terminal states, retries, cancellation, and audit requirements |
 | `API-ROUTES.md` | New | Complete route inventory with HTTP method, path, DTO, auth requirement, permission key, resource scope, idempotency, rate limits, response, and error codes |
 | `API-CONTRACTS.md` | Expand existing | Concrete TypeScript DTO examples, Zod schemas, pagination, filters, sorting, optimistic concurrency, serialization, deprecation, and error envelope |
@@ -365,6 +365,14 @@ Completed payment reliability specifications on this branch:
 
 These documents are specifications, not implemented functionality. Reconcile them with `PAYMENT-FLOWS.md`, `FINANCIAL-DOMAIN.md`, `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `API-ROUTES.md`, and `DATABASE-SCHEMA.md` before payment implementation.
 
+### Business rules reconciliation progress
+
+- Expanded the existing `BUSINESS-RULES.md` into a 40-section canonical rulebook. Added ownership/source-of-truth boundaries, required traceability fields, canonical cross-document clarifications, module-to-use-case map, enforcement/evidence/test matrix, ten end-to-end workflows, API/command invariants, committed-domain-event contract, BR-to-state-machine decision crosswalk, rule-family test contract, PR checklist and implementation-readiness criteria.
+- Reconciled identity requirements: PRD and AUTHENTICATION require both email and mobile at registration; email verification remains a separate decision. Updated `DATABASE-SCHEMA.md` to make user email and normalized email required, and `DATABASE-CONSTRAINTS.md` to use unique normalized-email enforcement rather than nullable partial uniqueness.
+- Clarified unresolved but important representations: pending registration storage, OTP challenge vs delivery state, owner-of-record representation, listing uniqueness, tenancy date/status occupancy semantics, offline pending-vs-confirmed payment mapping, multi-invoice checkout vs allocation, and retention/legal decisions. These remain gates rather than invented answers.
+- Verified and cross-referenced `API-BUSINESS-LOGIC.md`, `API-ROUTES.md`, `STATE-MACHINES.md`, `FINANCIAL-DOMAIN.md`, `PAYMENT-RESILIENCE-AND-RECOVERY.md`, `AUTHENTICATION.md`, and data/database specifications. No application feature is claimed as implemented.
+- Updated the roadmap and README index. No code, migration, or live database was changed.
+
 ### Database migration expansion progress
 
 - Expanded `DATABASE-MIGRATIONS.md` from an ordered phase list into a 25-section operational specification covering migration governance/status, change classification, preflight SQL and stop conditions, PostgreSQL lock/validation strategy, concurrent index failure handling, resumable backfills, mixed web/worker compatibility, CI migration test architecture, staging rehearsal, production execution, unknown outcomes, recovery/forward-fix/restore, post-migration evidence, enum/money/tenant/financial special cases, least-privilege access, policy decision gates and a migration PR template.
@@ -384,11 +392,9 @@ These documents are specifications, not implemented functionality. Reconcile the
 
 ## Next recommended authoring task
 
-Reconcile `BUSINESS-RULES.md` against `PRD.md`, `STATE-MACHINES.md`, `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, and the payment documents. Focus on resolving contradictions and making each business invariant traceable to its owning use case, authorization guard, database enforcement, emitted event, and test. Expand the existing file; do not create a duplicate business-rules document.
+Reconcile and expand the existing `ROLE-PERMISSIONS-MATRIX.md` and `AUTHORIZATION.md` against the newly mapped business-rule families and API route permission keys. Ensure every sensitive use case has a least-privilege permission, organization/property/tenant scope, platform-plane boundary, grant ceiling, denial behavior, and positive/negative authorization test. Do not create a duplicate role matrix.
 
-## Next recommended authoring task
-
-Frontend documentation sequence:
+### Frontend documentation sequence:
 1. `FRONTEND-ARCHITECTURE.md` — authored on this branch; defines App Router topology, Server/Client Component boundaries, feature ownership, API integration, caching, security, accessibility, performance and test gates.
 2. `UI-ROUTES-AND-NAVIGATION.md` — authored on this branch; defines canonical public/auth/workspace/tenant/platform route inventory, capability-driven navigation, direct-link authorization, redirects, responsive behavior, SEO and route tests.
 3. `FRONTEND-STATE-MANAGEMENT.md` — authored on this branch; defines state ownership, request-scoped server QueryClient, typed query keys, user/workspace/tenant/platform cache isolation, invalidation, retry policy, optimistic-update boundaries, forms, URL state, Redux Toolkit criteria and tests.
