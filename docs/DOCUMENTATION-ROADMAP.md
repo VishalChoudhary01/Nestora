@@ -27,6 +27,7 @@ The following files were found in `docs/` on the documentation branch.
 | `AUTHENTICATION.md` | Expanded authentication and account security specification | Review remaining policy decisions; keep aligned with implementation |
 | `AUTHORIZATION.md` | Expanded policy evaluation and resource-scope model | Keep aligned with role matrix and implementation |
 | `PAYMENT-FLOWS.md` | Core online/offline flow exists | Expand failure matrix, state transitions, reconciliation, provider edge cases, and compensation |
+| `PAYMENT-INTEGRATION.md` | Authored | Razorpay adapter boundary, order creation, checkout verification, webhook inbox, finalization, refunds, settlement, security, and launch gates |
 | `FINANCIAL-DOMAIN.md` | Invoice/payment/deposit/ledger concepts exist | Specify accounting postings, allocation rules, rounding, adjustments, and reconciliation examples |
 | `SECURITY.md` | Security baseline exists | Expand threat model, controls, secrets, incident handling, and security acceptance tests |
 | `TESTING.md` | Test strategy exists | Expand test cases for every state transition, permission boundary, and integration failure |
