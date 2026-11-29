@@ -97,14 +97,14 @@ Common id, created_at, and where applicable updated_at fields are assumed below.
 |---|---|---:|---|
 | id | UUID PK | No | Global Nestora identity |
 | name | VARCHAR(160) | No | Display name |
-| email | VARCHAR(320) | Yes | User-supplied email address; optional unless a later product decision makes it mandatory |
+| email | VARCHAR(320) | No | Required user-supplied email address |
 | email_verified_at | TIMESTAMPTZ(3) | Yes | Verified timestamp |
 | phone_e164 | VARCHAR(16) | No | Required canonical mobile |
 | phone_verified_at | TIMESTAMPTZ(3) | Yes | Verified timestamp |
 | status | user_status | No | pending_verification, active, suspended, closure_pending, closed |
 | last_authenticated_at | TIMESTAMPTZ(3) | Yes | Last successful authentication |
 
-Add email_normalized VARCHAR(320) NULL as the canonical comparison value (or adopt a reviewed CITEXT strategy; choose one, not both). Email and email_normalized remain nullable because the PRD makes mobile mandatory, not email. Use a partial unique index on email_normalized where not null. Enforce canonical phone uniqueness under the verified-identity/reservation policy, with explicit handling for pending registration. Index status/created_at. A phone must not be treated as verified merely because it exists.
+Add email_normalized VARCHAR(320) NOT NULL as the canonical comparison value (or adopt a reviewed CITEXT strategy; choose one, not both). Registration requires both email and mobile. Enforce unique normalized email and canonical phone under the verified-identity/reservation policy, with explicit handling for pending registration. Index status/created_at. Email/phone verification timestamps remain nullable until each challenge is successfully consumed.
 
 ### credentials
 
@@ -856,8 +856,8 @@ Do not mechanically add `updated_at` to immutable or append-only tables. Audit e
 |---|---|---|---|
 | id | UUID PK | generated | Global identity |
 | name | VARCHAR(160) | NOT NULL | Display name; do not use as unique identity |
-| email | VARCHAR(320) | NULL | User-entered email; nullable because mobile is the only mandatory registration channel in the PRD |
-| email_normalized | VARCHAR(320) | NULL | Canonical matching/index value; derived server-side |
+| email | VARCHAR(320) | NOT NULL | Required user-entered email; registration requires both email and mobile |
+| email_normalized | VARCHAR(320) | NOT NULL | Canonical matching/index value; derived server-side |
 | email_verified_at | TIMESTAMPTZ(3) | NULL | Set only after successful email challenge |
 | phone_e164 | VARCHAR(16) | NOT NULL | Canonical international phone |
 | phone_verified_at | TIMESTAMPTZ(3) | NULL | Set only after a valid challenge |
@@ -866,7 +866,7 @@ Do not mechanically add `updated_at` to immutable or append-only tables. Audit e
 | created_at / updated_at | TIMESTAMPTZ(3) | NOT NULL | Creation and mutable profile update times |
 | closed_at | TIMESTAMPTZ(3) | NULL | Closure marker, if the account lifecycle policy requires it |
 
-**Indexes and constraints:** primary key; unique normalized phone according to the pending-registration reservation policy; partial unique email_normalized where non-null; status/created_at index. Do not unique-index unnormalized display email as an alternative policy.
+**Indexes and constraints:** primary key; unique normalized email and canonical phone according to the pending-registration reservation policy; status/created_at index. Do not unique-index unnormalized display email as an alternative policy.
 
 ### `credentials`
 
@@ -1331,7 +1331,7 @@ Always index FK columns used in joins/authorization queries. Add composite index
 
 | Decision | Affected design | Safe interim approach |
 |---|---|---|
-| Email required vs optional | users, registration | Keep email nullable; require only phone as PRD currently states |
+| Email required vs optional | users, registration | RESOLVED by PRD/AUTHENTICATION: email and mobile are both required at registration; email verification remains a separate decision |
 | Money scale and rounding | Every money column, invoice, journal | One scale/policy globally; do not mix; use exact decimal |
 | Pending phone reservation | users/challenges | Separate expiring reservation or transaction-safe challenge/account uniqueness |
 | Tenant challenge states vs delivery states | verification tables/enums | Store separate state dimensions |
@@ -1353,7 +1353,7 @@ Always index FK columns used in joins/authorization queries. Add composite index
 
 - [ ] Every model has a clear owning domain and lifecycle.
 - [ ] Every persisted field has SQL type, nullability, default, normalization, and meaning.
-- [ ] Optional email does not block phone-only account registration.
+- [ ] Registration rejects missing email or mobile; email verification state remains separate from requiredness.
 - [ ] Challenge verification and provider delivery are independent dimensions.
 - [ ] Platform and organization role tables cannot be mixed.
 - [ ] Organization-owned references use same-organization composite keys.
