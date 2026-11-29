@@ -61,6 +61,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**Payment integration specification**](docs/PAYMENT-INTEGRATION.md) — Razorpay adapter, order creation, signature verification, durable webhooks, payment finalization, refunds, settlement, security, testing, and launch gates.
 - [**Payment resilience and recovery**](docs/PAYMENT-RESILIENCE-AND-RECOVERY.md) — ambiguous outcomes, duplicate charges, webhook/worker recovery, idempotency, refund failures, reconciliation, ledger corrections, incident runbooks, and disaster recovery.
 - [**Webhooks and idempotency**](docs/WEBHOOKS-AND-IDEMPOTENCY.md) — durable inbox/outbox, API command idempotency, event deduplication, worker retries, event versioning, replay protection, and operational recovery.
+- [**Background jobs and worker architecture**](docs/BACKGROUND-JOBS.md) — durable queue topology, job contracts, recurring billing, payment/refund processing, notifications, retries, dead-letter recovery, worker lifecycle, concurrency, security, monitoring, and operational runbooks.
 - [Testing strategy](docs/TESTING.md)
 - [Deployment and operations](docs/DEPLOYMENT.md)
 
