@@ -124,7 +124,9 @@ stateDiagram-v2
 
 ## 3.2 Verification challenge lifecycle
 
-```mermaid
+Challenge verification and message delivery are separate dimensions. A provider timeout can leave delivery status unknown even though the SMS reached the handset. Therefore a valid OTP must remain verifiable while the challenge is otherwise active, including when delivery status is unknown.
+
+~~~mermaid
 stateDiagram-v2
     [*] --> Created
     Created --> DeliveryPending: send requested
@@ -135,15 +137,17 @@ stateDiagram-v2
     Sent --> Expired: expiry reached
     Sent --> Locked: attempts exhausted
     Sent --> Superseded: new challenge replaces it
-    DeliveryUnknown --> Sent: provider status confirms delivery
-    DeliveryUnknown --> DeliveryFailed: definitive failure
+    DeliveryUnknown --> Sent: provider status confirms acceptance
+    DeliveryUnknown --> Verified: valid code received despite timeout
     DeliveryUnknown --> Expired: expiry reached
+    DeliveryUnknown --> Locked: attempts exhausted
+    DeliveryUnknown --> Superseded: new challenge replaces it
     DeliveryFailed --> Superseded: resend creates new challenge
     Verified --> [*]
     Expired --> [*]
     Locked --> [*]
     Superseded --> [*]
-```
+~~~
 
 | Transition | Guard / behavior |
 |---|---|
@@ -151,10 +155,12 @@ stateDiagram-v2
 | DeliveryPending → Sent | Provider accepted request; acceptance does not itself verify the user |
 | DeliveryPending → DeliveryUnknown | Timeout/no reliable provider response; do not assume SMS was not sent |
 | DeliveryPending → DeliveryFailed | Provider definitively rejected delivery |
-| Sent → Verified | Code hash matches, challenge purpose/destination matches, not expired/consumed/locked |
-| Sent → Expired | Server time exceeds expiry |
-| Sent → Locked | Attempt limit reached |
-| Sent/DeliveryUnknown/DeliveryFailed → Superseded | Controlled resend/rotation creates a new challenge and invalidates old code as policy requires |
+| Sent/DeliveryUnknown → Verified | Correct code, matching purpose/destination, unexpired challenge, not consumed/locked/superseded; delivery state is not proof of user control |
+| Sent/DeliveryUnknown → Expired | Server time exceeds expiry |
+| Sent/DeliveryUnknown → Locked | Attempt limit reached |
+| Active challenge → Superseded | Controlled resend/rotation creates a new challenge and invalidates old code under the selected policy |
+
+**Modeling note:** The diagram shows a combined lifecycle for readability. Prefer persisting challenge verification state separately from delivery status in the final schema. For example, challenge state may be pending, verified, expired, locked, or superseded, while message delivery is queued, accepted, unknown, failed, or delivered. A later failed delivery receipt must never undo a successful verification.
 
 **Invariants:**
 - Only one successful verification consumes a challenge.
@@ -162,10 +168,10 @@ stateDiagram-v2
 - OTP values are not logged or stored in plaintext.
 - Resend cooldown and rate limits are independent from challenge expiry.
 - A delivery timeout is an ambiguous delivery outcome, not proof of non-delivery.
-- Provider callbacks must be authenticated where supported.
+- A valid code may verify an unexpired delivery-unknown challenge.
+- Provider callbacks must be authenticated and deduplicated where supported.
 
-**Decision required:** OTP length, TTL, attempt limit, resend cooldown, maximum sends per hour/day, and policy when SMS delivery is uncertain.
-
+**Decision required:** OTP length, TTL, attempt limit, resend cooldown, maximum sends per hour/day, provider-managed versus generated OTP, and supersession policy.
 ## 3.3 Session lifecycle
 
 Suggested persisted session states: active, revoked, expired (expired may be derived from `expires_at` rather than stored).
