@@ -31,7 +31,7 @@ The following files were found in `docs/` on the documentation branch.
 | `PAYMENT-INTEGRATION.md` | Authored | Razorpay adapter boundary, order creation, checkout verification, webhook inbox, finalization, refunds, settlement, security, and launch gates |
 | `FINANCIAL-DOMAIN.md` | Invoice/payment/deposit/ledger concepts exist | Specify accounting postings, allocation rules, rounding, adjustments, and reconciliation examples |
 | `SECURITY.md` | Expanded on `docs/architecture-baseline` | Threat model/trust boundaries, identity/session, tenant isolation, API/XSS/CSRF/SSRF, private files, payment/webhook, database, secrets/KMS, infrastructure, secure SDLC, abuse controls, monitoring, privacy, incident response, test strategy and production release gates |
-| `TESTING.md` | Test strategy exists | Expand test cases for every state transition, permission boundary, and integration failure |
+| `TESTING.md` | Expanded on `docs/architecture-baseline` | 47-section test strategy: domain/application/component/API, PostgreSQL/Prisma, tenant isolation, payment/ledger, worker/webhook, concurrency, failure injection, E2E, frontend cache, accessibility, mutation testing, CI tiers, test platform readiness and ownership |
 | `DEPLOYMENT.md` | Deployment overview exists | Expand environments, CI/CD, migrations, worker rollout, rollback, backups, and disaster recovery |
 | `ENGINEERING-STANDARDS.md` | TypeScript and engineering rules exist | Keep as cross-cutting implementation standard |
 | `PRODUCT-REQUIREMENTS.md` | Earlier requirements overview duplicates part of PRD | Keep temporarily for compatibility; mark PRD as canonical and avoid parallel edits |
@@ -422,3 +422,12 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Added identity/session, MFA/step-up, CSRF, tenant/property isolation, platform privilege, API validation, SQL/XSS/SSRF, CSP/security headers, private upload and download, payment/webhook, queue, database, secrets/key rotation, infrastructure and supply-chain controls.
 - Added security monitoring, privacy/data lifecycle, backup/recovery, incident response, ownership, negative security test strategy, production release gates, risk exception handling and implementation sequence.
 - Aligned the specification with specialist authentication, authorization, file, payment, audit, data lifecycle and incident documents. It describes target controls and does not claim they are already implemented or certified.
+
+
+### Testing strategy expansion progress
+
+- Preserved the existing 34-section testing strategy and expanded it to 47 sections rather than replacing prior coverage.
+- Added fixture/actor factory contracts, isolation/cleanup rules, test tiers and impact mapping.
+- Added API/application harness requirements, deterministic PostgreSQL concurrency recipes, trust-boundary failure-injection matrix and payment/ledger test oracle.
+- Added Playwright browser isolation, frontend cache/session transition tests, accessibility regression contract, targeted mutation testing, suite ownership and test-platform readiness checklist.
+- The testing document remains a target specification. Vitest, Playwright, PostgreSQL/Redis test services, scripts and CI gates must be verified from actual implementation before being marked complete.
