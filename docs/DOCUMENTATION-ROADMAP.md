@@ -99,7 +99,7 @@ These documents contain decisions that can materially change the database, autho
 
 | File | Action | Required contents |
 |---|---|---|
-| `BACKGROUND-JOBS.md` | New | Queue topology, job contracts, schedules, idempotency, retry/backoff, concurrency, dead-letter, locks, worker shutdown, replay, and monitoring |
+| `BACKGROUND-JOBS.md` | Authored on `docs/architecture-baseline` | Durable queue topology, job contracts, recurring billing, payment/refund processing, notification delivery, retries, leases, concurrency, dead-letter recovery, graceful shutdown, security, observability, tests and runbooks |
 | `FILE-STORAGE.md` | New | Private buckets, upload authorization, file size/type validation, malware scanning decision, signed URL lifecycle, document access, retention, and cleanup |
 | `NOTIFICATIONS.md` | New | SMS/email/in-app adapters, templates, delivery state, retries, preferences, OTP priority, deduplication, and provider outage behavior |
 | `SEARCH-AND-MARKETPLACE.md` | New | Listing visibility, search filters, indexing strategy, availability freshness, moderation, abuse reports, privacy, and ranking rules |
@@ -290,7 +290,7 @@ Do not write every document in arbitrary order. Later documents depend on earlie
 | 4 | Expand `AUTHENTICATION.md`; create `VERIFICATION-FLOWS.md`, `ROLE-PERMISSIONS-MATRIX.md`, and `ADMIN-GOVERNANCE.md` | Document identity proof, platform/org role boundaries, and privileged administration; completed as documentation, with policy decisions still open |
 | 5 | Create `PAYMENT-INTEGRATION.md`, `PAYMENT-RESILIENCE-AND-RECOVERY.md`, `WEBHOOKS-AND-IDEMPOTENCY.md`; expand financial/payment docs | Financial correctness must be designed before gateway integration |
 | 6 | Create `FRONTEND-ARCHITECTURE.md`, `UI-ROUTES-AND-NAVIGATION.md`, `FRONTEND-STATE-MANAGEMENT.md`; expand folder structure | Build UI against stable API, states, and permission definitions (frontend architecture, route map, state-management and repository structure specifications authored; implementation migration and folder creation remain) |
-| 7 | Create `BACKGROUND-JOBS.md`, `FILE-STORAGE.md`, `NOTIFICATIONS.md`, `ERROR-HANDLING.md` | Specify integrations and asynchronous reliability |
+| 7 | Create `BACKGROUND-JOBS.md`, `FILE-STORAGE.md`, `NOTIFICATIONS.md`, `ERROR-HANDLING.md` | Background job/worker architecture authored; file storage, notification policy/provider behavior and error-handling catalogue remain |
 | 8 | Expand `TESTING.md`, `DEPLOYMENT.md`; create observability, backup/recovery, runbooks | Define production release readiness and recovery |
 | 9 | P2 product documents | Add later capabilities after core lifecycle decisions are stable |
 
@@ -374,3 +374,10 @@ Keep the frontend dependent on documented API contracts; never move business or 
 
 - `FRONTEND-ARCHITECTURE.md`, `UI-ROUTES-AND-NAVIGATION.md`, `FRONTEND-STATE-MANAGEMENT.md` and `FOLDER-STRUCTURE.md` have been authored/expanded on this branch. These are target specifications, not proof that the described code structure has been implemented.
 - The inspected repository remains a root-level Next.js app using npm. Workspace migration, worker creation, package extraction, lockfile changes and deployment-root changes require a dedicated implementation plan and verification; do not perform them as documentation-only work.
+
+
+### Background jobs and worker architecture progress
+
+- `BACKGROUND-JOBS.md` has been authored on `docs/architecture-baseline`. It defines the durable PostgreSQL inbox/outbox and Redis queue relationship, job envelopes and lifecycle, recurring billing, payment/refund jobs, notification/OTP delivery, retry classification, leases, concurrency/fairness, scheduling/time semantics, graceful shutdown, health checks, security, metrics/alerts, failure scenarios, tests and operational runbooks.
+- The document is a target implementation contract. It does not claim that Redis, a worker process, queue processors, schedulers or the described database tables have already been deployed.
+- Next recommended documentation: `FILE-STORAGE.md`, followed by `NOTIFICATIONS.md` and `ERROR-HANDLING.md`.
