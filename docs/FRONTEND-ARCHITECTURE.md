@@ -9,9 +9,19 @@
 **Server state:** TanStack Query where client-side caching and interaction are needed
 **Forms:** React Hook Form + Zod
 **Client state:** React state/context by default; Redux Toolkit only for justified cross-feature client state
-**Related documents:** PRD.md, ADR.md, ARCHITECTURE.md, FOLDER-STRUCTURE.md, API-CONTRACTS.md, API-ROUTES.md, API-BUSINESS-LOGIC.md, AUTHENTICATION.md, AUTHORIZATION.md, ROLE-PERMISSIONS-MATRIX.md, BUSINESS-RULES.md, STATE-MACHINES.md, SECURITY.md, TESTING.md
+**Related documents:** PRD.md, ADR.md, ARCHITECTURE.md, FOLDER-STRUCTURE.md, UI-ROUTES-AND-NAVIGATION.md, FRONTEND-STATE-MANAGEMENT.md, SEARCH-AND-MARKETPLACE.md, API-CONTRACTS.md, API-ROUTES.md, API-BUSINESS-LOGIC.md, AUTHENTICATION.md, AUTHORIZATION.md, ROLE-PERMISSIONS-MATRIX.md, ADMIN-GOVERNANCE.md, BUSINESS-RULES.md, STATE-MACHINES.md, PAYMENT-INTEGRATION.md, PAYMENT-RESILIENCE-AND-RECOVERY.md, FILE-STORAGE.md, NOTIFICATIONS.md, AUDIT-LOGGING.md, DATA-LIFECYCLE.md, PERFORMANCE-AND-SCALING.md, OBSERVABILITY.md, TESTING.md, DEPLOYMENT.md
 
 ---
+
+## 1.1 Current repository baseline versus target stack
+
+The architecture below describes the intended frontend. It must not be read as proof that every library/provider is installed.
+
+The root `package.json` inspected on **29 November 2026** currently declares Next.js 16.4.6, React/React DOM 19.3.0, Tailwind CSS 4.3.3, TypeScript 5.x and ESLint 9.x. Its scripts are currently `dev`, `build`, `start` and `lint`.
+
+The inspected package manifest does **not yet declare** TanStack Query, React Hook Form, Zod, Redux Toolkit, Vitest, React Testing Library or Playwright. These remain target choices in the architecture/testing documents; add them through reviewed implementation changes and compatible version checks. Do not import a proposed library before it is installed and configured.
+
+The repository is currently a root-level Next.js app using npm. FOLDER-STRUCTURE.md describes a possible long-term feature/workspace organization; do not migrate to a monorepo solely to match a diagram. Keep the existing root app deployable while adopting boundaries incrementally.
 
 ## 1. Purpose
 
@@ -52,20 +62,20 @@ The web app must be deployable independently from the background worker. Shared 
 
 ## 4. Route groups and layouts
 
-Proposed App Router grouping:
+Canonical App Router grouping (aligned with FOLDER-STRUCTURE.md and UI-ROUTES-AND-NAVIGATION.md):
 
-- **(public):** marketing, public marketplace search/detail, about, legal and public content.
-- **(auth):** login, registration, phone verification, password recovery and reset.
-- **(workspace):** organization/workspace selection and onboarding entry.
-- **(owner):** owner dashboard, properties, units, listings, applicants, tenants, tenancies, agreements, billing, payments, deposits, expenses, maintenance, reports and settings.
-- **(manager):** manager dashboard and the property/tenant/tenancy/operations views granted by current permissions.
-- **(tenant):** tenant home, rent, invoices, payments, agreements, maintenance, notices and profile.
-- **(admin):** platform dashboard, organization/user administration, moderation, support cases, platform finance and audit.
-- **api/v1:** versioned transport endpoints where the web application owns the API Route Handler.
+- **`(public)`:** marketing, public marketplace search/detail, public location suggestions, about, legal and public content.
+- **`(auth)`:** registration, login, phone/email verification, password recovery/reset and account-security flows.
+- **`(workspace)`:** one shared organization workspace for the Primary Owner, Manager, Accountant and Operations Staff. It contains the property, unit, listing, application, tenant, tenancy, agreement, billing, payment, deposit, expense, maintenance, reports and organization settings surfaces that the current principal is allowed to use.
+- **`(tenant)`:** tenant self-service for the verified tenant relationship: tenancy, agreements, invoices, payments/receipts, deposits where disclosed, maintenance and profile.
+- **`(platform)`:** privileged platform administration, governance, Trust & Safety moderation, support cases, platform finance operations and platform audit.
+- **`api/v1`:** versioned Route Handlers for the documented public API/BFF boundary, consumed by the web app and future mobile client where applicable.
 
-Route groups in parentheses organize layout and code ownership; they do not automatically add the group name to the URL.
+**Do not create separate `(owner)` and `(manager)` route trees for the same organization resources.** Organization roles share the workspace URL/layout structure; server-resolved permission keys, property assignments and resource scope determine which navigation items, data and actions are available. Their UX may differ through capability-aware composition, not duplicated security namespaces.
 
-This is a proposed organization, not permission enforcement. A manager must not gain owner-only access because a route exists under an owner group. Exact paths and role/permission behavior belong in UI-ROUTES-AND-NAVIGATION.md.
+The group name in parentheses is a filesystem/layout organization and does not itself become a URL segment. The URL contract remains defined by UI-ROUTES-AND-NAVIGATION.md.
+
+Route groups are not authorization. A page, Server Action, Route Handler and application use case must independently enforce authentication, active membership, organization state, permission and resource relationship.
 
 ### 4.1 Layout boundaries
 
@@ -143,6 +153,11 @@ Create a small typed API client layer under the web app (or a shared API-client 
 Do not scatter raw fetch calls with hand-written response assumptions across components. Feature service functions should use the shared client.
 
 ### 6.2 Server-side fetch
+
+**Preferred request path:** Route/page composition → authenticated server loader → application use case → repository/provider port → explicit DTO. API Route Handlers call the same application use cases. This avoids a needless HTTP request from a Server Component to its own Route Handler while preserving one business-logic boundary.
+
+Do not create a second set of server-only business rules just for rendering. Server loaders must construct a trusted actor context from the server-managed session and resolve active organization/tenant/platform context from authoritative membership/grant data. They must not accept actor or permission claims from the component props.
+
 
 - Server Components may call internal application/API services through an approved server-side transport.
 - Avoid a needless server-to-self HTTP round trip when the architecture exposes a clean server-only application service boundary. Do not bypass authorization or module boundaries to optimize this.
@@ -286,6 +301,14 @@ Do not use client-only route guards as the security mechanism. A hidden navigati
 
 ## 12. Authorization-aware UI
 
+The frontend authorization model has three responsibilities:
+1. **Server enforcement:** authenticate, resolve security plane, active principal, organization/tenant/platform context, permission and resource scope for each protected operation.
+2. **Capability projection:** return a minimal, safe capability summary for navigation and affordances.
+3. **Presentation:** show/hide/disable controls based on that summary while treating every API response as authoritative.
+
+The capability summary is a UX projection, not a credential or proof of permission. It must not be persisted as a long-lived authorization cache. Permission revocation, account suspension, organization suspension and support-grant expiry must take effect on the server immediately; the UI should refresh/clear affected state after receiving the updated session/context.
+
+
 The frontend may consume a server-provided capability/permission summary to:
 - Show or hide navigation entries.
 - Disable unavailable actions with an understandable explanation.
@@ -326,7 +349,18 @@ For payment flows, use the precise unknown/outcome-pending state defined in paym
 
 ## 14. Navigation and workspace experience
 
-- Public, auth, owner, staff, tenant and platform-admin navigation have separate route maps.
+The organization workspace has one route/layout family for all organization roles. A user can belong to several organizations and may have different roles/property assignments in each. Resolve the active organization on the server, then build navigation from the current capability summary and resource scope.
+
+- Primary Owner may see full organization administration subject to platform/product policy.
+- Manager sees only permitted resources and assigned property scope.
+- Accountant sees configured financial/reporting capabilities, not unrelated tenant documents or team governance.
+- Operations Staff sees assigned operational work and cannot perform finance/admin actions without explicit grants.
+- Custom roles use permission keys, not hard-coded role-name branches.
+
+Do not infer that a person is an owner because they visited an owner-looking URL. Do not copy the full workspace record or permission set into local storage.
+
+
+- Public, auth, shared organization workspace, tenant and platform navigation have distinct route maps. Owner/Manager/Accountant/Operations Staff are permission contexts inside the shared organization workspace, not duplicated route trees.
 - Build navigation from a server-derived capability summary where appropriate.
 - Resolve active workspace consistently and display its identity.
 - Clearly distinguish the selected organization and property scope.
@@ -349,7 +383,7 @@ Supported surfaces:
 
 Requirements:
 - Design the public marketplace and tenant portal mobile-first.
-- Use responsive dashboard composition for owner/staff workflows.
+- Use responsive dashboard composition for the shared owner/staff workspace; adapt navigation and actions from server-derived capabilities and property scope.
 - Replace wide tables with deliberate mobile card/row detail patterns or controlled horizontal scrolling with clear affordances.
 - Keep high-priority actions reachable without hiding critical information.
 - Avoid fixed viewport heights that clip content when mobile keyboards open.
@@ -551,6 +585,164 @@ Record accepted choices in ADRs and update the related frontend/API documents. D
 
 ---
 
+## 27. Canonical screen composition by security surface
+
+### 27.1 Public marketplace
+
+Public pages should be server-rendered where useful for SEO and first content:
+- listing search page consumes only public search DTOs and approved filters;
+- listing detail uses public projection and current publication/visibility checks;
+- public location suggestions return catalogue/public values only;
+- application/viewing actions cross into authenticated or approved guest workflows;
+- saved-listing state is user-specific and must not be embedded in shared CDN responses.
+
+Public listing components must never receive an entire property, rental-unit, organization or tenant Prisma record. Location precision, owner contact disclosure, published media and availability wording follow SEARCH-AND-MARKETPLACE.md.
+
+### 27.2 Authentication and account
+
+- Registration and verification use purpose-bound forms and explicit challenge states.
+- OTP values never appear in URLs, analytics, persistent browser storage or generic error telemetry.
+- Authenticated redirects accept only validated same-origin/internal destinations.
+- Account security pages do not become a second source of session truth; server session endpoints remain authoritative.
+
+### 27.3 Organization workspace
+
+- Resolve user, active organization, active membership and capability summary on the server.
+- Render one shared workspace shell and select navigation/actions from permissions and property assignments.
+- Resource pages load a scoped DTO; changing an ID in the URL must not expose a different organization/property.
+- Workspace switch is a server-confirmed transition. Do not render stale Organization A data under Organization B's header while the new context is loading.
+- Financial screens show canonical server state and clearly distinguish pending, unknown, failed, reversed and completed operations.
+
+### 27.4 Tenant portal
+
+Tenant access is resolved through a verified tenant identity and permitted tenancy relationship, not through organization staff membership. A shared unit or household relationship does not automatically reveal another occupant's private identity documents, notes or financial records.
+
+### 27.5 Platform administration
+
+- Use a separate platform route/layout and server-side active platform grant checks.
+- Require step-up/MFA state for privileged actions where ADMIN-GOVERNANCE.md says so.
+- Support data access must display its case/grant scope and expiry; the UI must not provide generic unrestricted impersonation.
+- Platform finance, Trust & Safety and Support views have distinct capability sets.
+- Privileged changes and sensitive data reads must follow audit requirements; a client-side confirmation dialog is not an approval workflow.
+
+## 28. Canonical server-to-browser data flow
+
+For each page/feature, define the boundary explicitly:
+
+```text
+Browser navigation
+      |
+      v
+Next.js page / Server Component
+      |
+      +--> trusted session + security-context resolution
+      |
+      +--> server loader / application query
+                    |
+                    v
+             repository / provider ports
+                    |
+                    v
+             canonical database/provider
+                    |
+                    v
+             allow-listed response DTO
+                    |
+          +---------+----------+
+          |                    |
+          v                    v
+    Server-rendered UI    small Client Component
+                               |
+                               v
+                     same-origin /api/v1 client
+                               |
+                               v
+                     authenticated Route Handler
+                               |
+                               v
+                     same application use case
+```
+
+The diagram represents a logical flow, not a requirement to HTTP-call the same application from every Server Component. Server page loaders and Route Handlers must converge on the same application use cases and authorization policies.
+
+Data ownership rules:
+- page composition owns layout and orchestration only;
+- feature module owns feature UI, DTO mapping/view models and client service functions;
+- API client owns transport/error-envelope behavior;
+- application use case owns action orchestration and authorization context;
+- domain owns invariants and lifecycle transitions;
+- database/provider adapters own persistence and external protocol mapping.
+
+## 29. Mutation contract and user-visible outcomes
+
+Every mutation must define:
+- the command and permission required;
+- resource/organization/tenant scope;
+- Zod request contract;
+- idempotency and optimistic-concurrency requirements;
+- pending state and duplicate-submit behavior;
+- expected success result;
+- validation, forbidden, not-found, conflict, rate-limit and server failure behavior;
+- safe retry rule;
+- query invalidation and navigation after success;
+- audit/notification/outbox side effects owned by backend.
+
+Frontend rules:
+- local disabled/pending state improves UX but is not duplicate protection;
+- commands with server idempotency reuse the same key and identical payload when retrying;
+- after a network loss, display unknown/pending where the server outcome is not known;
+- never automatically create a new payment order, refund or application because a response was lost;
+- never display a payment as successful because the checkout window closed or redirected;
+- only show committed success after server-authoritative confirmation;
+- preserve safe form drafts across recoverable errors, but do not persist identity documents, passwords, OTPs or sensitive financial inputs by default.
+
+## 30. Next.js cache, hydration and streaming guardrails
+
+- Explicitly choose cache behavior for each fetch/query under the installed Next.js version; framework defaults are not an authorization policy.
+- Public listing and marketing cache may be shared only for allow-listed published data with invalidation on publish/unpublish/moderation/deletion.
+- Workspace, tenant, applicant-private and platform responses use private/no-store behavior unless a reviewed user/scope-aware cache is designed.
+- Server-to-client hydration must contain only the DTO fields needed by the client island.
+- Never hydrate the complete user, tenant, payment, agreement or organization object.
+- TanStack Query hydration is optional; use it only where client-side cache/refetch/mutation behavior is needed.
+- A server prefetch and client query must use the same stable query-key factory and security context.
+- Do not cache a permission allow decision and reuse it after membership/grant revocation.
+- Suspense/streaming may separate independent non-sensitive sections but must not stream protected content before authorization.
+- A skeleton must not imply a zero balance, zero result count or successful payment.
+
+## 31. Feature module public contracts
+
+A feature may expose a small public entry point for other features/app composition. Typical exports:
+- feature route/page composition components where intentionally shared;
+- public DTO/view-model types;
+- capability-aware navigation metadata where owned by the feature;
+- explicit feature service functions only when cross-feature use is justified.
+
+Keep private:
+- internal component structure;
+- feature-specific hooks and local state;
+- form implementation details;
+- server-only loaders/adapters;
+- query keys that are not part of a cross-feature contract.
+
+Avoid circular feature imports. If two features need shared domain behavior, move the neutral contract to an appropriate shared/domain boundary rather than importing private files from each other.
+
+## 32. Frontend-specific release verification
+
+For every route surface, verify:
+- anonymous access behavior and validated return destination;
+- current session and organization/tenant/platform context;
+- direct URL access as an unauthorized actor;
+- data returned is the correct surface-specific DTO;
+- cache headers and revalidation are correct;
+- no sensitive data is serialized into HTML, RSC payload, client bundle, URL or telemetry;
+- loading/empty/error/conflict/unknown states are accessible;
+- user/workspace switch clears or isolates private cache;
+- mobile keyboard, viewport and navigation behavior;
+- keyboard and screen-reader behavior for changed controls;
+- production build and direct deep-link navigation.
+
+For marketplace routes also verify public location precision, media derivative, stale availability messaging, unpublish/cache purge and application-time revalidation. For tenant routes verify tenant relationship and per-occupant privacy. For platform routes verify grant, step-up and support-scope behavior.
+
 ## AI and developer implementation instructions
 
 - Inspect the actual repository before editing; the documented structure is a target, not proof that every path exists.
@@ -560,7 +752,7 @@ Record accepted choices in ADRs and update the related frontend/API documents. D
 - Do not import Prisma, database clients, backend repositories or secrets into browser code.
 - Do not trust client role labels, organization IDs, amounts, payment states or local storage.
 - Do not duplicate business rules or financial calculations in React components.
-- Use shared API contracts, Zod runtime validation and feature-owned service functions.
+- Use shared API contracts, Zod runtime validation and feature-owned service functions. Keep public marketplace DTOs separate from private workspace/property DTOs.
 - Keep private data uncached/shared only according to explicit user/organization scoping.
 - Use React Hook Form for complex forms and Zod for validation.
 - Use TanStack Query for server cache interactions; do not mirror the same server data in Redux.
