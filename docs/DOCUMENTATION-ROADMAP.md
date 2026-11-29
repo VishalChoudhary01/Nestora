@@ -362,4 +362,9 @@ These documents are specifications, not implemented functionality. Reconcile the
 
 ## Next recommended authoring task
 
-Create `FRONTEND-ARCHITECTURE.md`, followed by `UI-ROUTES-AND-NAVIGATION.md` and `FRONTEND-STATE-MANAGEMENT.md`. Define the Next.js App Router structure, server/client component boundaries, feature-module ownership, data fetching and cache policy, forms/validation, permissions-aware navigation, responsive layouts, accessibility, error/loading/empty states, and frontend testing. Keep the frontend dependent on documented API contracts; never move business or financial authority into the browser.
+Frontend documentation sequence:
+1. `FRONTEND-ARCHITECTURE.md` — authored on this branch; defines App Router topology, Server/Client Component boundaries, feature ownership, API integration, caching, security, accessibility, performance and test gates.
+2. `UI-ROUTES-AND-NAVIGATION.md` — next; define canonical public/auth/workspace/tenant/admin route inventory, layouts, redirects, navigation groups, direct-link behavior and permission requirements.
+3. `FRONTEND-STATE-MANAGEMENT.md` — define TanStack Query cache keys/invalidation, server-state hydration, forms, URL state, local state, Redux Toolkit criteria, optimistic updates and session/workspace cache isolation.
+
+Keep the frontend dependent on documented API contracts; never move business or financial authority into the browser.
