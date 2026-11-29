@@ -55,6 +55,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**Audit logging and activity history**](docs/AUDIT-LOGGING.md) — attributable organization/platform events, sensitive-read auditing, atomic writes, append-only controls, tamper-evident archives, scoped audit access, retention, and incident investigation.
 - [Authorization](docs/AUTHORIZATION.md)
 - [Security and privacy](docs/SECURITY.md)
+- [**Data lifecycle, retention and privacy operations**](docs/DATA-LIFECYCLE.md) — data inventory, classification, India DPDP phased-readiness, account/organization closure, legal holds, rights requests, anonymization, deletion propagation, processor copies, backup tombstones and retention controls.
 
 ### Financial and operational domains
 - [Financial domain](docs/FINANCIAL-DOMAIN.md)
