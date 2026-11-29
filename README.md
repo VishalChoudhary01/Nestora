@@ -37,7 +37,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [Database schema specification](docs/DATABASE-SCHEMA.md)
 - [**PostgreSQL constraints and integrity specification**](docs/DATABASE-CONSTRAINTS.md) — composite foreign keys, tenancy/rent overlap, allocation/refund limits, balanced ledger, idempotency, and concurrency enforcement.
 - [Database migration plan](docs/DATABASE-MIGRATIONS.md)
-- [TypeScript folder structure](docs/FOLDER-STRUCTURE.md)
+- [**Repository and monorepo folder structure**](docs/FOLDER-STRUCTURE.md) — current starter versus target workspace layout, app/feature/domain/application/infrastructure ownership, Prisma and worker boundaries, import rules, conditional feature generation, tests and staged migration.
 
 ### Frontend architecture
 - [**Frontend architecture specification**](docs/FRONTEND-ARCHITECTURE.md) — App Router topology, Server/Client Component boundaries, feature ownership, API integration, cache policy, forms, authorization-aware UI, accessibility, responsive behavior, security, performance and testing.
