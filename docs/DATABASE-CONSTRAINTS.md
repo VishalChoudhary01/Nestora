@@ -136,8 +136,7 @@ If storing normalized values in dedicated columns:
 
 ~~~sql
 CREATE UNIQUE INDEX users_email_normalized_uq
-  ON users (email_normalized)
-  WHERE email_normalized IS NOT NULL;
+  ON users (email_normalized);
 
 CREATE UNIQUE INDEX users_phone_e164_uq
   ON users (phone_e164);
@@ -602,7 +601,7 @@ This section reconciles the SQL examples above with the current field-level cont
 
 Use the current schema names as the naming baseline:
 
-- User identity: `users.email_normalized` is nullable; `users.phone_e164` is required. A unique index on a nullable email naturally permits multiple NULLs in PostgreSQL; the explicit partial index documents intent.
+- User identity: `users.email` and `users.email_normalized` are required at registration and persistence; `users.phone_e164` is also required. Verification timestamps remain nullable until challenges are consumed. Enforce unique normalized email and canonical phone.
 - Organization membership: `organization_members(organization_id, user_id)` is unique, and `(organization_id, id)` is a composite candidate key for child references.
 - Invoice idempotency: `invoices.billing_key` is nullable for historical/manual records and unique within an organization when present.
 - Payment provider identity includes `provider`, `provider_account_key`, and the provider's external identifier. Never assume a provider name alone identifies one merchant account.
@@ -616,8 +615,7 @@ Use the current schema names as the naming baseline:
 ~~~sql
 -- Email is optional; phone is the required login identity.
 CREATE UNIQUE INDEX IF NOT EXISTS users_email_normalized_uq
-  ON users (email_normalized)
-  WHERE email_normalized IS NOT NULL;
+  ON users (email_normalized);
 
 CREATE UNIQUE INDEX IF NOT EXISTS users_phone_e164_uq
   ON users (phone_e164);
@@ -790,7 +788,7 @@ The tenancy exclusion constraint is gated by the unresolved half-open/inclusive 
 
 - [ ] Schema column names and enum labels match the current `DATABASE-SCHEMA.md`.
 - [ ] No duplicate unique index is created when a unique constraint already supplies the index.
-- [ ] Nullable email and optional provider identifiers use correct partial uniqueness.
+- [ ] Required normalized email and optional provider identifiers use the correct uniqueness strategy.
 - [ ] Provider IDs include merchant-account scope.
 - [ ] Every tenant-owned child relation has a same-organization composite FK or documented alternative.
 - [ ] Hierarchical property/building/floor/unit consistency is enforced.
