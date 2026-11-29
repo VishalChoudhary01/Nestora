@@ -73,6 +73,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**Incident response and operational runbooks**](docs/INCIDENT-RUNBOOKS.md) — severity/declaration, containment, payment/webhook/database/queue/OTP/storage/security/ledger/deployment/privacy incidents, communications, evidence, escalation and postmortems.
 - [**Performance and scaling architecture**](docs/PERFORMANCE-AND-SCALING.md) — SLOs/budgets, PostgreSQL indexes/queries/pooling, Next.js and TanStack Query, scoped caching, marketplace search, worker throughput, load testing, capacity planning and safe degradation.
 - [**Observability, monitoring and SLO architecture**](docs/OBSERVABILITY.md) — structured logs, metrics, distributed traces, request/job correlation, payment and worker signals, database/provider health, privacy redaction, dashboards, alerts, SLOs and operational ownership.
+- [**Monitoring and alerting operations**](docs/MONITORING-AND-ALERTING.md) — operational alert catalogue for web/API, database, workers, billing, payments, webhooks, security, files, backups and deployments; severity, ownership, routing, thresholds, deduplication, silences, on-call escalation, alert tests and runbook mapping.
 - [**Search and marketplace architecture**](docs/SEARCH-AND-MARKETPLACE.md) — canonical listing/unit boundaries, public DTO privacy, location and filter search, PostgreSQL-first indexing, projection freshness, applications, viewings, saved listings, moderation, abuse prevention, SEO and release gates.
 
 ### Engineering standards
