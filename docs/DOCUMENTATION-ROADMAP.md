@@ -111,6 +111,7 @@ These documents contain decisions that can materially change the database, autho
 |---|---|---|
 | `TESTING.md` | Expanded on `docs/architecture-baseline` | Domain/unit, application, component, API/contract, PostgreSQL/Prisma integration, authorization/tenant isolation, payments/ledger, webhook/worker replay, concurrency, security, E2E, accessibility, load/stress/soak, migrations, recovery, CI gates and test-data safety |
 | `OBSERVABILITY.md` | Authored on `docs/architecture-baseline` | Structured logs, metrics, distributed traces, request/job correlation, payment/worker/database/provider signals, PII redaction, dashboards, alert routing, SLOs, access governance, testing and implementation sequence |
+| `MONITORING-AND-ALERTING.md` | Authored on `docs/architecture-baseline` | Operator-facing alert catalogue, severity and ownership, signal/threshold semantics, web/API/database/worker/billing/payment/webhook/security/storage/backup/deployment alerts, routing, deduplication, silences, escalation, alert tests, privacy and runbook mapping |
 | `DEPLOYMENT.md` | Expand existing | Environment promotion, secrets, preview/staging/prod separation, CI gates, migration job, worker rollout, rollback and forward-fix, health checks |
 | `BACKUP-AND-DISASTER-RECOVERY.md` | Authored on `docs/architecture-baseline` | PostgreSQL backup/PITR, object version/replica recovery, Redis queue reconstruction, key recovery, financial reconciliation, audit and deletion replay, RPO/RTO, restore drills and incident release gates |
 | `INCIDENT-RUNBOOKS.md` | Authored on `docs/architecture-baseline` | Incident declaration/severity, containment, payment/webhook/database/Redis/OTP/storage/security/ledger/deployment/privacy runbooks, communications, evidence, escalation, drills and postmortems |
@@ -441,3 +442,11 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Added independent worker deployment, message compatibility, graceful shutdown, environment variable/secret inventory, CI/CD gates, smoke checks, domain/TLS, payment enablement, recurring billing and observability requirements.
 - Added rollback/forward-fix policy, disaster recovery coordination, production access controls, open decisions and a sequenced implementation plan.
 - The document remains a target specification. No infrastructure, workflow, credentials or live production deployment was provisioned by this documentation change.
+
+
+### Monitoring and alerting operations expansion
+
+- Added `MONITORING-AND-ALERTING.md` as an operator-facing companion to `OBSERVABILITY.md`, not a replacement or duplicate.
+- Defined alert contract, severity, threshold calibration, grouping/deduplication, routing, core service/domain alert catalogues, SLO burn-rate handling, dashboard access, on-call lifecycle, silences, alert pipeline health, privacy, testing, review metrics and open decisions.
+- Cross-linked the alert catalogue to existing incident runbooks and domain recovery specifications.
+- No alert manager, paging integration, dashboard, metric exporter or production threshold was configured by this documentation change.
