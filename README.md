@@ -33,6 +33,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 
 ### Architecture and data
 - [System architecture](docs/ARCHITECTURE.md)
+- [**Backend architecture specification**](docs/BACKEND-ARCHITECTURE.md) — modular monolith boundaries, domain/application/infrastructure layers, request pipeline, server-derived actor context, transaction ownership, provider adapters, outbox/inbox, financial consistency, security, testing and implementation sequence.
 - [Architecture decision record](docs/ADR.md)
 - [Detailed entity relationship diagram](docs/ERD.md)
 - [Database schema specification](docs/DATABASE-SCHEMA.md)
