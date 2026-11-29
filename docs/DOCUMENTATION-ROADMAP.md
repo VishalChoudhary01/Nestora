@@ -1,0 +1,338 @@
+# Nestora — Documentation Completion Roadmap
+
+**Status:** Documentation backlog and authoring order  
+**Repository:** `VishalChoudhary01/Nestora`  
+**Branch:** `docs/architecture-baseline`  
+**Purpose:** Define the remaining product, architecture, domain, API, security, payment, and operations documents required before feature implementation.
+
+This file is an index and execution plan. It does not claim that a listed specification is already complete or that the corresponding software is implemented.
+
+---
+
+# 1. Current documentation inventory
+
+The following files were found in `docs/` on the documentation branch.
+
+| Existing document | Current assessment | Required action |
+|---|---|---|
+| `PRD.md` | Canonical product definition with actors, lifecycle, scope, requirements, acceptance criteria, and AI contributor instructions | Maintain as primary product source of truth |
+| `ADR.md` | Architecture decisions are recorded | Expand only when decisions need rationale, alternatives, consequences, or superseding decisions |
+| `ERD.md` | Detailed domain relationships and ERD baseline | Reconcile against final schema and constraints |
+| `IMPLEMENTATION-ROADMAP.md` | Milestone plan M0–M11 exists | Link each milestone to specific documents, routes, tests, and release gates |
+| `ARCHITECTURE.md` | High-level topology and layers | Expand and split into backend and frontend architecture |
+| `DATABASE-SCHEMA.md` | Tables/domains are summarized | Expand into field-level schema, keys, indexes, constraints, retention, and Prisma mapping |
+| `DATABASE-MIGRATIONS.md` | Migration sequence exists | Expand operational, rollback, recovery, and production migration procedures |
+| `API-CONTRACTS.md` | Endpoint groups and response conventions exist | Add complete request/response contracts, auth matrix, error catalog, and versioning policy |
+| `FOLDER-STRUCTURE.md` | Proposed monorepo layout exists | Add module ownership, import rules, route-to-feature mapping, and examples |
+| `AUTHENTICATION.md` | Registration and session baseline exists | Expand phone/email verification, OTP lifecycle, recovery, device/session management, and abuse cases |
+| `AUTHORIZATION.md` | Principals and scope model exist | Add explicit platform/org role hierarchy and permission matrix |
+| `PAYMENT-FLOWS.md` | Core online/offline flow exists | Expand failure matrix, state transitions, reconciliation, provider edge cases, and compensation |
+| `FINANCIAL-DOMAIN.md` | Invoice/payment/deposit/ledger concepts exist | Specify accounting postings, allocation rules, rounding, adjustments, and reconciliation examples |
+| `SECURITY.md` | Security baseline exists | Expand threat model, controls, secrets, incident handling, and security acceptance tests |
+| `TESTING.md` | Test strategy exists | Expand test cases for every state transition, permission boundary, and integration failure |
+| `DEPLOYMENT.md` | Deployment overview exists | Expand environments, CI/CD, migrations, worker rollout, rollback, backups, and disaster recovery |
+| `ENGINEERING-STANDARDS.md` | TypeScript and engineering rules exist | Keep as cross-cutting implementation standard |
+| `PRODUCT-REQUIREMENTS.md` | Earlier requirements overview duplicates part of PRD | Keep temporarily for compatibility; mark PRD as canonical and avoid parallel edits |
+| `Engineering Standards — Rental SaaS.md` | Original engineering note | Consolidate unique rules into `ENGINEERING-STANDARDS.md`, then archive/remove only through a reviewed change |
+
+**Assessment rule:** A file existing does not mean its topic is implementation-ready. The action above is based on current document scope, not filename presence alone.
+
+# 2. Required documents to author or expand
+
+## Priority P0 — Must be complete before implementing the affected domain
+
+These documents contain decisions that can materially change the database, authorization model, payment accounting, or API design.
+
+### P0.1 Database and persistence
+
+| File | Action | Required contents |
+|---|---|---|
+| `DATABASE-SCHEMA.md` | Expand existing | Every table, column, PostgreSQL type, nullability, default, PK/FK, unique/check constraint, composite tenant FK, index, enum, soft-delete/retention rule, and Prisma mapping |
+| `DATABASE-CONSTRAINTS.md` | New | Organization-scoped composite FKs, one-primary-owner invariant, exclusive tenancy date-range exclusion, invoice uniqueness, payment allocation caps, refund caps, balanced journal enforcement, and concurrency-safe constraints |
+| `DATABASE-MIGRATIONS.md` | Expand existing | Migration dependencies, SQL review, expand/contract, backfills, locks, concurrent indexes, staging rehearsal, production deployment, recovery and forward-fix policy |
+| `DATA-LIFECYCLE.md` | New | PII classification, document retention, account closure, anonymization, deletion/legal hold, audit retention, backup retention, export and correction workflows |
+
+### P0.2 Backend and domain design
+
+| File | Action | Required contents |
+|---|---|---|
+| `BACKEND-ARCHITECTURE.md` | New | Modular monolith boundaries, layers, dependency direction, application use cases, domain services, repositories, adapters, transactions, outbox, worker, error mapping, and module interaction rules |
+| `BUSINESS-RULES.md` | New | Canonical rules and invariants for organizations, properties, listings, applicants, tenants, tenancies, rent, invoices, payments, deposits, expenses, maintenance, and subscriptions |
+| `STATE-MACHINES.md` | New | State diagrams, allowed transitions, guards, actor permissions, side effects, terminal states, retries, cancellation, and audit requirements |
+| `API-ROUTES.md` | New | Complete route inventory with HTTP method, path, DTO, auth requirement, permission key, resource scope, idempotency, rate limits, response, and error codes |
+| `API-CONTRACTS.md` | Expand existing | Concrete TypeScript DTO examples, Zod schemas, pagination, filters, sorting, optimistic concurrency, serialization, deprecation, and error envelope |
+
+### P0.3 Authentication, verification, and authorization
+
+| File | Action | Required contents |
+|---|---|---|
+| `AUTHENTICATION.md` | Expand existing | Signup/login lifecycle, password policy, session tokens, cookie/CSRF, logout, concurrent sessions, session rotation/revocation, reset, phone change, recovery, account lockout and abuse prevention |
+| `VERIFICATION-FLOWS.md` | New | Phone OTP, email verification, resend, cooldown, attempts, expiry, provider failure, delivery delay, replay, enumeration protection, verified contact changes, and recovery |
+| `ROLE-PERMISSIONS-MATRIX.md` | New | Platform Super Admin/Admin/Support/Finance Ops versus Organization Owner/Manager/Accountant/Operations and Tenant/Public/Applicant; permission matrix and scope rules |
+| `ADMIN-GOVERNANCE.md` | New | Platform admin elevation, break-glass access, MFA, approval for sensitive actions, support impersonation restrictions, audit, suspension, moderation, and emergency recovery |
+| `AUTHORIZATION.md` | Expand existing | Policy evaluation algorithm, ownership/membership consistency, active organization resolution, property assignment, tenant relationship checks, and deny-by-default tests |
+
+### P0.4 Payments and financial correctness
+
+| File | Action | Required contents |
+|---|---|---|
+| `PAYMENT-INTEGRATION.md` | New | Razorpay adapter boundary, order creation, signature validation, webhook verification, provider API timeouts, credentials, amount/currency validation, provider references, test/live modes, and integration contract |
+| `PAYMENT-RESILIENCE-AND-RECOVERY.md` | New | Failure matrix, unknown outcomes, idempotency, duplicate/out-of-order webhooks, retries, reconciliation, compensation, refunds, stuck payments, manual review, and operational runbooks |
+| `PAYMENT-FLOWS.md` | Expand existing | End-to-end sequence diagrams for online, offline, partial, split allocation, refund, failed, delayed, disputed, and reconciled payments |
+| `FINANCIAL-DOMAIN.md` | Expand existing | Ledger chart of accounts, debit/credit examples, gateway clearing, settlement fees, owner-direct collections, deposit liability, reversal/adjustment, rounding, and period close |
+| `WEBHOOKS-AND-IDEMPOTENCY.md` | New | Raw-body signature validation, event inbox/deduplication, event ordering, idempotency keys, transactional processing, outbox, retry policy, dead-letter, and replay controls |
+
+## Priority P1 — Required before building the corresponding UI or integrating infrastructure
+
+### P1.1 Frontend and API consumers
+
+| File | Action | Required contents |
+|---|---|---|
+| `FRONTEND-ARCHITECTURE.md` | New | App Router route groups, server/client component rules, feature modules, data fetching, TanStack Query, form validation, providers, UI primitives, error/loading/empty states, and permission-aware rendering |
+| `FOLDER-STRUCTURE.md` | Expand existing | Exact folders, ownership boundaries, naming, barrel export rules, import restrictions, test co-location, API route placement, and worker/package boundaries |
+| `UI-ROUTES-AND-NAVIGATION.md` | New | Public, auth, owner, staff, tenant, and platform-admin route map; layouts, navigation, access rules, and redirect behavior |
+| `FRONTEND-STATE-MANAGEMENT.md` | New | Server state vs URL state vs form state vs local UI state; TanStack Query cache keys/invalidation; Redux Toolkit criteria; optimistic updates and rollback |
+| `ERROR-HANDLING.md` | New | API error taxonomy, domain errors, form errors, retryable/non-retryable classification, user-facing messages, request IDs, and error boundaries |
+
+### P1.2 Workers, storage, and integrations
+
+| File | Action | Required contents |
+|---|---|---|
+| `BACKGROUND-JOBS.md` | New | Queue topology, job contracts, schedules, idempotency, retry/backoff, concurrency, dead-letter, locks, worker shutdown, replay, and monitoring |
+| `FILE-STORAGE.md` | New | Private buckets, upload authorization, file size/type validation, malware scanning decision, signed URL lifecycle, document access, retention, and cleanup |
+| `NOTIFICATIONS.md` | New | SMS/email/in-app adapters, templates, delivery state, retries, preferences, OTP priority, deduplication, and provider outage behavior |
+| `SEARCH-AND-MARKETPLACE.md` | New | Listing visibility, search filters, indexing strategy, availability freshness, moderation, abuse reports, privacy, and ranking rules |
+
+### P1.3 Quality and operations
+
+| File | Action | Required contents |
+|---|---|---|
+| `TESTING.md` | Expand existing | Unit, integration, contract, component, E2E, concurrency, webhook replay, chaos/fault injection, migration, permission matrix, and load test suites |
+| `OBSERVABILITY.md` | New | Structured logs, metrics, traces, request/job correlation, payment alerts, queue age, database health, PII redaction, dashboards, and SLOs |
+| `DEPLOYMENT.md` | Expand existing | Environment promotion, secrets, preview/staging/prod separation, CI gates, migration job, worker rollout, rollback and forward-fix, health checks |
+| `BACKUP-AND-DISASTER-RECOVERY.md` | New | Backup frequency, PITR, restore drills, RPO/RTO targets, encrypted backups, disaster scenarios, and ownership |
+| `INCIDENT-RUNBOOKS.md` | New | Payment outage, delayed webhook, reconciliation mismatch, queue backlog, OTP outage, database outage, credential compromise, and data exposure |
+| `PERFORMANCE-AND-SCALING.md` | New | Query budgets, index strategy, pagination, caching policy, connection pools, worker scaling, marketplace search scaling, and load test targets |
+
+## Priority P2 — Later product and platform capabilities
+
+- `SAAS-SUBSCRIPTIONS.md`: plan lifecycle, entitlements, quotas, subscription invoices and payments, grace periods, upgrade/downgrade, cancellation.
+- `REPORTING-AND-ANALYTICS.md`: metric definitions, aggregation, accounting dates, export permissions, and reporting performance.
+- `MOBILE-APP-ARCHITECTURE.md`: future Expo/React Native client, API reuse, secure session storage, deep links, push notifications, and offline behavior.
+- `LOCALIZATION-AND-I18N.md`: language catalog, translation workflow, locale formats, currency/date display, and fallback behavior.
+- `LEGAL-AND-COMPLIANCE-CHECKLIST.md`: review checklist for Indian privacy, rental, consumer, payment, tax, and marketplace obligations; professional legal/tax review required.
+- `PRODUCT-ANALYTICS-EVENTS.md`: privacy-conscious product event taxonomy and consent rules.
+
+# 3. Role hierarchy to document and implement
+
+Do not make one global hierarchy where every role is comparable. Nestora has **two separate security planes**:
+
+1. Platform control plane: roles that administer Nestora itself.
+2. Organization control plane: roles that operate one owner's workspace.
+
+A person may have a role in each plane only through explicit assignment. Platform roles do not automatically grant organization membership, and organization roles do not grant platform administration.
+
+## 3.1 Platform roles
+
+| Role | Scope | Intended authority |
+|---|---|---|
+| **Platform Super Admin** | Entire Nestora platform | Highest platform governance; manage platform admins, global configuration, emergency controls, and critical platform operations |
+| **Platform Admin** | Platform operations | Manage organizations' platform status, marketplace moderation, support escalations, and permitted operational settings; cannot grant self Super Admin |
+| **Support Agent** | Assigned support cases | View minimum information necessary for support; no unrestricted financial or identity-document access |
+| **Finance Operations** | Platform financial operations | Reconcile Nestora subscription transactions and platform payouts where applicable; no automatic access to owner rent books |
+| **Trust & Safety Moderator** | Marketplace moderation | Review reported listings/applications according to policy; no general organization administration |
+
+### Platform governance rules
+
+- Super Admin assignment must be rare, explicit, audited, and protected by MFA.
+- Platform Admin cannot create or promote another Super Admin.
+- Sensitive actions should require step-up authentication and, where appropriate, a second approver.
+- Support impersonation must be disabled by default. Prefer time-limited, consented, read-only support access with visible audit records.
+- A platform administrator must not silently become an organization owner or staff member.
+- All cross-organization support access must have a reason, actor, scope, and expiry.
+- Suspending an organization must not delete its data or silently alter its financial records.
+- Platform roles are never inferred from email domain, client payload, or a frontend flag.
+
+## 3.2 Organization roles
+
+| Role | Scope | Intended authority |
+|---|---|---|
+| **Primary Owner** | One organization | Full organization authority, workspace settings, owner transfer, team management, properties, financial and operational oversight |
+| **Manager** | Organization plus assigned properties | Delegated property, tenant, tenancy, listing, and maintenance operations; financial actions only when explicitly granted |
+| **Accountant** | Organization/property scope as assigned | Invoices, payment records, expenses, reconciliation, and financial reports as granted; no ownership or access-control escalation |
+| **Operations Staff** | Assigned properties/tasks | Maintenance, inspections, operational updates, and tenant coordination; no unrestricted financial access |
+| **Custom Role** | Explicitly defined scope | Permission bundle built by owner within allowed permission boundaries |
+
+A workspace has exactly one primary owner at a time. Other staff roles do not become co-owners merely by receiving broad permissions. Ownership transfer is an explicit audited workflow.
+
+## 3.3 External principals
+
+| Principal | Access |
+|---|---|
+| Tenant | Own tenant profile, authorized tenancy, agreements, invoices, payment records, and maintenance requests |
+| Applicant | Own applications and viewing requests |
+| Public visitor | Published marketplace information only |
+
+A tenant is not placed in the organization staff role table solely because they rent a unit. Tenant access is a separate relationship-based authorization path.
+
+## 3.4 Authorization decision model
+
+Authorization must evaluate all applicable dimensions:
+
+`Authenticated principal + security plane + active status + permission + organization scope + resource relationship + property assignment + action-specific policy`
+
+Default is deny. Hiding UI controls is not enforcement. Every route and use case must authorize independently. Database constraints provide an additional integrity boundary.
+
+# 4. Payment reliability: required design principles
+
+Payment systems cannot be guaranteed to have zero failures. Network timeouts, provider outages, bank/UPI delays, browser closure, duplicate webhooks, and ambiguous provider outcomes are normal distributed-system conditions. Nestora's goal is to prevent **duplicate charges, duplicate financial records, lost confirmations, incorrect balances, and silent mismatches**, and to recover safely when an outcome is uncertain.
+
+## 4.1 Non-negotiable principles
+
+1. **Never treat a browser redirect as payment proof.** Provider verification/webhook or a trusted provider status lookup establishes the outcome.
+2. **Use one stable internal payment attempt ID.** Link all retries, provider order IDs, provider payment IDs, webhook events, and reconciliation records.
+3. **Idempotency on every financial command.** Repeated requests with the same idempotency key and same payload return the original result; same key with different payload is rejected.
+4. **Persist intent before external calls.** Create a durable payment attempt/order intent before calling the gateway.
+5. **Never hold a database transaction open across a gateway network request.**
+6. **Assume events can be duplicated, delayed, missing, or out of order.**
+7. **Verify amount, currency, merchant account, order reference, and provider signature.**
+8. **Use an inbox for provider events and an outbox for internal side effects.**
+9. **Do not double-allocate one captured payment.** Enforce allocation ceilings transactionally and at database level where practical.
+10. **Do not delete a successful payment to “roll back” a local error.** Record a compensating refund/reversal or reconcile the state.
+11. **Run periodic reconciliation** between local attempts/payments/refunds and provider settlement/status reports.
+12. **Provide an exception queue** for unresolved/ambiguous payments requiring retry or human review.
+
+## 4.2 Required payment attempt states
+
+The dedicated payment state machine must distinguish at least:
+- created
+- order_creation_pending
+- order_created
+- awaiting_customer
+- provider_processing
+- succeeded / captured
+- failed
+- cancelled
+- expired
+- outcome_unknown
+- partially_refunded
+- refunded
+- disputed (if provider workflow supports it)
+- reconciliation_required
+- reconciled
+
+Exact provider states must map to stable internal states without losing the provider's raw status/reference.
+
+## 4.3 Required failure cases
+
+The payment design must specify detection, safe response, retry rule, and reconciliation action for:
+- Client submits the pay action twice.
+- Browser closes after checkout.
+- Client times out but provider order creation succeeded.
+- Provider order creation times out with unknown outcome.
+- Customer completes UPI/bank authorization but client does not receive success.
+- Payment is pending for an extended time.
+- Provider sends the same webhook multiple times.
+- Provider sends events out of order.
+- Webhook endpoint is down or returns non-2xx.
+- Webhook signature is invalid.
+- Webhook amount/currency/order does not match the internal attempt.
+- Provider reports success but local database transaction fails.
+- Local payment exists but allocation or ledger posting fails.
+- Receipt/notification generation fails after payment succeeds.
+- Payment succeeds but invoice was already paid by another payment.
+- Two payment attempts race for the same invoice balance.
+- Refund request times out or is duplicated.
+- Refund succeeds at provider but local update fails.
+- Partial refund followed by another refund.
+- Gateway settlement amount differs due to fees/adjustments.
+- Bank/provider settlement is delayed or missing.
+- Provider API, SMS, Redis, database, or object storage is unavailable.
+
+## 4.4 Correct compensation and rollback model
+
+A local PostgreSQL transaction can roll back local writes before commit. It cannot reverse a charge that has already occurred at an external payment provider.
+
+Use these separate recovery paths:
+
+- **Before provider success:** fail/cancel the attempt safely, release internal reservations where applicable, and keep the audit record.
+- **Provider outcome unknown:** do not create a second charge blindly. Mark `outcome_unknown`, query provider status using the same order/attempt, wait for webhook, and reconcile.
+- **Provider success + local commit failure:** retain the durable event/attempt evidence, retry idempotent processing, then reconcile against provider status. Do not ask the tenant to pay again while status is unknown.
+- **Payment committed + receipt/email failure:** payment remains successful. Retry notification/document jobs independently.
+- **Wrong allocation after capture:** create allocation correction/reversal records and reallocate under an audited transaction; do not erase the payment.
+- **Refund required:** initiate a provider refund with its own idempotency key and state machine. Record a refund only from verified provider result/webhook/status, then post compensating ledger entries.
+- **Settlement mismatch:** place in reconciliation exception queue. Do not rewrite captured payment amount to force totals to match.
+
+## 4.5 Payment launch gate
+
+Online payments must not be enabled in production until the team has passed:
+- Duplicate-submit tests.
+- Duplicate/out-of-order webhook tests.
+- Provider timeout and unknown-outcome tests.
+- Database failure after provider capture tests.
+- Refund idempotency tests.
+- Multi-payment and partial allocation concurrency tests.
+- Provider status reconciliation tests.
+- Settlement mismatch runbook.
+- Secrets, signature, and raw-body verification review.
+- Test-mode and low-value controlled production verification.
+
+# 5. Recommended authoring order
+
+Do not write every document in arbitrary order. Later documents depend on earlier decisions.
+
+| Sequence | Document group | Why now |
+|---:|---|---|
+| 1 | `BUSINESS-RULES.md`, `STATE-MACHINES.md` | Establish the rules and legal state transitions before APIs and database constraints |
+| 2 | Expand `DATABASE-SCHEMA.md`; create `DATABASE-CONSTRAINTS.md` | Convert domain rules into concrete relational structure and integrity |
+| 3 | Expand `BACKEND-ARCHITECTURE.md`, `API-CONTRACTS.md`; create `API-ROUTES.md` | Define module ownership, request contracts, permissions, and route behavior |
+| 4 | Expand `AUTHENTICATION.md`; create `VERIFICATION-FLOWS.md`, `ROLE-PERMISSIONS-MATRIX.md`, `ADMIN-GOVERNANCE.md` | Lock identity, phone/email proof, platform/org role boundaries, and privilege escalation controls |
+| 5 | Create `PAYMENT-INTEGRATION.md`, `PAYMENT-RESILIENCE-AND-RECOVERY.md`, `WEBHOOKS-AND-IDEMPOTENCY.md`; expand financial/payment docs | Financial correctness must be designed before gateway integration |
+| 6 | Create `FRONTEND-ARCHITECTURE.md`, `UI-ROUTES-AND-NAVIGATION.md`, `FRONTEND-STATE-MANAGEMENT.md`; expand folder structure | Build UI against stable API, states, and permission definitions |
+| 7 | Create `BACKGROUND-JOBS.md`, `FILE-STORAGE.md`, `NOTIFICATIONS.md`, `ERROR-HANDLING.md` | Specify integrations and asynchronous reliability |
+| 8 | Expand `TESTING.md`, `DEPLOYMENT.md`; create observability, backup/recovery, runbooks | Define production release readiness and recovery |
+| 9 | P2 product documents | Add later capabilities after core lifecycle decisions are stable |
+
+# 6. Documentation acceptance checklist
+
+A document is implementation-ready only when it includes:
+- Purpose, scope, and explicit non-goals.
+- Approved decisions and unresolved decisions.
+- Domain terminology and ownership.
+- Data inputs and outputs.
+- Authorization requirements and security boundaries.
+- State transitions and failure behavior where relevant.
+- Happy-path and edge-case workflows.
+- API/database/worker dependencies.
+- Observability and audit requirements.
+- Test scenarios and measurable acceptance criteria.
+- Links to related source-of-truth documents.
+- A clear statement distinguishing planned behavior from implemented behavior.
+
+Cross-document consistency must be checked before implementation. In particular:
+- PRD and BUSINESS-RULES agree on what the product does.
+- BUSINESS-RULES and STATE-MACHINES agree on allowed transitions.
+- STATE-MACHINES and DATABASE-CONSTRAINTS agree on protected invariants.
+- DATABASE-SCHEMA and ERD agree on relationships.
+- API-ROUTES and AUTHORIZATION agree on permissions and scope.
+- PAYMENT-INTEGRATION, PAYMENT-RESILIENCE, FINANCIAL-DOMAIN, and PAYMENT-FLOWS agree on money movement and recovery.
+- FRONTEND documents consume the API contracts and do not reimplement business authority.
+- IMPLEMENTATION-ROADMAP links work to the documents and their acceptance checks.
+
+---
+
+# 7. Related source-of-truth documents
+
+- [Canonical Product Requirements Document](PRD.md)
+- [Architecture Decision Record](ADR.md)
+- [System Architecture](ARCHITECTURE.md)
+- [Entity Relationship Diagram](ERD.md)
+- [Database Schema](DATABASE-SCHEMA.md)
+- [Database Migrations](DATABASE-MIGRATIONS.md)
+- [API Contracts](API-CONTRACTS.md)
+- [Authentication](AUTHENTICATION.md)
+- [Authorization](AUTHORIZATION.md)
+- [Financial Domain](FINANCIAL-DOMAIN.md)
+- [Payment Flows](PAYMENT-FLOWS.md)
+- [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
+- [Engineering Standards](ENGINEERING-STANDARDS.md)
