@@ -26,6 +26,8 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**Canonical Product Requirements Document (PRD)**](docs/PRD.md) — what Nestora is, who it serves, product surfaces, complete rental lifecycle, feature requirements, business rules, acceptance criteria, unresolved decisions, and AI/developer instructions.
 - [Product requirements overview](docs/PRODUCT-REQUIREMENTS.md) — earlier requirements baseline; PRD is authoritative.
 - [Milestone implementation plan](docs/IMPLEMENTATION-ROADMAP.md)
+- [**Canonical business rules**](docs/BUSINESS-RULES.md) — domain invariants and edge-case behavior.
+- [**State machines and lifecycle transitions**](docs/STATE-MACHINES.md) — states, guards, actors, side effects, retries, and terminal behavior.
 - [**Documentation completion roadmap**](docs/DOCUMENTATION-ROADMAP.md) — current inventory, gaps, required next documents, platform/organization role hierarchy, payment resilience requirements, and authoring order.
 
 ### Architecture and data
