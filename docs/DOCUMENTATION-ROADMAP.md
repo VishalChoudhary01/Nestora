@@ -94,7 +94,7 @@ These documents contain decisions that can materially change the database, autho
 | `FOLDER-STRUCTURE.md` | Authored/expanded | Current starter versus target workspace, exact folder ownership, naming, exports, dependency/import rules, test co-location, API route placement, worker/database boundaries, optional feature generation and migration plan |
 | `UI-ROUTES-AND-NAVIGATION.md` | Authored on `docs/architecture-baseline` | Canonical public/auth/workspace/tenant/platform route inventory, shared permission-aware workspace navigation, access/redirect rules, breadcrumbs, responsive behavior, SEO and route tests |
 | `FRONTEND-STATE-MANAGEMENT.md` | Authored on `docs/architecture-baseline` | State ownership, Server Components vs TanStack Query, typed cache keys, user/workspace/tenant isolation, invalidation, retries, optimistic-update boundaries, forms, URL state and Redux Toolkit criteria |
-| `ERROR-HANDLING.md` | New | API error taxonomy, domain errors, form errors, retryable/non-retryable classification, user-facing messages, request IDs, and error boundaries |
+| `ERROR-HANDLING.md` | Authored on `docs/architecture-baseline` | Canonical envelope alignment, stable code catalogue, HTTP mapping, domain/infrastructure translation, privacy-safe validation, retry/idempotency semantics, payment unknown outcomes, worker/frontend recovery, correlation, observability and tests |
 
 ### P1.2 Workers, storage, and integrations
 
@@ -396,3 +396,12 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Added mutation lifecycle and idempotency-key ownership rules, a command-to-cache invalidation matrix, strict optimistic-update eligibility, payment/refund outcome-unknown UI states, form version-conflict handling, validated URL state, Redux Toolkit approval boundaries, polling/realtime policy, and offline/persistence restrictions.
 - Added a required isolation/recovery test matrix and a sequenced implementation/review checklist.
 - These are proposed implementation contracts. They do not assert that TanStack Query, Redux Toolkit, cross-tab messaging, polling endpoints or the listed hooks are already implemented or installed.
+
+
+### Error handling and failure semantics progress
+
+- `ERROR-HANDLING.md` has been authored on `docs/architecture-baseline`. It formalizes the existing API envelope rather than introducing a competing response format.
+- `API-CONTRACTS.md` now specifies stable error codes, safe detail fields, the server-generated request ID/`X-Request-Id` relationship and a link to the canonical error-handling specification.
+- The new specification covers HTTP status mapping, authentication/authorization concealment, Zod validation, domain conflicts, Prisma/transaction uncertainty, provider failures, idempotency, worker retries, frontend recovery, telemetry redaction, operational escalation and a cross-layer test matrix.
+- Payment and refund timeouts remain outcome-unknown until authoritative resolution. No UI, worker or generic retry policy may convert an ambiguous external write into a second charge/refund.
+- These documents are target contracts; they do not claim error middleware, handlers, provider integrations, telemetry vendors or frontend boundaries are already implemented.
