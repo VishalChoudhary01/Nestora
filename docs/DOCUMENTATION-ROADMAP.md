@@ -22,7 +22,7 @@ The following files were found in `docs/` on the documentation branch.
 | `ARCHITECTURE.md` | High-level topology and layers | Expand and split into backend and frontend architecture |
 | `DATABASE-SCHEMA.md` | Tables/domains are summarized | Expand into field-level schema, keys, indexes, constraints, retention, and Prisma mapping |
 | `DATABASE-MIGRATIONS.md` | Migration sequence exists | Expand operational, rollback, recovery, and production migration procedures |
-| `API-CONTRACTS.md` | Endpoint groups and response conventions exist | Add complete request/response contracts, auth matrix, error catalog, and versioning policy |
+| `API-CONTRACTS.md` | Expanded on `docs/architecture-baseline` | Versioned wire contract, DTO/Zod ownership, response envelopes, auth/scope, serialization, pagination, ETag concurrency, idempotency, async operations, payment/webhook/file transfer, caching, security and contract tests |
 | `FOLDER-STRUCTURE.md` | Expanded on `docs/architecture-baseline` | Canonical current-vs-target repository tree, module ownership, route-to-feature mapping, dependency direction, worker/database boundaries, import restrictions, conditional feature generation, tests and staged migration |
 | `AUTHENTICATION.md` | Expanded authentication and account security specification | Review remaining policy decisions; keep aligned with implementation |
 | `AUDIT-LOGGING.md` | Authored on `docs/architecture-baseline` | Platform/organization audit planes, actor attribution, mandatory event coverage, sensitive-read auditing, atomic writes, append-only controls, tamper-evident archive, scoped access, retention, and incident evidence |
@@ -405,3 +405,12 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - The new specification covers HTTP status mapping, authentication/authorization concealment, Zod validation, domain conflicts, Prisma/transaction uncertainty, provider failures, idempotency, worker retries, frontend recovery, telemetry redaction, operational escalation and a cross-layer test matrix.
 - Payment and refund timeouts remain outcome-unknown until authoritative resolution. No UI, worker or generic retry policy may convert an ambiguous external write into a second charge/refund.
 - These documents are target contracts; they do not claim error middleware, handlers, provider integrations, telemetry vendors or frontend boundaries are already implemented.
+
+
+### API contracts expansion progress
+
+- Expanded `API-CONTRACTS.md` into the shared versioned wire contract for Nestora's web client and future mobile client.
+- Formalized HTTP methods/status semantics, headers, cookie-session transport and CSRF boundary, server-resolved principal/scope, success/error envelopes, DTO/Zod ownership, strict input/mass-assignment rules, money/date/phone serialization, null/PATCH semantics, cursor pagination, ETag/If-Match concurrency, idempotency, asynchronous operation resources, webhook handling and private file transfer.
+- Added TypeScript envelope/client examples, feature-family constraints, cache/security requirements, compatibility/deprecation policy, implementation sequence and contract acceptance tests.
+- The route inventory remains canonical in `API-ROUTES.md`; use-case behavior remains in `API-BUSINESS-LOGIC.md`. This document intentionally does not duplicate all route definitions.
+- The expanded contract is a target specification. It does not claim the DTOs, Zod schemas, API middleware, OpenAPI generation or mobile authentication transport are already implemented.
