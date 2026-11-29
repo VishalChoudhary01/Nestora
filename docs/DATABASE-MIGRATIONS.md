@@ -848,6 +848,20 @@ The exact command, config path, environment variable names, and client-generatio
 
 Important limitation: the deploy command applies pending migration files but does not replace independent schema-drift detection, data validation, post-deploy smoke checks, or backup verification. Keep those as separate pipeline gates.
 
+## 14.4 Pin the Prisma major version before adopting command examples
+
+This document uses Prisma ORM 7 command examples as a known stable workflow reference. Do not interpret those examples as a decision that Nestora must adopt Prisma 7 or that the same CLI workflow will remain valid across major versions.
+
+At the time this document was reviewed, Prisma's documentation also surfaced Prisma ORM 8 release-candidate material with a changed migration workflow. A release candidate is not automatically the right production dependency. Before implementation:
+- Select the latest supported stable Prisma ORM major version compatible with the project's Node.js version, PostgreSQL version, deployment platform and driver strategy.
+- Pin `prisma` and `@prisma/client` to compatible exact versions and commit the lockfile.
+- Use the documentation for that exact major/minor version; do not mix CLI commands or config conventions across majors.
+- Revalidate migration generation, custom SQL, migration history, deploy behavior, client generation, connection handling and CI commands in a disposable PostgreSQL environment.
+- Update this document's commands and external links in the same reviewed change that adopts the chosen version.
+- Do not upgrade a production migration toolchain solely because a newer major or release candidate exists.
+
+Prisma ORM 7's `migrate deploy` applies pending migrations but does not detect schema drift or generate Prisma Client artifacts; keep drift checks, generation, post-migration validation and smoke tests as separate explicit steps. See the versioned official workflow reference below.
+
 ## 14.3 Migration history controls
 
 - Treat migration directories/files as immutable once applied to any shared environment.
