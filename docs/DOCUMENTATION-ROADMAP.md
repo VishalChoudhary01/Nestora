@@ -110,7 +110,7 @@ These documents contain decisions that can materially change the database, autho
 | File | Action | Required contents |
 |---|---|---|
 | `TESTING.md` | Expanded on `docs/architecture-baseline` | Domain/unit, application, component, API/contract, PostgreSQL/Prisma integration, authorization/tenant isolation, payments/ledger, webhook/worker replay, concurrency, security, E2E, accessibility, load/stress/soak, migrations, recovery, CI gates and test-data safety |
-| `OBSERVABILITY.md` | New | Structured logs, metrics, traces, request/job correlation, payment alerts, queue age, database health, PII redaction, dashboards, and SLOs |
+| `OBSERVABILITY.md` | Authored on `docs/architecture-baseline` | Structured logs, metrics, distributed traces, request/job correlation, payment/worker/database/provider signals, PII redaction, dashboards, alert routing, SLOs, access governance, testing and implementation sequence |
 | `DEPLOYMENT.md` | Expand existing | Environment promotion, secrets, preview/staging/prod separation, CI gates, migration job, worker rollout, rollback and forward-fix, health checks |
 | `BACKUP-AND-DISASTER-RECOVERY.md` | Authored on `docs/architecture-baseline` | PostgreSQL backup/PITR, object version/replica recovery, Redis queue reconstruction, key recovery, financial reconciliation, audit and deletion replay, RPO/RTO, restore drills and incident release gates |
 | `INCIDENT-RUNBOOKS.md` | Authored on `docs/architecture-baseline` | Incident declaration/severity, containment, payment/webhook/database/Redis/OTP/storage/security/ledger/deployment/privacy runbooks, communications, evidence, escalation, drills and postmortems |
