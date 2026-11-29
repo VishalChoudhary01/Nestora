@@ -925,16 +925,20 @@ export const selectSidebarOpen = (state: RootState) =>
 ~~~tsx
 "use client";
 
-const dispatch = useAppDispatch();
-const sidebarOpen = useAppSelector(selectSidebarOpen);
+export function WorkspaceSidebarToggle() {
+  const dispatch = useAppDispatch();
+  const sidebarOpen = useAppSelector(selectSidebarOpen);
 
-<button
-  type="button"
-  aria-pressed={sidebarOpen}
-  onClick={() => dispatch(sidebarToggled())}
->
-  Toggle sidebar
-</button>
+  return (
+    <button
+      type="button"
+      aria-pressed={sidebarOpen}
+      onClick={() => dispatch(sidebarToggled())}
+    >
+      Toggle sidebar
+    </button>
+  );
+}
 ~~~
 
 ### 15.5 Async thunk — only when Redux owns the workflow
