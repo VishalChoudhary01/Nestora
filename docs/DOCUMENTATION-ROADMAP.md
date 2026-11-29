@@ -24,8 +24,8 @@ The following files were found in `docs/` on the documentation branch.
 | `DATABASE-MIGRATIONS.md` | Migration sequence exists | Expand operational, rollback, recovery, and production migration procedures |
 | `API-CONTRACTS.md` | Endpoint groups and response conventions exist | Add complete request/response contracts, auth matrix, error catalog, and versioning policy |
 | `FOLDER-STRUCTURE.md` | Proposed monorepo layout exists | Add module ownership, import rules, route-to-feature mapping, and examples |
-| `AUTHENTICATION.md` | Registration and session baseline exists | Expand phone/email verification, OTP lifecycle, recovery, device/session management, and abuse cases |
-| `AUTHORIZATION.md` | Principals and scope model exist | Add explicit platform/org role hierarchy and permission matrix |
+| `AUTHENTICATION.md` | Expanded authentication and account security specification | Review remaining policy decisions; keep aligned with implementation |
+| `AUTHORIZATION.md` | Expanded policy evaluation and resource-scope model | Keep aligned with role matrix and implementation |
 | `PAYMENT-FLOWS.md` | Core online/offline flow exists | Expand failure matrix, state transitions, reconciliation, provider edge cases, and compensation |
 | `FINANCIAL-DOMAIN.md` | Invoice/payment/deposit/ledger concepts exist | Specify accounting postings, allocation rules, rounding, adjustments, and reconciliation examples |
 | `SECURITY.md` | Security baseline exists | Expand threat model, controls, secrets, incident handling, and security acceptance tests |
@@ -66,9 +66,9 @@ These documents contain decisions that can materially change the database, autho
 
 | File | Action | Required contents |
 |---|---|---|
-| `AUTHENTICATION.md` | Expand existing | Signup/login lifecycle, password policy, session tokens, cookie/CSRF, logout, concurrent sessions, session rotation/revocation, reset, phone change, recovery, account lockout and abuse prevention |
-| `VERIFICATION-FLOWS.md` | New | Phone OTP, email verification, resend, cooldown, attempts, expiry, provider failure, delivery delay, replay, enumeration protection, verified contact changes, and recovery |
-| `ROLE-PERMISSIONS-MATRIX.md` | New | Platform Super Admin/Admin/Support/Finance Ops versus Organization Owner/Manager/Accountant/Operations and Tenant/Public/Applicant; permission matrix and scope rules |
+| `AUTHENTICATION.md` | Expanded | Registration, required mobile, phone/email verification policy, password/session security, CSRF, recovery, contact changes, account closure, platform-admin authentication and security tests |
+| `VERIFICATION-FLOWS.md` | Authored | Phone OTP, email verification, resend, cooldown, attempts, expiry, provider failure/unknown delivery, replay, contact changes, recovery, tenant linking, and invitation acceptance |
+| `ROLE-PERMISSIONS-MATRIX.md` | Authored | Platform and organization roles, permission catalogue, scope rules, protected actions, delegation and authorization tests |
 | `ADMIN-GOVERNANCE.md` | New | Platform admin elevation, break-glass access, MFA, approval for sensitive actions, support impersonation restrictions, audit, suspension, moderation, and emergency recovery |
 | `AUTHORIZATION.md` | Expand existing | Policy evaluation algorithm, ownership/membership consistency, active organization resolution, property assignment, tenant relationship checks, and deny-by-default tests |
 
@@ -336,3 +336,20 @@ Cross-document consistency must be checked before implementation. In particular:
 - [Payment Flows](PAYMENT-FLOWS.md)
 - [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
 - [Engineering Standards](ENGINEERING-STANDARDS.md)
+
+
+---
+
+# 6. Documentation progress update — authentication and access control
+
+Completed on the documentation branch:
+- \`AUTHENTICATION.md\` expanded into the account-security specification.
+- \`VERIFICATION-FLOWS.md\` authored with provider failure/unknown-delivery and OTP edge cases.
+- \`ROLE-PERMISSIONS-MATRIX.md\` authored with platform/organization role separation.
+- \`STATE-MACHINES.md\` corrected so an unexpired challenge can verify successfully when provider delivery is unknown.
+
+These are design documents, not implemented functionality. OTP TTL, attempt/send thresholds, provider choice, pending-registration reservation, email-verification requirement, session lifetimes, admin MFA and recovery policy remain explicit decisions.
+
+## Next recommended authoring task
+
+Create \`ADMIN-GOVERNANCE.md\` covering privileged platform administration: Super Admin elevation, MFA/step-up, break-glass, dual approval, support access, impersonation prohibition, moderation, suspension, audit review, emergency access and revocation. This should resolve the platform-governance questions left open by the role matrix without mixing platform authority into organization roles.
