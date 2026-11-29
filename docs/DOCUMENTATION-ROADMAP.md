@@ -25,6 +25,7 @@ The following files were found in `docs/` on the documentation branch.
 | `API-CONTRACTS.md` | Endpoint groups and response conventions exist | Add complete request/response contracts, auth matrix, error catalog, and versioning policy |
 | `FOLDER-STRUCTURE.md` | Expanded on `docs/architecture-baseline` | Canonical current-vs-target repository tree, module ownership, route-to-feature mapping, dependency direction, worker/database boundaries, import restrictions, conditional feature generation, tests and staged migration |
 | `AUTHENTICATION.md` | Expanded authentication and account security specification | Review remaining policy decisions; keep aligned with implementation |
+| `AUDIT-LOGGING.md` | Authored on `docs/architecture-baseline` | Platform/organization audit planes, actor attribution, mandatory event coverage, sensitive-read auditing, atomic writes, append-only controls, tamper-evident archive, scoped access, retention, and incident evidence |
 | `AUTHORIZATION.md` | Expanded policy evaluation and resource-scope model | Keep aligned with role matrix and implementation |
 | `PAYMENT-FLOWS.md` | Core online/offline flow exists | Expand failure matrix, state transitions, reconciliation, provider edge cases, and compensation |
 | `PAYMENT-INTEGRATION.md` | Authored | Razorpay adapter boundary, order creation, checkout verification, webhook inbox, finalization, refunds, settlement, security, and launch gates |
@@ -100,8 +101,8 @@ These documents contain decisions that can materially change the database, autho
 | File | Action | Required contents |
 |---|---|---|
 | `BACKGROUND-JOBS.md` | Authored on `docs/architecture-baseline` | Durable queue topology, job contracts, recurring billing, payment/refund processing, notification delivery, retries, leases, concurrency, dead-letter recovery, graceful shutdown, security, observability, tests and runbooks |
-| `FILE-STORAGE.md` | New | Private buckets, upload authorization, file size/type validation, malware scanning decision, signed URL lifecycle, document access, retention, and cleanup |
-| `NOTIFICATIONS.md` | New | SMS/email/in-app adapters, templates, delivery state, retries, preferences, OTP priority, deduplication, and provider outage behavior |
+| `FILE-STORAGE.md` | Authored on `docs/architecture-baseline` | Private object storage, upload authorization, quarantine/scanning, signed access, tenant isolation, publication, retention, deletion, backup and recovery |
+| `NOTIFICATIONS.md` | Authored on `docs/architecture-baseline` | In-app/email/SMS/future push, recipient resolution, templates, consent/preferences, OTP safety, durable delivery, retries, callbacks, privacy and recovery |
 | `SEARCH-AND-MARKETPLACE.md` | New | Listing visibility, search filters, indexing strategy, availability freshness, moderation, abuse reports, privacy, and ranking rules |
 
 ### P1.3 Quality and operations
