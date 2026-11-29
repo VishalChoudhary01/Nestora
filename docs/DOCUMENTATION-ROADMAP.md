@@ -389,3 +389,10 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - `FILE-STORAGE.md` has been authored on `docs/architecture-baseline`. It defines private object storage, upload intent/finalization, quarantine and scanning, MIME/content validation, safe image derivatives, private signed downloads, public listing-media publication, authorization, audit, tenant isolation, retention, deletion, backup/recovery, tests and operational runbooks.
 - The existing logical data model already separates property/unit media, listing media, tenant documents and agreement versions. The new storage specification preserves those ownership and privacy distinctions. A storage key is not an authorization grant, and a valid signed URL is a temporary bearer capability.
 - This is a target contract only; it does not claim a storage provider, bucket, scanner, upload endpoint or lifecycle policy has been deployed. Provider, region, retention periods, malware scanning service and legal retention schedule require approval before production.
+
+### Frontend state management implementation-contract expansion
+
+- Expanded `FRONTEND-STATE-MANAGEMENT.md` with implementation-level contracts for typed feature query-key factories, browser/server QueryClient lifecycle, SSR isolation, data hydration ownership, security-context transitions and cache epochs.
+- Added mutation lifecycle and idempotency-key ownership rules, a command-to-cache invalidation matrix, strict optimistic-update eligibility, payment/refund outcome-unknown UI states, form version-conflict handling, validated URL state, Redux Toolkit approval boundaries, polling/realtime policy, and offline/persistence restrictions.
+- Added a required isolation/recovery test matrix and a sequenced implementation/review checklist.
+- These are proposed implementation contracts. They do not assert that TanStack Query, Redux Toolkit, cross-tab messaging, polling endpoints or the listed hooks are already implemented or installed.
