@@ -374,7 +374,7 @@ A process killed after a payment provider accepted a request must recover the sa
 
 ### 9.1 Variable categories
 
-The final names are implementation decisions. The following are logical categories, not a claim that these variables exist today.
+The canonical target names, classifications, runtime ownership, schema examples, environment matrix, secret rotation and configuration testing rules are maintained in [ENVIRONMENT-CONFIGURATION.md](ENVIRONMENT-CONFIGURATION.md). The following inventory is a concise deployment-oriented summary; names remain subject to provider/implementation verification and are not a claim that these variables exist today.
 
 | Category | Example variable names | Consumers | Classification |
 |---|---|---|---|
