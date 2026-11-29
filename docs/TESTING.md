@@ -1041,3 +1041,333 @@ If the implementation behavior differs from a test oracle, determine whether the
 ---
 
 **Quality rule:** Test the invariants that protect tenants, organizations, money and data before optimizing for test count or coverage percentage. A passing happy path is not proof of a reliable rental platform.
+
+---
+
+## 35. Test fixture and factory implementation contract
+
+Factories create valid, scoped domain records for a specific test. They are not production seed scripts and must not bypass the behavior under test.
+
+### 35.1 Factory responsibilities
+
+A shared factory layer should provide narrowly scoped builders for:
+- users and credentials in controlled test-only form;
+- sessions and authenticated test actors;
+- organizations and memberships;
+- property, rental unit and listing relationships;
+- applicants, tenants and tenancy histories;
+- rent schedules, invoices, payments, allocations, refunds, deposits and journal entries;
+- platform grants, support cases and approvals;
+- private file metadata, upload intents and storage objects;
+- webhook inbox events, outbox events and worker jobs.
+
+A factory should return a small reference object needed by the test, not an entire unrestricted database record graph.
+
+Example conceptual result:
+
+    type OrganizationScenario = {
+      organizationId: string;
+      ownerUserId: string;
+      propertyIds: string[];
+      unitIds: string[];
+      memberIds: string[];
+    };
+
+Exact factory APIs should follow the repository's chosen test harness. Do not create a general-purpose factory DSL if a few explicit builder functions are sufficient.
+
+### 35.2 Actor fixture contract
+
+Every authenticated test actor must correspond to a real test identity/session understood by the server under test. Do not test authorization by passing a client-supplied role field or mocking a permission response while bypassing the server policy.
+
+Actor builders should support:
+- principal identity;
+- security plane (organization, tenant, platform or internal service);
+- organization membership and property scope;
+- active/suspended/closed account state;
+- verification state;
+- platform grant and support case/time scope where applicable;
+- session expiry/revocation state.
+
+Raw session cookies or tokens, if needed by the test harness, exist only in process memory and must never be printed or stored in test artifacts.
+
+### 35.3 Isolation and cleanup
+
+- Every test run has a unique run identifier.
+- Every test owns the rows and objects it creates.
+- Prefer a separate database/schema or isolated namespace per worker.
+- Clean up only data owned by the current test/run.
+- Respect foreign-key dependency order when deleting fixtures.
+- Do not use broad table truncation against shared staging.
+- Use a dedicated bucket/prefix and test-only provider account for object fixtures.
+- Test fixtures must not share mutable singleton state across concurrent tests.
+- Parallel tests must use unique email/phone values and unique provider/event references.
+
+## 36. Test tiers and execution policy
+
+A test tier defines when a suite runs; it does not lower the correctness requirement for high-risk behavior.
+
+| Tier | Trigger | Required content | Blocking |
+|---|---|---|---|
+| T0 Static | Every push/PR | Lint, typecheck, formatting if configured, schema validation | Yes |
+| T1 Fast | Every PR | Domain unit tests, small pure application tests, changed component tests | Yes |
+| T2 Integration | Every relevant PR | PostgreSQL, API contract, auth/scope, changed worker/provider adapter | Yes for affected domain |
+| T3 Critical E2E | PR/merge gate for critical surfaces | Registration, organization, marketplace, tenancy, invoice/payment, tenant privacy | Yes for affected critical journey |
+| T4 Full regression | Main merge/nightly | Full E2E, integration, security matrix and migration upgrade suite | Yes at configured release gate |
+| T5 Operational | Scheduled/release candidate | Load, soak, restore, disaster recovery, reconciliation and incident tabletop | Yes before production launch or relevant high-risk change |
+
+Do not run every long-running recovery/load suite for a CSS-only change. Conversely, do not skip payment, tenancy, authorization or migration integration tests when the corresponding code changes.
+
+### 36.1 Test impact mapping
+
+A pull request must identify affected domains and select required suites. Example:
+- permissions, route guards or session code → authentication + authorization + cross-tenant tests;
+- invoice/payment/ledger code → PostgreSQL + idempotency + concurrency + payment failure injection;
+- worker/outbox code → worker integration + duplicate/replay + crash recovery;
+- schema/migration code → clean install + upgrade + constraints + rollback/forward-fix review;
+- file/storage code → upload/download + quarantine + tenant scope + retention/legal hold;
+- frontend state/navigation code → component + cache isolation + relevant Playwright journeys.
+
+A path-based CI selector may help, but its configuration must be reviewed so a renamed/shared dependency does not cause required tests to be skipped. The safe fallback for uncertain impact is to run the broader suite.
+
+### 36.2 Failure policy
+
+A required test suite that fails or cannot run is not a pass. Report it as failed or blocked with a reason and owner. Do not silently continue a release because a service container did not start or a test command was missing.
+
+## 37. API and application test harness requirements
+
+### 37.1 API contract harness
+
+The API test harness must exercise the same route adapters, validation, authentication, authorization and response serializer used in runtime. Avoid testing only a mocked controller function if the security boundary lives in middleware or the repository layer.
+
+Reusable assertions should verify:
+- HTTP status;
+- canonical success/error envelope;
+- X-Request-Id equals meta.requestId;
+- stable error code;
+- response schema;
+- no forbidden fields;
+- cache/security headers;
+- idempotency replay semantics;
+- caller scope and permission enforcement.
+
+The harness should support authenticated actors, unauthenticated requests, invalid/expired sessions, cross-organization attempts, rate-limit responses and provider-signed webhook requests.
+
+### 37.2 Application harness
+
+Use production application use cases with controlled repository/provider ports. Replace external providers, not the domain rule being tested. For transaction behavior, use PostgreSQL integration tests instead of pretending an in-memory fake can prove atomicity.
+
+### 37.3 Response contract assertions
+
+Avoid fragile full-response snapshots for large objects. Prefer explicit assertions on required fields, nullable/optional behavior, error codes, money/date serialization and forbidden fields. Snapshot only stable, privacy-safe, deliberately versioned public representations.
+
+## 38. Deterministic concurrency test recipes
+
+Use real PostgreSQL transactions and explicit synchronization barriers/latches to coordinate competing operations. Do not use arbitrary sleep calls as a concurrency mechanism.
+
+For each contested operation:
+1. create one valid initial resource state;
+2. prepare two or more independent actors/requests;
+3. pause each execution at a known pre-commit boundary using a test-only repository/provider hook or barrier;
+4. release participants together;
+5. await every result;
+6. read authoritative rows using a fresh database connection;
+7. assert the invariant, number of successful commands and durable audit/outbox/ledger effects.
+
+Examples:
+- Two tenancy-activation commands for the same exclusive unit: at most one succeeds.
+- Two payment allocations competing for the same unapplied amount: total committed allocation never exceeds the confirmed payment amount.
+- Two refund requests competing for the refundable balance: committed refunds never exceed the allowed amount.
+- Two identical idempotency requests: one logical operation exists and both responses resolve to it.
+- Webhook and reconciliation worker racing: one payment finalization and one set of ledger effects exist.
+- Membership revocation racing with document download: the request follows the documented authorization decision boundary; a request begun after revocation must be denied.
+- Retention purge racing with legal hold: active hold prevents deletion under the required transactional policy.
+
+Also test the losing request's public error/status and that retrying after refreshing state does not create a duplicate side effect.
+
+## 39. Failure-injection matrix by trust boundary
+
+Failure injection must occur at specific boundaries, not only by throwing a generic error from the top-level function.
+
+| Boundary | Injected condition | Required assertion |
+|---|---|---|
+| Browser → API | Connection closes after request transmission | Client resolves operation state; no blind second mutation |
+| API → PostgreSQL | Transaction fails before commit | Local state/audit/outbox roll back together |
+| PostgreSQL → API | Commit succeeds but acknowledgement is lost | Lookup by original operation identity prevents duplicate write |
+| API → payment provider | Provider accepts request but response times out | Attempt remains outcome-unknown; reconcile same provider operation |
+| Provider → webhook | Duplicate/out-of-order signed event | Durable dedupe and domain state checks prevent duplicate effects |
+| Webhook → inbox database | Database unavailable before durable insert | Provider receives retryable non-success response |
+| Inbox → worker | Worker crashes before processing | Event remains recoverable and is reclaimed safely |
+| Worker → provider | Provider accepts external effect; worker crashes before local completion | Recovery fetches/reconciles original operation; no duplicate charge/refund |
+| Worker → PostgreSQL | Local transaction fails after external state confirmed | Retry/reconciliation repairs local records idempotently |
+| API → object storage | Upload succeeds but client misses response | Finalization verifies existing object and does not create unsafe duplicate attachment |
+| Quarantine → scanner | Scanner unavailable or timeout | Object remains quarantined/review-required, never clean by default |
+| Notification provider | Provider accepts message but acknowledgement is lost | Delivery status remains ambiguous; resend policy avoids uncontrolled duplicate |
+| Redis → worker | Queue unavailable or payload duplicated | PostgreSQL durable source allows later dispatch; consumer remains idempotent |
+| Backup restore | Snapshot predates deletion/hold/payment events | Replay tombstones/holds and reconcile provider/ledger before reopening |
+
+For each injected failure, capture request/job/operation identity, expected durable state, retry classification, recovery owner and evidence required to declare resolution.
+
+## 40. Payment and ledger test oracle
+
+Financial tests must assert both the domain record and the accounting consequences.
+
+For every successful collection/allocation/refund/deposit operation, verify:
+- operation and provider identity;
+- amount and currency;
+- source invoice/payment/refund references;
+- allocation totals and remaining unapplied funds;
+- correct debit/credit accounts under the approved financial model;
+- journal balance per currency;
+- idempotency identity and stored result;
+- audit event and required outbox event;
+- invoice/tenant balance projection after authoritative recomputation;
+- receipt/notification intent only after durable confirmation.
+
+For every failed or unknown operation, verify:
+- no success receipt or false paid state;
+- no duplicate charge/refund/allocation;
+- no silently discarded provider evidence;
+- no unbalanced or partially committed local ledger;
+- unknown stays distinct from known failed;
+- reconciliation/manual-review path remains visible.
+
+Use exact decimal assertions or integer minor-unit expectations under the centralized money policy. Do not compare formatted display strings as a substitute for financial equality.
+
+## 41. Playwright fixture and browser isolation contract
+
+### 41.1 Browser contexts
+
+- Use a separate browser context per test so cookies, local storage, cache and service-worker state cannot leak.
+- Use unique test users/organizations for parallel tests unless the scenario explicitly tests shared access.
+- Keep test accounts synthetic and pre-provisioned through controlled test setup.
+- Authenticate through the real login flow for authentication tests.
+- For other tests, a test-only session bootstrap may be used only if it is impossible to deploy/enable in production, is isolated behind test environment controls and exercises the same server session validation and authorization middleware.
+- Never create a production backdoor or a public route that accepts a user ID/role and issues a session.
+
+### 41.2 Browser assertions
+
+Prefer accessible locators and user-visible behavior:
+- role and accessible name;
+- label and form validation;
+- visible pending/error/unknown/empty/success states;
+- keyboard focus and dialog behavior;
+- navigation and deep-link permissions;
+- mobile viewport layout and overflow;
+- appropriate loading and retry affordances.
+
+Avoid brittle CSS selectors or tests that inspect private React state. Use API/database assertions in a separate test helper to verify authoritative outcomes after the browser action.
+
+### 41.3 Browser/network control
+
+- Route only external provider domains or approved third-party requests to deterministic stubs in E2E.
+- Do not intercept the Nestora API in a way that skips the backend when testing a complete business journey.
+- Capture trace/video only on failure or where the suite requires it.
+- Scrub authentication headers/cookies from attachments.
+- Ensure the browser test runner cannot reach live payment capture, real SMS destinations or production storage.
+
+## 42. Frontend state, cache and error-state tests
+
+Extend component and E2E coverage to prove:
+- two authenticated users cannot share private TanStack Query cache;
+- an organization switch clears old scoped cache before new private content renders;
+- a late response from a previous scope cannot repopulate current cache;
+- role downgrade or session revoke causes revalidation and denies protected API requests;
+- cross-tab logout prompts other tabs to clear private state/revalidate;
+- SSR hydration for one identity cannot be reused for another request;
+- dirty form values survive background refetch and 409/412 version conflict;
+- validation details map to correct public DTO fields;
+- a network timeout on a critical mutation remains unknown;
+- same logical operation key is reused for safe status resolution;
+- generic query retry policy does not replay mutation commands;
+- polling stops on terminal state, timeout, logout, scope switch and unmount;
+- private cache and sensitive drafts are not restored from browser persistence.
+
+Tests must verify the visible message and the underlying server-authoritative state. A UI showing "success" while the server remains pending is a failure even if the component test passes.
+
+## 43. Accessibility and responsive regression contract
+
+For each modified interactive page/component:
+- run automated axe checks against representative rendered states;
+- test keyboard-only navigation, focus order and visible focus;
+- verify dialogs trap/restore focus and are dismissible according to their interaction model;
+- verify form labels, error association and announcement behavior;
+- verify contrast and non-color status indicators;
+- verify zoom/reflow and no unintended horizontal overflow at supported viewport sizes;
+- test touch target usability and mobile navigation;
+- manually review high-impact flows with screen-reader/keyboard support.
+
+Automation is a regression aid, not a certification. Manual review is required for critical sign-in, application, payment, document and administrative workflows.
+
+## 44. Mutation testing and test-oracle quality
+
+For high-risk domain modules, consider mutation testing during scheduled/release verification. The goal is to identify tests that pass even when a rule is deliberately altered.
+
+Prioritize:
+- permission predicates;
+- tenancy overlap boundaries;
+- invoice/payment/refund limits;
+- ledger balancing;
+- webhook signature/deduplication decisions;
+- idempotency fingerprint comparisons;
+- legal-hold/deletion checks;
+- role and support-access expiry rules.
+
+Do not make mutation testing a mandatory dependency for all UI components. First establish deterministic ordinary tests and review surviving mutations in high-risk modules. A mutation score is diagnostic evidence, not a replacement for domain review.
+
+Every test oracle must cite the business rule, state transition, database constraint or API contract it is protecting. When a specification changes, review affected assertions rather than weakening them automatically.
+
+## 45. Test ownership and failure triage
+
+Each suite has an explicit owner:
+- domain/application module owner for unit and use-case tests;
+- database owner for constraint/migration/integration tests;
+- API owner for transport/contract tests;
+- frontend owner for component/cache/accessibility tests;
+- payment/finance owner for payment, refund and ledger oracle;
+- worker/integration owner for queue, retry and replay;
+- security owner for abuse and isolation tests;
+- operations owner for load, restore and incident exercises.
+
+A failed CI run must be triaged as one of:
+- product regression;
+- test harness/fixture defect;
+- environment/dependency failure;
+- flaky/race condition;
+- specification mismatch;
+- expected failure with a documented issue and expiry.
+
+The owner records evidence, affected commit, reproducer and next action. Do not relabel a product failure as "flaky" without reproducing and identifying the race/source.
+
+## 46. Implementation readiness checklist for the test platform
+
+Before relying on the testing strategy:
+- [ ] compatible Vitest and React Testing Library versions selected and committed;
+- [ ] Playwright config and supported browser matrix committed;
+- [ ] PostgreSQL test service/version and isolated DB lifecycle implemented;
+- [ ] Redis test service or compatible deterministic queue harness implemented;
+- [ ] test database safety guard prevents production connection;
+- [ ] typed actor/factory helpers created without production bypass endpoints;
+- [ ] provider/storage/messaging fakes implement the real adapter contracts;
+- [ ] time/random/network/concurrency controls are available;
+- [ ] scripts and CI jobs match actual config;
+- [ ] test artifacts redact credentials and sensitive personal data;
+- [ ] critical payment, tenant-isolation, migration and recovery suites have named owners.
+
+Do not mark any checkbox complete until the corresponding config, code or CI evidence exists in the repository.
+
+## 47. AI and developer test implementation instructions
+
+- Inspect the current repository, package scripts, versions and configuration before writing a test.
+- Do not assume a package is installed because this document recommends it.
+- Use real PostgreSQL for guarantees that depend on PostgreSQL.
+- Use a test actor/session recognized by the real server authorization path.
+- Do not mock the permission or financial rule whose behavior is under test.
+- Make every parallel test own its data, browser context, ports and object namespace.
+- Use barriers/latches for race tests; never rely on arbitrary sleep.
+- Keep provider simulations deterministic and able to model accepted-but-response-lost scenarios.
+- Verify durable database/ledger state after retry/replay, not only return values.
+- Ensure critical UI displays unknown outcomes accurately and never starts a second charge automatically.
+- Add regression tests for every fixed defect.
+- Attach the exact PR/test evidence for security and release gate claims.
+- Update test strategy when business rules, routes, database constraints or integration semantics change.
+- Never mark the strategy's target tooling or a release gate as implemented without repository/CI evidence.
