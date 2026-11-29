@@ -53,6 +53,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 ### Financial and operational domains
 - [Financial domain](docs/FINANCIAL-DOMAIN.md)
 - [Payment flows](docs/PAYMENT-FLOWS.md)
+- [**Payment integration specification**](docs/PAYMENT-INTEGRATION.md) — Razorpay adapter, order creation, signature verification, durable webhooks, payment finalization, refunds, settlement, security, testing, and launch gates.
 - [Testing strategy](docs/TESTING.md)
 - [Deployment and operations](docs/DEPLOYMENT.md)
 
