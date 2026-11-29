@@ -69,7 +69,7 @@ These documents contain decisions that can materially change the database, autho
 | `AUTHENTICATION.md` | Expanded | Registration, required mobile, phone/email verification policy, password/session security, CSRF, recovery, contact changes, account closure, platform-admin authentication and security tests |
 | `VERIFICATION-FLOWS.md` | Authored | Phone OTP, email verification, resend, cooldown, attempts, expiry, provider failure/unknown delivery, replay, contact changes, recovery, tenant linking, and invitation acceptance |
 | `ROLE-PERMISSIONS-MATRIX.md` | Authored | Platform and organization roles, permission catalogue, scope rules, protected actions, delegation and authorization tests |
-| `ADMIN-GOVERNANCE.md` | New | Platform admin elevation, break-glass access, MFA, approval for sensitive actions, support impersonation restrictions, audit, suspension, moderation, and emergency recovery |
+| `ADMIN-GOVERNANCE.md` | Authored | Platform grants, MFA/step-up, independent approvals, break-glass, case-scoped support access, suspension, moderation/appeals, audit, and revocation; policy decisions remain open |
 | `AUTHORIZATION.md` | Expand existing | Policy evaluation algorithm, ownership/membership consistency, active organization resolution, property assignment, tenant relationship checks, and deny-by-default tests |
 
 ### P0.4 Payments and financial correctness
@@ -286,7 +286,7 @@ Do not write every document in arbitrary order. Later documents depend on earlie
 | 1 | `BUSINESS-RULES.md`, `STATE-MACHINES.md` | Establish the rules and legal state transitions before APIs and database constraints |
 | 2 | Expand `DATABASE-SCHEMA.md`; create `DATABASE-CONSTRAINTS.md` | Convert domain rules into concrete relational structure and integrity |
 | 3 | Expand `BACKEND-ARCHITECTURE.md`, `API-CONTRACTS.md`; create `API-ROUTES.md` | Define module ownership, request contracts, permissions, and route behavior |
-| 4 | Expand `AUTHENTICATION.md`; create `VERIFICATION-FLOWS.md`, `ROLE-PERMISSIONS-MATRIX.md`, `ADMIN-GOVERNANCE.md` | Lock identity, phone/email proof, platform/org role boundaries, and privilege escalation controls |
+| 4 | Expand `AUTHENTICATION.md`; create `VERIFICATION-FLOWS.md`, `ROLE-PERMISSIONS-MATRIX.md`, and `ADMIN-GOVERNANCE.md` | Document identity proof, platform/org role boundaries, and privileged administration; completed as documentation, with policy decisions still open |
 | 5 | Create `PAYMENT-INTEGRATION.md`, `PAYMENT-RESILIENCE-AND-RECOVERY.md`, `WEBHOOKS-AND-IDEMPOTENCY.md`; expand financial/payment docs | Financial correctness must be designed before gateway integration |
 | 6 | Create `FRONTEND-ARCHITECTURE.md`, `UI-ROUTES-AND-NAVIGATION.md`, `FRONTEND-STATE-MANAGEMENT.md`; expand folder structure | Build UI against stable API, states, and permission definitions |
 | 7 | Create `BACKGROUND-JOBS.md`, `FILE-STORAGE.md`, `NOTIFICATIONS.md`, `ERROR-HANDLING.md` | Specify integrations and asynchronous reliability |
@@ -352,4 +352,8 @@ These are design documents, not implemented functionality. OTP TTL, attempt/send
 
 ## Next recommended authoring task
 
-Create \`ADMIN-GOVERNANCE.md\` covering privileged platform administration: Super Admin elevation, MFA/step-up, break-glass, dual approval, support access, impersonation prohibition, moderation, suspension, audit review, emergency access and revocation. This should resolve the platform-governance questions left open by the role matrix without mixing platform authority into organization roles.
+Create the payment provider integration and resilience specifications:
+1. `PAYMENT-INTEGRATION.md` — provider adapter contract, Razorpay order/payment lifecycle, signature verification, webhook inbox, idempotency, reconciliation, refunds, settlement and security.
+2. `PAYMENT-RESILIENCE-AND-RECOVERY.md` — timeout/unknown outcomes, duplicate and out-of-order webhooks, retries, stuck payment recovery, compensation/rollback boundaries, ledger integrity, operator runbooks and fault-injection tests.
+
+These should be reconciled with `PAYMENT-FLOWS.md`, `FINANCIAL-DOMAIN.md`, `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `API-ROUTES.md`, and `DATABASE-SCHEMA.md` before payment implementation.
