@@ -90,7 +90,7 @@ These documents contain decisions that can materially change the database, autho
 
 | File | Action | Required contents |
 |---|---|---|
-| `FRONTEND-ARCHITECTURE.md` | New | App Router route groups, server/client component rules, feature modules, data fetching, TanStack Query, form validation, providers, UI primitives, error/loading/empty states, and permission-aware rendering |
+| `FRONTEND-ARCHITECTURE.md` | Expanded on `docs/architecture-baseline` | Shared permission-driven organization workspace (no duplicate owner/manager route trees), public/tenant/platform layouts, Server/Client boundaries, server loaders/API use cases, feature ownership, cache isolation, forms, accessibility, security, responsive behavior, testing and release verification |
 | `FOLDER-STRUCTURE.md` | Authored/expanded | Current starter versus target workspace, exact folder ownership, naming, exports, dependency/import rules, test co-location, API route placement, worker/database boundaries, optional feature generation and migration plan |
 | `UI-ROUTES-AND-NAVIGATION.md` | Authored on `docs/architecture-baseline` | Canonical public/auth/workspace/tenant/platform route inventory, shared permission-aware workspace navigation, access/redirect rules, breadcrumbs, responsive behavior, SEO and route tests |
 | `FRONTEND-STATE-MANAGEMENT.md` | Authored on `docs/architecture-baseline` | State ownership, Server Components vs TanStack Query, typed cache keys, user/workspace/tenant isolation, invalidation, retries, optimistic-update boundaries, forms, URL state and Redux Toolkit criteria |
