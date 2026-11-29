@@ -52,6 +52,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**Authentication and account security**](docs/AUTHENTICATION.md) — mandatory mobile registration, phone verification, password/session security, CSRF, recovery, contact changes, and account lifecycle.
 - [**Verification flows and OTP security**](docs/VERIFICATION-FLOWS.md) — OTP lifecycle, delivery ambiguity, resend/lockout, phone/email changes, recovery, tenant linking, and invitation verification.
 - [**Platform admin governance**](docs/ADMIN-GOVERNANCE.md) — privileged grants, MFA/step-up, dual approval, break-glass, support access, suspension, moderation, appeals, audit, and emergency revocation.
+- [**Audit logging and activity history**](docs/AUDIT-LOGGING.md) — attributable organization/platform events, sensitive-read auditing, atomic writes, append-only controls, tamper-evident archives, scoped audit access, retention, and incident investigation.
 - [Authorization](docs/AUTHORIZATION.md)
 - [Security and privacy](docs/SECURITY.md)
 
@@ -62,7 +63,8 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**Payment resilience and recovery**](docs/PAYMENT-RESILIENCE-AND-RECOVERY.md) — ambiguous outcomes, duplicate charges, webhook/worker recovery, idempotency, refund failures, reconciliation, ledger corrections, incident runbooks, and disaster recovery.
 - [**Webhooks and idempotency**](docs/WEBHOOKS-AND-IDEMPOTENCY.md) — durable inbox/outbox, API command idempotency, event deduplication, worker retries, event versioning, replay protection, and operational recovery.
 - [**Background jobs and worker architecture**](docs/BACKGROUND-JOBS.md) — durable queue topology, job contracts, recurring billing, payment/refund processing, notifications, retries, dead-letter recovery, worker lifecycle, concurrency, security, monitoring, and operational runbooks.
-- [**File storage and document security**](docs/FILE-STORAGE.md) — private object storage, upload authorization, quarantine and malware scanning, safe media processing, signed access, tenant isolation, public listing publication, retention, deletion, backup, recovery and audit.\n- [**Notifications architecture**](docs/NOTIFICATIONS.md) — in-app/email/SMS/future push, recipient resolution, templates, consent and preferences, OTP safety, durable delivery, retries, provider callbacks, privacy, observability and recovery.
+- [**File storage and document security**](docs/FILE-STORAGE.md) — private object storage, upload authorization, quarantine and malware scanning, safe media processing, signed access, tenant isolation, public listing publication, retention, deletion, backup, recovery and audit.
+- [**Notifications architecture**](docs/NOTIFICATIONS.md) — in-app/email/SMS/future push, recipient resolution, templates, consent and preferences, OTP safety, durable delivery, retries, provider callbacks, privacy, observability and recovery.
 - [Testing strategy](docs/TESTING.md)
 - [Deployment and operations](docs/DEPLOYMENT.md)
 
