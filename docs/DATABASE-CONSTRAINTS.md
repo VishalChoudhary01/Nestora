@@ -77,6 +77,7 @@ ALTER TABLE rent_schedule_versions
   );
 
 ALTER TABLE invoices
+  ADD CONSTRAINT invoices_org_number_uq UNIQUE (organization_id, invoice_number),
   ADD CONSTRAINT invoices_valid_dates
   CHECK (due_date >= issue_date),
   ADD CONSTRAINT invoices_nonnegative_totals
@@ -86,6 +87,7 @@ ALTER TABLE invoices
   );
 
 ALTER TABLE invoice_items
+  ADD CONSTRAINT invoice_items_invoice_line_uq UNIQUE (organization_id, invoice_id, line_number),
   ADD CONSTRAINT invoice_items_positive_quantity
   CHECK (quantity > 0),
   ADD CONSTRAINT invoice_items_nonnegative_amounts
@@ -134,7 +136,8 @@ If storing normalized values in dedicated columns:
 
 ~~~sql
 CREATE UNIQUE INDEX users_email_normalized_uq
-  ON users (email_normalized);
+  ON users (email_normalized)
+  WHERE email_normalized IS NOT NULL;
 
 CREATE UNIQUE INDEX users_phone_e164_uq
   ON users (phone_e164);
@@ -200,15 +203,15 @@ CREATE UNIQUE INDEX payment_webhook_events_provider_event_uq
   ON payment_webhook_events (provider, provider_account_key, provider_event_id);
 
 CREATE UNIQUE INDEX payments_provider_payment_uq
-  ON payments (provider, provider_payment_id)
+  ON payments (provider, provider_account_key, provider_payment_id)
   WHERE provider IS NOT NULL AND provider_payment_id IS NOT NULL;
 
 CREATE UNIQUE INDEX payment_attempts_provider_order_uq
-  ON payment_attempts (provider, provider_order_id)
+  ON payment_attempts (provider, provider_account_key, provider_order_id)
   WHERE provider_order_id IS NOT NULL;
 
 CREATE UNIQUE INDEX refunds_provider_refund_uq
-  ON refunds (provider_refund_id)
+  ON refunds (provider, provider_account_key, provider_refund_id)
   WHERE provider_refund_id IS NOT NULL;
 ~~~
 
@@ -587,3 +590,249 @@ Before production:
 - [FINANCIAL-DOMAIN.md](FINANCIAL-DOMAIN.md)
 - [PAYMENT-FLOWS.md](PAYMENT-FLOWS.md)
 - [SECURITY.md](SECURITY.md)
+
+
+---
+
+# 21. Canonical schema alignment and required constraints
+
+This section reconciles the SQL examples above with the current field-level contract in `DATABASE-SCHEMA.md`. It supersedes older generic examples wherever a column name or provider scope differs. It remains a proposed specification until the final schema decisions are approved and migrations are tested.
+
+## 21.1 Exact field names and optional values
+
+Use the current schema names as the naming baseline:
+
+- User identity: `users.email_normalized` is nullable; `users.phone_e164` is required. A unique index on a nullable email naturally permits multiple NULLs in PostgreSQL; the explicit partial index documents intent.
+- Organization membership: `organization_members(organization_id, user_id)` is unique, and `(organization_id, id)` is a composite candidate key for child references.
+- Invoice idempotency: `invoices.billing_key` is nullable for historical/manual records and unique within an organization when present.
+- Payment provider identity includes `provider`, `provider_account_key`, and the provider's external identifier. Never assume a provider name alone identifies one merchant account.
+- Payment allocations persist `currency`; enforce equality with both payment and invoice through composite keys or a transaction-safe domain command.
+- Refund provider identity includes provider and merchant-account scope, and refund request idempotency is scoped by organization.
+- Deposit corrections are append-only rows linked by `reversal_of_transaction_id`.
+- Ledger entries use one positive `amount`, one `entry_side`, and one `currency`; do not introduce parallel debit/credit amount columns.
+
+## 21.2 Canonical uniqueness indexes
+
+~~~sql
+-- Email is optional; phone is the required login identity.
+CREATE UNIQUE INDEX IF NOT EXISTS users_email_normalized_uq
+  ON users (email_normalized)
+  WHERE email_normalized IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS users_phone_e164_uq
+  ON users (phone_e164);
+
+-- One invoice number and one generated billing event per organization.
+CREATE UNIQUE INDEX IF NOT EXISTS invoices_org_invoice_number_uq
+  ON invoices (organization_id, invoice_number);
+
+CREATE UNIQUE INDEX IF NOT EXISTS invoices_org_billing_key_uq
+  ON invoices (organization_id, billing_key)
+  WHERE billing_key IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS invoice_items_org_invoice_line_uq
+  ON invoice_items (organization_id, invoice_id, line_number);
+
+-- Provider IDs are unique only inside a provider merchant/account namespace.
+CREATE UNIQUE INDEX IF NOT EXISTS payment_attempts_provider_order_uq
+  ON payment_attempts (provider, provider_account_key, provider_order_id)
+  WHERE provider_order_id IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS payments_provider_payment_uq
+  ON payments (provider, provider_account_key, provider_payment_id)
+  WHERE provider IS NOT NULL AND provider_payment_id IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS refunds_provider_refund_uq
+  ON refunds (provider, provider_account_key, provider_refund_id)
+  WHERE provider_refund_id IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS refunds_org_idempotency_uq
+  ON refunds (organization_id, idempotency_key);
+
+CREATE UNIQUE INDEX IF NOT EXISTS ledger_transactions_org_idempotency_uq
+  ON ledger_transactions (organization_id, idempotency_key);
+~~~
+
+Do not create duplicate indexes under different names if an equivalent unique constraint already exists. Confirm Prisma-generated names and PostgreSQL catalog state before applying.
+
+## 21.3 Composite foreign-key pattern catalogue
+
+The following is a required pattern catalogue, not a claim that every relation already exists as SQL. Each referenced parent must expose the matching UNIQUE key. All composite FKs should use `ON DELETE RESTRICT` for business-history records unless a narrowly reviewed exception is documented.
+
+~~~sql
+-- Listings, applications and viewings stay within one organization.
+ALTER TABLE listings
+  ADD CONSTRAINT listings_org_id_id_uq UNIQUE (organization_id, id);
+
+ALTER TABLE rental_applications
+  ADD CONSTRAINT applications_listing_same_org_fk
+  FOREIGN KEY (organization_id, listing_id)
+  REFERENCES listings (organization_id, id) ON DELETE RESTRICT;
+
+ALTER TABLE property_viewings
+  ADD CONSTRAINT viewings_listing_same_org_fk
+  FOREIGN KEY (organization_id, listing_id)
+  REFERENCES listings (organization_id, id) ON DELETE RESTRICT;
+
+-- Tenancy-linked billing cannot point at another organization's tenancy.
+ALTER TABLE tenancies
+  ADD CONSTRAINT tenancies_org_id_id_uq UNIQUE (organization_id, id);
+
+ALTER TABLE invoices
+  ADD CONSTRAINT invoices_org_id_id_uq UNIQUE (organization_id, id);
+
+ALTER TABLE invoice_items
+  ADD CONSTRAINT invoice_items_invoice_same_org_fk
+  FOREIGN KEY (organization_id, invoice_id)
+  REFERENCES invoices (organization_id, id) ON DELETE RESTRICT;
+
+-- Payment allocations must bind to payment and invoice in the same tenant.
+ALTER TABLE payments
+  ADD CONSTRAINT payments_org_id_id_uq UNIQUE (organization_id, id);
+
+ALTER TABLE payment_allocations
+  ADD CONSTRAINT allocations_payment_same_org_fk
+  FOREIGN KEY (organization_id, payment_id)
+  REFERENCES payments (organization_id, id) ON DELETE RESTRICT,
+  ADD CONSTRAINT allocations_invoice_same_org_fk
+  FOREIGN KEY (organization_id, invoice_id)
+  REFERENCES invoices (organization_id, id) ON DELETE RESTRICT;
+
+-- A ledger line's account and parent journal must be in the same organization.
+ALTER TABLE ledger_transactions
+  ADD CONSTRAINT ledger_transactions_org_id_id_uq UNIQUE (organization_id, id);
+
+ALTER TABLE accounts
+  ADD CONSTRAINT accounts_org_id_id_uq UNIQUE (organization_id, id);
+
+ALTER TABLE ledger_entries
+  ADD CONSTRAINT ledger_entries_journal_same_org_fk
+  FOREIGN KEY (organization_id, ledger_transaction_id)
+  REFERENCES ledger_transactions (organization_id, id) ON DELETE RESTRICT,
+  ADD CONSTRAINT ledger_entries_account_same_org_fk
+  FOREIGN KEY (organization_id, account_id)
+  REFERENCES accounts (organization_id, id) ON DELETE RESTRICT;
+~~~
+
+Extend the same pattern to:
+- `rent_schedules → tenancies`, `rent_schedule_versions → rent_schedules`;
+- `credit_notes → invoices`, `credit_note_items → credit_notes`;
+- `payment_attempts → invoices` when the single-invoice mode is selected;
+- `refunds → payments`, `payment_attempt_allocations → payment_attempts and invoices`;
+- `security_deposits → tenancies`, `deposit_transactions → security_deposits`;
+- `gateway_settlement_items → gateway_settlements` and their matched payment/refund facts;
+- `expenses → properties/units`, `maintenance_requests → properties/units/tenancies`;
+- `notification_deliveries → notifications`, `member_roles → organization_members and organization_roles`;
+- `property_assignments → organization_members and properties`.
+
+Where a table carries both organization_id and a parent ID, add a parent candidate key UNIQUE (organization_id, id) before the composite FK. Where it references two related parents (such as a unit and property), use a multi-column composite FK or a trigger to prove the parent-child hierarchy; independent FKs alone do not prove that the selected unit belongs to the selected property.
+
+## 21.4 Cross-column and row-local guards
+
+The following checks should be represented in SQL after final enum names are frozen:
+
+~~~sql
+ALTER TABLE tenancies
+  ADD CONSTRAINT tenancies_valid_date_range
+  CHECK (end_date IS NULL OR end_date > start_date);
+
+ALTER TABLE rent_schedule_versions
+  ADD CONSTRAINT rent_versions_valid_range
+  CHECK (effective_to IS NULL OR effective_to > effective_from),
+  ADD CONSTRAINT rent_versions_valid_days
+  CHECK (billing_day BETWEEN 1 AND 31 AND due_day BETWEEN 1 AND 31
+         AND grace_period_days >= 0);
+
+ALTER TABLE invoices
+  ADD CONSTRAINT invoices_valid_billing_period
+  CHECK (billing_period_end IS NULL OR billing_period_start IS NULL
+         OR billing_period_end >= billing_period_start);
+
+ALTER TABLE invoice_items
+  ADD CONSTRAINT invoice_items_positive_quantity
+  CHECK (quantity > 0),
+  ADD CONSTRAINT invoice_items_nonnegative_values
+  CHECK (unit_amount >= 0 AND line_subtotal >= 0 AND tax_amount >= 0
+         AND discount_amount >= 0 AND line_total >= 0);
+
+ALTER TABLE payment_attempts
+  ADD CONSTRAINT payment_attempts_positive_amount CHECK (amount > 0);
+
+ALTER TABLE payments
+  ADD CONSTRAINT payments_positive_amount CHECK (amount > 0);
+
+ALTER TABLE payment_allocations
+  ADD CONSTRAINT payment_allocations_positive_amount CHECK (amount > 0);
+
+ALTER TABLE refunds
+  ADD CONSTRAINT refunds_positive_amount CHECK (amount > 0);
+
+ALTER TABLE deposit_transactions
+  ADD CONSTRAINT deposit_transactions_positive_amount CHECK (amount > 0);
+
+ALTER TABLE ledger_entries
+  ADD CONSTRAINT ledger_entries_positive_amount CHECK (amount > 0);
+~~~
+
+A PostgreSQL CHECK passes when its expression evaluates to NULL. Use NOT NULL separately for required columns and explicit `IS NULL OR ...` for nullable columns. Row-local CHECK constraints must not attempt cross-table sums.
+
+## 21.5 Provider identity and webhook inbox
+
+The unique event identity is `(provider, provider_account_key, provider_event_id)`. Add a CHECK that `signature_verified` is true only after cryptographic verification has actually succeeded; do not accept this flag from a public client. Webhook rows must be inserted durably before asynchronous processing. A duplicate event returns the existing inbox record and must not repeat side effects.
+
+Provider order/payment/refund IDs must be scoped by merchant account. A null provider account key should be disallowed for provider-backed records once a real merchant account is configured; historical/manual rows may keep provider fields null. Use CHECK constraints for all-or-none provider identity groups where appropriate.
+
+## 21.6 Financial aggregate concurrency contract
+
+Never implement allocation, refund, or deposit caps as a read-then-write sequence without locking. Every command must:
+1. Start a database transaction.
+2. Lock the aggregate parent row with `SELECT ... FOR UPDATE`.
+3. Lock related invoice/payment/deposit rows in a documented stable order.
+4. Recompute available amount from canonical immutable/valid facts, including in-flight reservations where relevant.
+5. Insert the allocation/refund/deposit movement and ledger/outbox records atomically.
+6. Commit before calling an external provider; never hold a database lock across network I/O.
+7. Use an idempotency key and retry deadlock/serialization failures without creating a second business operation.
+
+For allocations, lock payment first and then invoice rows ordered by ID; all services and workers must use the same lock order. For refunds, lock payment and reserve the in-flight amount before provider submission. For deposits, lock the deposit aggregate row. A failed provider refund releases its reservation only through a verified terminal failure transition.
+
+## 21.7 Ledger, reversal and immutability rules
+
+- Ledger journal `reversal_of_id` must reference a journal in the same organization. Add a composite self-FK and a unique partial index on `(organization_id, reversal_of_id)` if only one full reversal is allowed. If partial/multiple reversals are allowed, model explicit reversal allocations instead.
+- Deposit `reversal_of_transaction_id` must reference a transaction in the same organization and the same deposit. A unique partial index prevents reversal of the same movement twice.
+- Posted journal entries are immutable. A deferred commit-time validation (or controlled posting procedure) must require at least two entries and equal debit/credit totals per currency.
+- Issued invoices, issued credit notes, executed agreements, successful payment/refund evidence, posted journals and audit rows are append-only for ordinary application roles. Corrections are new facts, not destructive edits.
+- A source/idempotency uniqueness key must have a clearly documented scope; do not rely on polymorphic source IDs without a unique type + ID + organization tuple.
+
+## 21.8 Primary owner and tenant date overlap remain policy-gated
+
+The primary owner must be exactly one active organization member with a non-revoked owner grant. The current organization and membership schema needs one canonical representation: either a single authoritative primary-owner relation with a composite FK to membership plus deferred checks, or an owner marker on membership with a unique partial index. Do not maintain an independently mutable owner ID and owner membership flag without a synchronization constraint.
+
+The tenancy exclusion constraint is gated by the unresolved half-open/inclusive date decision and occupancy states in `STATE-MACHINES.md`. Use a PostgreSQL `daterange` exclusion only after the exact interval convention and reserving statuses are approved. Do not silently decide whether notice-period/suspended/future-confirmed tenancies reserve a unit.
+
+## 21.9 Migration verification checklist
+
+- [ ] Schema column names and enum labels match the current `DATABASE-SCHEMA.md`.
+- [ ] No duplicate unique index is created when a unique constraint already supplies the index.
+- [ ] Nullable email and optional provider identifiers use correct partial uniqueness.
+- [ ] Provider IDs include merchant-account scope.
+- [ ] Every tenant-owned child relation has a same-organization composite FK or documented alternative.
+- [ ] Hierarchical property/building/floor/unit consistency is enforced.
+- [ ] Payment allocations carry currency and cannot exceed payment/invoice balance under concurrency.
+- [ ] Refund reservations prevent simultaneous over-refund.
+- [ ] Deposit reversal references are same-deposit and single-use.
+- [ ] Journal posting is balanced, per-currency, and immutable.
+- [ ] All exclusion constraints are gated by approved policy decisions.
+- [ ] Clean install, upgrade, invalid-data, and two-connection race tests pass on supported PostgreSQL.
+
+## 21.10 Related documents and next implementation work
+
+- [DATABASE-SCHEMA.md](DATABASE-SCHEMA.md)
+- [DATABASE-MIGRATIONS.md](DATABASE-MIGRATIONS.md)
+- [ERD.md](ERD.md)
+- [BUSINESS-RULES.md](BUSINESS-RULES.md)
+- [STATE-MACHINES.md](STATE-MACHINES.md)
+- [FINANCIAL-DOMAIN.md](FINANCIAL-DOMAIN.md)
+- [PAYMENT-FLOWS.md](PAYMENT-FLOWS.md)
+- [TESTING.md](TESTING.md)
+
+**Next recommended work:** reconcile this contract with final product decisions, then create Prisma models and reviewed PostgreSQL migrations. Do not treat proposed SQL as deployed constraints.
