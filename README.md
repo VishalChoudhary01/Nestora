@@ -78,6 +78,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**Search and marketplace architecture**](docs/SEARCH-AND-MARKETPLACE.md) — canonical listing/unit boundaries, public DTO privacy, location and filter search, PostgreSQL-first indexing, projection freshness, applications, viewings, saved listings, moderation, abuse prevention, SEO and release gates.
 
 ### Engineering standards
+- [**TypeScript handbook and type-safety standard**](docs/TYPESCRIPT-HANDBOOK.md) — strict compiler settings, inference, narrowing, generics, utility types, React props/events/state, Zod form/API validation, server-side API guards, typed Redux Toolkit store/slices/selectors/thunks, anti-patterns and review exercises.
 - [Engineering standards](docs/ENGINEERING-STANDARDS.md)
 - [Rental SaaS engineering checklist](docs/Engineering%20Standards%20%E2%80%94%20Rental%20SaaS.md)
 
