@@ -41,6 +41,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 
 ### Security and application contracts
 - [API contracts](docs/API-CONTRACTS.md)
+- [**Complete API route specification**](docs/API-ROUTES.md) — route inventory, HTTP methods, authentication, role/permission requirements, resource scoping, validation, idempotency, response codes, and webhook boundaries.
 - [Authentication and required mobile registration](docs/AUTHENTICATION.md)
 - [Authorization](docs/AUTHORIZATION.md)
 - [Security and privacy](docs/SECURITY.md)
