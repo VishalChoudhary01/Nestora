@@ -103,7 +103,7 @@ These documents contain decisions that can materially change the database, autho
 | `BACKGROUND-JOBS.md` | Authored on `docs/architecture-baseline` | Durable queue topology, job contracts, recurring billing, payment/refund processing, notification delivery, retries, leases, concurrency, dead-letter recovery, graceful shutdown, security, observability, tests and runbooks |
 | `FILE-STORAGE.md` | Authored on `docs/architecture-baseline` | Private object storage, upload authorization, quarantine/scanning, signed access, tenant isolation, publication, retention, deletion, backup and recovery |
 | `NOTIFICATIONS.md` | Authored on `docs/architecture-baseline` | In-app/email/SMS/future push, recipient resolution, templates, consent/preferences, OTP safety, durable delivery, retries, callbacks, privacy and recovery |
-| `SEARCH-AND-MARKETPLACE.md` | New | Listing visibility, search filters, indexing strategy, availability freshness, moderation, abuse reports, privacy, and ranking rules |
+| `SEARCH-AND-MARKETPLACE.md` | Authored on `docs/architecture-baseline` | Listing/unit source-of-truth boundaries, public DTO privacy, filters/location, PostgreSQL-first search, versioned projections, availability freshness, applications, viewings, saved listings, moderation/appeals, abuse prevention, SEO, tests and release gates |
 
 ### P1.3 Quality and operations
 
