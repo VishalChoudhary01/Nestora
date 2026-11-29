@@ -82,9 +82,9 @@ Never include passwords, OTP values, raw session tokens, payment secrets, or unn
 
 ## 2.5 Notation
 
-- \`A → B\` means a permitted transition.
-- \`[guard]\` means all listed conditions must pass.
-- \`/ action\` means a side effect is performed after the transition is accepted.
+- `A → B` means a permitted transition.
+- `[guard]` means all listed conditions must pass.
+- `/ action` means a side effect is performed after the transition is accepted.
 - A transition not listed is rejected by default.
 - “Terminal” means no ordinary forward transition. A separate correction/reopen/appeal workflow may exist if explicitly listed.
 
@@ -94,7 +94,7 @@ Never include passwords, OTP values, raw session tokens, payment secrets, or unn
 
 A pending registration is not yet a fully verified, privileged account.
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
     [*] --> PendingVerification
     PendingVerification --> Active: required verification complete
@@ -107,7 +107,7 @@ stateDiagram-v2
     ClosureRequested --> Closed: retention and closure checks pass
     Expired --> [*]
     Closed --> [*]
-\`\`\`
+```
 
 | Transition | Actor | Guards | Side effects / audit |
 |---|---|---|---|
@@ -124,7 +124,7 @@ stateDiagram-v2
 
 ## 3.2 Verification challenge lifecycle
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
     [*] --> Created
     Created --> DeliveryPending: send requested
@@ -143,7 +143,7 @@ stateDiagram-v2
     Expired --> [*]
     Locked --> [*]
     Superseded --> [*]
-\`\`\`
+```
 
 | Transition | Guard / behavior |
 |---|---|
@@ -168,16 +168,16 @@ stateDiagram-v2
 
 ## 3.3 Session lifecycle
 
-Suggested persisted session states: active, revoked, expired (expired may be derived from \`expires_at\` rather than stored).
+Suggested persisted session states: active, revoked, expired (expired may be derived from `expires_at` rather than stored).
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
     [*] --> Active: successful authentication
     Active --> Revoked: logout / reset / security action
     Active --> Expired: expires_at reached
     Revoked --> [*]
     Expired --> [*]
-\`\`\`
+```
 
 - Login creates a new opaque, high-entropy token; persist only its hash.
 - Logout revokes the current session.
@@ -191,9 +191,9 @@ stateDiagram-v2
 
 ## 4.1 Organization lifecycle
 
-Suggested states: \`provisioning\`, \`active\`, \`suspended\`, \`closure_pending\`, \`closed\`.
+Suggested states: `provisioning`, `active`, `suspended`, `closure_pending`, `closed`.
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
     [*] --> Provisioning
     Provisioning --> Active: owner + defaults committed
@@ -206,9 +206,9 @@ stateDiagram-v2
     ClosurePending --> Closed: retention/financial/legal checks pass
     Failed --> [*]
     Closed --> [*]
-\`\`\`
+```
 
-- \`provisioning → active\` creates organization, primary owner membership, role assignment, and audit event atomically.
+- `provisioning → active` creates organization, primary owner membership, role assignment, and audit event atomically.
 - If setup fails, do not leave an organization without a valid primary owner.
 - Suspension restricts access and may unpublish listings according to policy; it never deletes financial/tenancy history.
 - Closure requires no unresolved blocking conditions: active tenancies, unpaid liabilities, pending payments/refunds, held deposits, legal holds, or required retention.
@@ -218,9 +218,9 @@ stateDiagram-v2
 
 ## 4.2 Membership lifecycle
 
-Suggested states: \`invited\`, \`active\`, \`suspended\`, \`revoked\`.
+Suggested states: `invited`, `active`, `suspended`, `revoked`.
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
     [*] --> Invited
     Invited --> Active: invite accepted
@@ -232,7 +232,7 @@ stateDiagram-v2
     Suspended --> Revoked: removed
     Revoked --> [*]
     Expired --> [*]
-\`\`\`
+```
 
 - Membership activation requires a valid invitation/acceptance or approved direct addition, verified user identity, and organization policy.
 - Suspending/revoking membership blocks subsequent protected requests immediately after the state change commits.
@@ -242,7 +242,7 @@ stateDiagram-v2
 
 ## 4.3 Invitation lifecycle
 
-Suggested states: \`pending\`, \`accepted\`, \`declined\`, \`expired\`, \`revoked\`.
+Suggested states: `pending`, `accepted`, `declined`, `expired`, `revoked`.
 
 - Create pending invitation with hashed random token, intended destination, organization, inviter, intended role, expiry.
 - Accept only when the authenticated/verified identity matches the intended recipient under the invitation policy.
@@ -253,7 +253,7 @@ Suggested states: \`pending\`, \`accepted\`, \`declined\`, \`expired\`, \`revoke
 
 ## 4.4 Owner transfer lifecycle
 
-Suggested states: \`requested\`, \`awaiting_new_owner_acceptance\`, \`approved\`, \`completed\`, \`rejected\`, \`cancelled\`, \`expired\`.
+Suggested states: `requested`, `awaiting_new_owner_acceptance`, `approved`, `completed`, `rejected`, `cancelled`, `expired`.
 
 Transfer must:
 1. Verify current owner's authority and identity.
@@ -271,7 +271,7 @@ A failed transaction has no partial owner transfer. The former owner's historic 
 
 Platform role assignment is separate from account status and organization membership.
 
-Suggested admin grant states: \`requested\`, \`approved\`, \`active\`, \`suspended\`, \`revoked\`, \`expired\`.
+Suggested admin grant states: `requested`, `approved`, `active`, `suspended`, `revoked`, `expired`.
 
 - Super Admin grant requires a higher-trust controlled process and MFA.
 - Platform Admin cannot self-promote.
@@ -290,23 +290,23 @@ Do not create one enum that combines record lifecycle, occupancy, availability, 
 
 ### Record lifecycle
 
-\`active → archived\`; restore \`archived → active\` only after validation. Physical deletion is prohibited if referenced by retained tenancy/financial history.
+`active → archived`; restore `archived → active` only after validation. Physical deletion is prohibited if referenced by retained tenancy/financial history.
 
 ### Occupancy
 
 Occupancy is **derived from tenancy facts**, not manually transitioned by a generic status command.
 
 Suggested read model:
-- \`vacant\`: no occupancy interval active on the queried date.
-- \`occupied\`: an active exclusive tenancy covers the queried date.
-- \`future_occupied\`: a confirmed tenancy begins later.
-- \`unknown/conflict\`: integrity issue requiring review.
+- `vacant`: no occupancy interval active on the queried date.
+- `occupied`: an active exclusive tenancy covers the queried date.
+- `future_occupied`: a confirmed tenancy begins later.
+- `unknown/conflict`: integrity issue requiring review.
 
 The exact semantics depend on the approved tenancy date boundary model.
 
 ### Operational availability
 
-Suggested states: \`available\`, \`reserved\`, \`maintenance\`, \`unavailable\`.
+Suggested states: `available`, `reserved`, `maintenance`, `unavailable`.
 
 - Available → reserved only through an approved hold/reservation workflow with expiry.
 - Reserved → available on release/expiry if no conflicting tenancy/maintenance exists.
@@ -318,7 +318,7 @@ Suggested states: \`available\`, \`reserved\`, \`maintenance\`, \`unavailable\`.
 
 ## 5.2 Listing lifecycle
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
     [*] --> Draft
     Draft --> Published: publish
@@ -334,7 +334,7 @@ stateDiagram-v2
     Expired --> Draft: renew as new revision/draft
     Expired --> Archived: archive
     Archived --> [*]
-\`\`\`
+```
 
 | Transition | Actor | Guards | Side effects |
 |---|---|---|---|
@@ -356,7 +356,7 @@ Rules:
 
 ## 5.3 Application lifecycle
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
     [*] --> Submitted
     Submitted --> UnderReview: staff starts review
@@ -379,7 +379,7 @@ stateDiagram-v2
     Withdrawn --> [*]
     Expired --> [*]
     Converted --> [*]
-\`\`\`
+```
 
 - Applicant submits through approved guest/account policy; record identity and consent evidence.
 - Staff transitions require application-review permission and property scope.
@@ -393,7 +393,7 @@ stateDiagram-v2
 
 ## 5.4 Viewing lifecycle
 
-Suggested states: \`requested\`, \`proposed\`, \`confirmed\`, \`completed\`, \`cancelled\`, \`declined\`, \`no_show\`, \`expired\`.
+Suggested states: `requested`, `proposed`, `confirmed`, `completed`, `cancelled`, `declined`, `no_show`, `expired`.
 
 - Applicant requests a preferred slot → requested.
 - Staff proposes time → proposed; applicant/owner confirmation rules decide confirmed.
@@ -408,7 +408,7 @@ Suggested states: \`requested\`, \`proposed\`, \`confirmed\`, \`completed\`, \`c
 
 ## 5.5 Listing moderation/report lifecycle
 
-Suggested report states: \`submitted\`, \`under_review\`, \`actioned\`, \`dismissed\`, \`appealed\`, \`resolved\`.
+Suggested report states: `submitted`, `under_review`, `actioned`, `dismissed`, `appealed`, `resolved`.
 
 - Any eligible reporter submits a report with reason.
 - Moderator reviews with platform moderation permission.
@@ -422,9 +422,9 @@ Suggested report states: \`submitted\`, \`under_review\`, \`actioned\`, \`dismis
 
 ## 6.1 Tenant profile lifecycle and account linking
 
-Suggested tenant profile states: \`draft\`, \`active\`, \`restricted\`, \`archived\`.
+Suggested tenant profile states: `draft`, `active`, `restricted`, `archived`.
 
-Account link states: \`unlinked\`, \`invited\`, \`link_pending_verification\`, \`linked\`, \`revoked\`.
+Account link states: `unlinked`, `invited`, `link_pending_verification`, `linked`, `revoked`.
 
 - Create profile via direct onboarding or approved application conversion.
 - Invite requires correct organization scope and verified/target contact according to policy.
@@ -435,7 +435,7 @@ Account link states: \`unlinked\`, \`invited\`, \`link_pending_verification\`, \
 
 ## 6.2 Tenancy lifecycle
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
     [*] --> Draft
     Draft --> PendingApproval: submit for activation
@@ -454,7 +454,7 @@ stateDiagram-v2
     Rejected --> [*]
     Cancelled --> [*]
     Ended --> [*]
-\`\`\`
+```
 
 | Transition | Actor | Required guards | Effects |
 |---|---|---|---|
@@ -483,9 +483,9 @@ Critical guards:
 
 ## 6.3 Agreement lifecycle
 
-Suggested states: \`draft\`, \`pending_signature\`, \`partially_signed\`, \`executed\`, \`superseded\`, \`terminated\`, \`voided\`.
+Suggested states: `draft`, `pending_signature`, `partially_signed`, `executed`, `superseded`, `terminated`, `voided`.
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
     [*] --> Draft
     Draft --> PendingSignature: issue for signing
@@ -500,7 +500,7 @@ stateDiagram-v2
     Superseded --> [*]
     Terminated --> [*]
     Voided --> [*]
-\`\`\`
+```
 
 - Draft can be edited; once issued for signature, changes require cancellation/new version according to policy.
 - Execution requires all required signers/evidence under selected signing method.
@@ -516,7 +516,7 @@ stateDiagram-v2
 
 ## 7.1 Rent schedule lifecycle
 
-Suggested states: \`draft\`, \`scheduled\`, \`active\`, \`superseded\`, \`ended\`, \`cancelled\`.
+Suggested states: `draft`, `scheduled`, `active`, `superseded`, `ended`, `cancelled`.
 
 - Draft may be edited before activation.
 - Scheduled version has a future effective date.
@@ -531,21 +531,21 @@ Suggested states: \`draft\`, \`scheduled\`, \`active\`, \`superseded\`, \`ended\
 ## 7.2 Invoice lifecycle and derived balance
 
 Suggested persisted states:
-- \`draft\`
-- \`issued\`
-- \`voided\`
-- \`credited\` (only if fully credited, or use a separate credit state model)
+- `draft`
+- `issued`
+- `voided`
+- `credited` (only if fully credited, or use a separate credit state model)
 
-Do not persist \`overdue\` as an independently authoritative status if it can be derived.
+Do not persist `overdue` as an independently authoritative status if it can be derived.
 
 Derived payment state:
-- \`unpaid\`: valid outstanding balance equals total due.
-- \`partially_paid\`: valid allocations/credits reduce but do not settle balance.
-- \`paid\`: outstanding balance is zero.
-- \`overdue\`: due date has passed and outstanding balance is positive.
-- \`overdue_partially_paid\`: optional display combination, not a separate financial source of truth.
+- `unpaid`: valid outstanding balance equals total due.
+- `partially_paid`: valid allocations/credits reduce but do not settle balance.
+- `paid`: outstanding balance is zero.
+- `overdue`: due date has passed and outstanding balance is positive.
+- `overdue_partially_paid`: optional display combination, not a separate financial source of truth.
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
     [*] --> Draft
     Draft --> Issued: issue invoice
@@ -560,7 +560,7 @@ stateDiagram-v2
     Settled --> PartiallySettled: refund/reversal affects allocation under policy
     Voided --> [*]
     Credited --> [*]
-\`\`\`
+```
 
 The diagram illustrates financial outcome changes; implementation should keep invoice document lifecycle separate from settlement calculation where possible. Prefer immutable invoice plus credit/adjustment and allocation records rather than mutating the original invoice total/status backwards.
 
@@ -579,7 +579,7 @@ Rules:
 
 Payment attempt is distinct from confirmed payment and from gateway settlement.
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
     [*] --> Created
     Created --> OrderCreationPending: request order
@@ -607,7 +607,7 @@ stateDiagram-v2
     Failed --> [*]
     Cancelled --> [*]
     Expired --> [*]
-\`\`\`
+```
 
 Rules:
 - Persist attempt and idempotency key before provider interaction.
@@ -621,29 +621,29 @@ Rules:
 - Receipt/notification errors do not move captured back to failed.
 - A duplicate webhook does not create a second payment or allocation.
 
-**Important:** A status such as \`awaiting_reconciliation\` or \`manual_review\` must remain visible to operators. Do not represent uncertainty as failure or success.
+**Important:** A status such as `awaiting_reconciliation` or `manual_review` must remain visible to operators. Do not represent uncertainty as failure or success.
 
 ## 7.4 Captured payment and settlement lifecycle
 
 Separate payment collection from gateway settlement.
 
 Suggested collection record states:
-- \`confirmed\` for verified online capture or explicitly confirmed offline collection.
-- \`reversed\` only through an explicit reversal/compensation event, never destructive overwrite.
-- \`disputed\` when supported by provider evidence.
+- `confirmed` for verified online capture or explicitly confirmed offline collection.
+- `reversed` only through an explicit reversal/compensation event, never destructive overwrite.
+- `disputed` when supported by provider evidence.
 
 Suggested gateway settlement states:
-- \`not_applicable\` for direct cash/owner collection where no gateway settlement exists.
-- \`pending\`
-- \`partially_settled\`
-- \`settled\`
-- \`settlement_exception\`
+- `not_applicable` for direct cash/owner collection where no gateway settlement exists.
+- `pending`
+- `partially_settled`
+- `settled`
+- `settlement_exception`
 
 A captured payment can be valid even while settlement is pending. Gateway fee and net settlement are separately recorded accounting facts.
 
 ## 7.5 Offline payment lifecycle
 
-Suggested states: \`recorded_pending_confirmation\`, \`confirmed\`, \`rejected\`, \`reversed\`.
+Suggested states: `recorded_pending_confirmation`, `confirmed`, `rejected`, `reversed`.
 
 - Authorized user records method, amount, currency, received date, invoice allocation intent, reference/evidence where available.
 - Confirmation policy checks actor separation/threshold where configured.
@@ -656,7 +656,7 @@ Suggested states: \`recorded_pending_confirmation\`, \`confirmed\`, \`rejected\`
 
 ## 7.6 Refund lifecycle
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
     [*] --> Requested
     Requested --> PendingApproval: approval required
@@ -677,7 +677,7 @@ stateDiagram-v2
     Succeeded --> [*]
     Rejected --> [*]
     Failed --> [*]
-\`\`\`
+```
 
 - Requested refund references a captured payment and remaining refundable value.
 - Approval rules are checked before provider call.
@@ -692,15 +692,15 @@ stateDiagram-v2
 ## 7.7 Security deposit lifecycle
 
 Suggested deposit lifecycle:
-- \`expected\`
-- \`partially_received\`
-- \`held\`
-- \`settlement_pending\`
-- \`partially_refunded\`
-- \`refunded\`
-- \`partially_deducted\`
-- \`closed\`
-- \`disputed\` (if a dispute workflow is approved)
+- `expected`
+- `partially_received`
+- `held`
+- `settlement_pending`
+- `partially_refunded`
+- `refunded`
+- `partially_deducted`
+- `closed`
+- `disputed` (if a dispute workflow is approved)
 
 Prefer to calculate deposit position from immutable transactions rather than trusting one mutable status:
 - expected amount
@@ -723,7 +723,7 @@ Transitions:
 
 ## 7.8 Ledger transaction lifecycle
 
-Suggested states: \`draft\`, \`posted\`, \`reversed\`.
+Suggested states: `draft`, `posted`, `reversed`.
 
 - Draft may be validated/edited before posting.
 - Post only when all accounts/currency/period/reference requirements pass and total debits equal credits for each currency.
@@ -738,7 +738,7 @@ A database trigger/deferred constraint or controlled posting procedure may be ne
 
 ## 8.1 Expense lifecycle
 
-Suggested states: \`draft\`, \`submitted\`, \`approved\`, \`rejected\`, \`paid\`, \`voided\`, \`reversed\`.
+Suggested states: `draft`, `submitted`, `approved`, `rejected`, `paid`, `voided`, `reversed`.
 
 - Draft is editable by permitted creator.
 - Submitted awaits approval if the policy requires approval.
@@ -752,7 +752,7 @@ Suggested states: \`draft\`, \`submitted\`, \`approved\`, \`rejected\`, \`paid\`
 
 ## 8.2 Maintenance request lifecycle
 
-\`\`\`mermaid
+```mermaid
 stateDiagram-v2
     [*] --> Open
     Open --> Assigned: assign staff
@@ -771,7 +771,7 @@ stateDiagram-v2
     Reopened --> Assigned: reassignment
     Reopened --> InProgress: resume work
     Cancelled --> [*]
-\`\`\`
+```
 
 - Create requires property scope and request permission.
 - Assignment checks active staff membership and property assignment.
@@ -785,7 +785,7 @@ stateDiagram-v2
 
 ## 8.3 Notification delivery lifecycle
 
-Suggested delivery states: \`queued\`, \`processing\`, \`sent\`, \`delivered\` (only if provider confirms), \`failed_retryable\`, \`failed_terminal\`, \`cancelled\`.
+Suggested delivery states: `queued`, `processing`, `sent`, `delivered` (only if provider confirms), `failed_retryable`, `failed_terminal`, `cancelled`.
 
 - Business event commits independently from delivery.
 - Outbox/queue delivers asynchronously.
@@ -797,7 +797,7 @@ Suggested delivery states: \`queued\`, \`processing\`, \`sent\`, \`delivered\` (
 
 ## 8.4 Background job lifecycle
 
-Suggested states: \`queued\`, \`scheduled\`, \`running\`, \`succeeded\`, \`retry_wait\`, \`dead_letter\`, \`cancelled\`.
+Suggested states: `queued`, `scheduled`, `running`, `succeeded`, `retry_wait`, `dead_letter`, `cancelled`.
 
 - Job execution claims a lease/lock.
 - Duplicate delivery is expected; processor must be idempotent.
@@ -810,7 +810,7 @@ Suggested states: \`queued\`, \`scheduled\`, \`running\`, \`succeeded\`, \`retry
 
 ## 8.5 SaaS subscription lifecycle
 
-Suggested subscription states: \`trialing\`, \`active\`, \`past_due\`, \`grace_period\`, \`suspended\`, \`cancel_at_period_end\`, \`cancelled\`, \`expired\`.
+Suggested subscription states: `trialing`, `active`, `past_due`, `grace_period`, `suspended`, `cancel_at_period_end`, `cancelled`, `expired`.
 
 - Trialing → active on successful paid conversion or plan policy.
 - Active → past_due on failed/late renewal charge.
@@ -826,7 +826,7 @@ Suggested subscription states: \`trialing\`, \`active\`, \`past_due\`, \`grace_p
 
 ## 8.6 Support ticket lifecycle
 
-Suggested states: \`open\`, \`triaged\`, \`in_progress\`, \`waiting_for_user\`, \`resolved\`, \`closed\`, \`reopened\`.
+Suggested states: `open`, `triaged`, `in_progress`, `waiting_for_user`, `resolved`, `closed`, `reopened`.
 
 - Only assigned support roles access ticket contents.
 - Customer data access requires purpose and scope.
@@ -862,35 +862,35 @@ For external calls, persist an intent/state first, commit, call the provider, th
 Use explicit commands rather than generic PATCH requests that accept arbitrary status values.
 
 Examples:
-- \`verifyPhone\`
-- \`acceptInvitation\`
-- \`transferOrganizationOwnership\`
-- \`publishListing\`
-- \`pauseListing\`
-- \`reviewApplication\`
-- \`confirmViewing\`
-- \`submitTenancyForApproval\`
-- \`activateTenancy\`
-- \`recordMoveOut\`
-- \`activateRentScheduleVersion\`
-- \`issueInvoice\`
-- \`recordOfflinePayment\`
-- \`confirmOfflinePayment\`
-- \`createPaymentAttempt\`
-- \`processVerifiedPaymentWebhook\`
-- \`allocatePayment\`
-- \`requestRefund\`
-- \`approveRefund\`
-- \`postLedgerTransaction\`
-- \`settleSecurityDeposit\`
-- \`assignMaintenanceRequest\`
-- \`resolveMaintenanceRequest\`
-- \`suspendOrganization\`
-- \`reinstateOrganization\`
+- `verifyPhone`
+- `acceptInvitation`
+- `transferOrganizationOwnership`
+- `publishListing`
+- `pauseListing`
+- `reviewApplication`
+- `confirmViewing`
+- `submitTenancyForApproval`
+- `activateTenancy`
+- `recordMoveOut`
+- `activateRentScheduleVersion`
+- `issueInvoice`
+- `recordOfflinePayment`
+- `confirmOfflinePayment`
+- `createPaymentAttempt`
+- `processVerifiedPaymentWebhook`
+- `allocatePayment`
+- `requestRefund`
+- `approveRefund`
+- `postLedgerTransaction`
+- `settleSecurityDeposit`
+- `assignMaintenanceRequest`
+- `resolveMaintenanceRequest`
+- `suspendOrganization`
+- `reinstateOrganization`
 
-A public API must not accept a generic \`status\` field that lets a client jump from any state to any other state. Expose named commands with explicit validation and permission checks.
+A public API must not accept a generic `status` field that lets a client jump from any state to any other state. Expose named commands with explicit validation and permission checks.
 
-Events should describe facts that have occurred (for example, \`InvoiceIssued\`, \`PaymentCaptured\`, \`TenancyActivated\`) and should be versioned if consumed asynchronously. Commands request a transition; events report a committed fact.
+Events should describe facts that have occurred (for example, `InvoiceIssued`, `PaymentCaptured`, `TenancyActivated`) and should be versioned if consumed asynchronously. Commands request a transition; events report a committed fact.
 
 # 11. Persistence guidance
 
