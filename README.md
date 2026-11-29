@@ -62,6 +62,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**Payment resilience and recovery**](docs/PAYMENT-RESILIENCE-AND-RECOVERY.md) — ambiguous outcomes, duplicate charges, webhook/worker recovery, idempotency, refund failures, reconciliation, ledger corrections, incident runbooks, and disaster recovery.
 - [**Webhooks and idempotency**](docs/WEBHOOKS-AND-IDEMPOTENCY.md) — durable inbox/outbox, API command idempotency, event deduplication, worker retries, event versioning, replay protection, and operational recovery.
 - [**Background jobs and worker architecture**](docs/BACKGROUND-JOBS.md) — durable queue topology, job contracts, recurring billing, payment/refund processing, notifications, retries, dead-letter recovery, worker lifecycle, concurrency, security, monitoring, and operational runbooks.
+- [**File storage and document security**](docs/FILE-STORAGE.md) — private object storage, upload authorization, quarantine and malware scanning, safe media processing, signed access, tenant isolation, public listing publication, retention, deletion, backup, recovery and audit.
 - [Testing strategy](docs/TESTING.md)
 - [Deployment and operations](docs/DEPLOYMENT.md)
 
