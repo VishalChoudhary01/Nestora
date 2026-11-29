@@ -30,7 +30,7 @@ The following files were found in `docs/` on the documentation branch.
 | `PAYMENT-FLOWS.md` | Core online/offline flow exists | Expand failure matrix, state transitions, reconciliation, provider edge cases, and compensation |
 | `PAYMENT-INTEGRATION.md` | Authored | Razorpay adapter boundary, order creation, checkout verification, webhook inbox, finalization, refunds, settlement, security, and launch gates |
 | `FINANCIAL-DOMAIN.md` | Invoice/payment/deposit/ledger concepts exist | Specify accounting postings, allocation rules, rounding, adjustments, and reconciliation examples |
-| `SECURITY.md` | Security baseline exists | Expand threat model, controls, secrets, incident handling, and security acceptance tests |
+| `SECURITY.md` | Expanded on `docs/architecture-baseline` | Threat model/trust boundaries, identity/session, tenant isolation, API/XSS/CSRF/SSRF, private files, payment/webhook, database, secrets/KMS, infrastructure, secure SDLC, abuse controls, monitoring, privacy, incident response, test strategy and production release gates |
 | `TESTING.md` | Test strategy exists | Expand test cases for every state transition, permission boundary, and integration failure |
 | `DEPLOYMENT.md` | Deployment overview exists | Expand environments, CI/CD, migrations, worker rollout, rollback, backups, and disaster recovery |
 | `ENGINEERING-STANDARDS.md` | TypeScript and engineering rules exist | Keep as cross-cutting implementation standard |
@@ -414,3 +414,11 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Added TypeScript envelope/client examples, feature-family constraints, cache/security requirements, compatibility/deprecation policy, implementation sequence and contract acceptance tests.
 - The route inventory remains canonical in `API-ROUTES.md`; use-case behavior remains in `API-BUSINESS-LOGIC.md`. This document intentionally does not duplicate all route definitions.
 - The expanded contract is a target specification. It does not claim the DTOs, Zod schemas, API middleware, OpenAPI generation or mobile authentication transport are already implemented.
+
+
+### Security specification expansion progress
+
+- Expanded `SECURITY.md` into a security engineering baseline covering protected assets, data classification, STRIDE-oriented threat modeling and explicit trust boundaries.
+- Added identity/session, MFA/step-up, CSRF, tenant/property isolation, platform privilege, API validation, SQL/XSS/SSRF, CSP/security headers, private upload and download, payment/webhook, queue, database, secrets/key rotation, infrastructure and supply-chain controls.
+- Added security monitoring, privacy/data lifecycle, backup/recovery, incident response, ownership, negative security test strategy, production release gates, risk exception handling and implementation sequence.
+- Aligned the specification with specialist authentication, authorization, file, payment, audit, data lifecycle and incident documents. It describes target controls and does not claim they are already implemented or certified.
