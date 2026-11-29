@@ -78,7 +78,7 @@ These documents contain decisions that can materially change the database, autho
 | File | Action | Required contents |
 |---|---|---|
 | `PAYMENT-INTEGRATION.md` | New | Razorpay adapter boundary, order creation, signature validation, webhook verification, provider API timeouts, credentials, amount/currency validation, provider references, test/live modes, and integration contract |
-| `PAYMENT-RESILIENCE-AND-RECOVERY.md` | New | Failure matrix, unknown outcomes, idempotency, duplicate/out-of-order webhooks, retries, reconciliation, compensation, refunds, stuck payments, manual review, and operational runbooks |
+| `PAYMENT-RESILIENCE-AND-RECOVERY.md` | Authored | Unknown outcomes, duplicate/out-of-order webhooks, worker crash windows, retries, reconciliation, unapplied funds, refund recovery, manual review, runbooks, and disaster recovery |
 | `PAYMENT-FLOWS.md` | Expand existing | End-to-end sequence diagrams for online, offline, partial, split allocation, refund, failed, delayed, disputed, and reconciled payments |
 | `FINANCIAL-DOMAIN.md` | Expand existing | Ledger chart of accounts, debit/credit examples, gateway clearing, settlement fees, owner-direct collections, deposit liability, reversal/adjustment, rounding, and period close |
 | `WEBHOOKS-AND-IDEMPOTENCY.md` | New | Raw-body signature validation, event inbox/deduplication, event ordering, idempotency keys, transactional processing, outbox, retry policy, dead-letter, and replay controls |
