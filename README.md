@@ -68,6 +68,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**Notifications architecture**](docs/NOTIFICATIONS.md) — in-app/email/SMS/future push, recipient resolution, templates, consent and preferences, OTP safety, durable delivery, retries, provider callbacks, privacy, observability and recovery.
 - [Testing strategy](docs/TESTING.md)
 - [Deployment and operations](docs/DEPLOYMENT.md)
+- [**Backup and disaster recovery**](docs/BACKUP-AND-DISASTER-RECOVERY.md) — PostgreSQL PITR, object-version recovery, Redis queue reconstruction, secret recovery, payment/ledger reconciliation, deletion tombstone replay, RPO/RTO, restore drills and release gates.
 
 ### Engineering standards
 - [Engineering standards](docs/ENGINEERING-STANDARDS.md)
