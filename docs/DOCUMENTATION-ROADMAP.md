@@ -114,7 +114,7 @@ These documents contain decisions that can materially change the database, autho
 | `DEPLOYMENT.md` | Expand existing | Environment promotion, secrets, preview/staging/prod separation, CI gates, migration job, worker rollout, rollback and forward-fix, health checks |
 | `BACKUP-AND-DISASTER-RECOVERY.md` | Authored on `docs/architecture-baseline` | PostgreSQL backup/PITR, object version/replica recovery, Redis queue reconstruction, key recovery, financial reconciliation, audit and deletion replay, RPO/RTO, restore drills and incident release gates |
 | `INCIDENT-RUNBOOKS.md` | Authored on `docs/architecture-baseline` | Incident declaration/severity, containment, payment/webhook/database/Redis/OTP/storage/security/ledger/deployment/privacy runbooks, communications, evidence, escalation, drills and postmortems |
-| `PERFORMANCE-AND-SCALING.md` | New | Query budgets, index strategy, pagination, caching policy, connection pools, worker scaling, marketplace search scaling, and load test targets |
+| `PERFORMANCE-AND-SCALING.md` | Authored on `docs/architecture-baseline` | Performance SLOs/budgets, PostgreSQL indexing/query/pooling, frontend rendering and scoped caches, marketplace search, worker isolation/backpressure, load/concurrency testing, capacity planning and safe degradation |
 
 ## Priority P2 — Later product and platform capabilities
 
