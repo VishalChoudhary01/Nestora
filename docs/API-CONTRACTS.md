@@ -21,16 +21,39 @@ Base path: `/api/v1`. Route Handlers are transport adapters, not business-logic 
 ## Response envelopes
 
 Success:
+
 ```json
-{ "success": true, "data": {}, "meta": { "requestId": "req_..." } }
+{
+  "success": true,
+  "data": {},
+  "meta": { "requestId": "req_..." }
+}
 ```
 
 Error:
+
 ```json
-{ "success": false, "error": { "code": "VALIDATION_ERROR", "message": "The request could not be validated.", "details": [] }, "meta": { "requestId": "req_..." } }
+{
+  "success": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "The request could not be validated.",
+    "details": []
+  },
+  "meta": { "requestId": "req_..." }
+}
 ```
 
-Never return stack traces, raw Prisma errors, SQL, secrets, or sensitive identity details in production.
+### Error envelope contract
+
+- Every JSON API error uses `success: false`, a stable machine-readable `error.code`, a safe `error.message`, an `error.details` array, and a server-generated `meta.requestId`.
+- Return the same request ID in the `X-Request-Id` response header.
+- `details` is an empty array when field-level details are not safe or useful. For validation/conflict details, use only public DTO field paths, stable detail codes and safe messages. Never echo submitted secrets or raw invalid values.
+- Clients branch on `error.code`, not message text. Error codes are compatibility identifiers and must not be silently repurposed.
+- Any additional fields such as retry hints, operation references or unknown-outcome metadata require an explicit compatible contract and must not expose internal/provider data.
+- See [ERROR-HANDLING.md](ERROR-HANDLING.md) for HTTP mappings, the error-code catalogue, domain/infrastructure mapping, retry semantics, payment unknown outcomes, frontend/worker recovery and tests.
+
+Never return stack traces, raw Prisma errors, SQL, secrets, provider payloads, or sensitive identity details in production.
 
 ## TypeScript contracts
 - Define explicit request and response DTOs.
