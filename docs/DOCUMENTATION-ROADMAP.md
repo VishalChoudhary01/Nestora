@@ -353,8 +353,13 @@ These are design documents, not implemented functionality. OTP TTL, attempt/send
 
 ## Next recommended authoring task
 
-Create the payment provider integration and resilience specifications:
-1. `PAYMENT-INTEGRATION.md` — provider adapter contract, Razorpay order/payment lifecycle, signature verification, webhook inbox, idempotency, reconciliation, refunds, settlement and security.
-2. `PAYMENT-RESILIENCE-AND-RECOVERY.md` — timeout/unknown outcomes, duplicate and out-of-order webhooks, retries, stuck payment recovery, compensation/rollback boundaries, ledger integrity, operator runbooks and fault-injection tests.
+Completed payment reliability specifications on this branch:
+1. `PAYMENT-INTEGRATION.md` — provider adapter contract, Razorpay order/payment lifecycle, signature verification, webhook intake, reconciliation, refunds, settlement and security.
+2. `PAYMENT-RESILIENCE-AND-RECOVERY.md` — timeout/unknown outcomes, duplicate and out-of-order webhooks, retries, stuck payment recovery, compensation boundaries, ledger integrity, runbooks and fault-injection tests.
+3. `WEBHOOKS-AND-IDEMPOTENCY.md` — durable inbox/outbox, API idempotency, consumer deduplication, retries, event versioning, dead-letter handling, replay controls and operational recovery.
 
-These should be reconciled with `PAYMENT-FLOWS.md`, `FINANCIAL-DOMAIN.md`, `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `API-ROUTES.md`, and `DATABASE-SCHEMA.md` before payment implementation.
+These documents are specifications, not implemented functionality. Reconcile them with `PAYMENT-FLOWS.md`, `FINANCIAL-DOMAIN.md`, `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `API-ROUTES.md`, and `DATABASE-SCHEMA.md` before payment implementation.
+
+## Next recommended authoring task
+
+Create `FRONTEND-ARCHITECTURE.md`, followed by `UI-ROUTES-AND-NAVIGATION.md` and `FRONTEND-STATE-MANAGEMENT.md`. Define the Next.js App Router structure, server/client component boundaries, feature-module ownership, data fetching and cache policy, forms/validation, permissions-aware navigation, responsive layouts, accessibility, error/loading/empty states, and frontend testing. Keep the frontend dependent on documented API contracts; never move business or financial authority into the browser.
