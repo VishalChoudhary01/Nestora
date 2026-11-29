@@ -38,7 +38,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [Detailed entity relationship diagram](docs/ERD.md)
 - [**Database schema specification**](docs/DATABASE-SCHEMA.md) — canonical field-level PostgreSQL/Prisma data dictionary, nullability and type conventions, identity/access, inventory, marketplace, tenancy, billing, payments, ledger, operations, infrastructure records, enum alignment, indexes, relationships and unresolved schema decisions.
 - [**PostgreSQL constraints and integrity specification**](docs/DATABASE-CONSTRAINTS.md) — composite foreign keys, tenancy/rent overlap, allocation/refund limits, balanced ledger, idempotency, and concurrency enforcement.
-- [Database migration plan](docs/DATABASE-MIGRATIONS.md)
+- [**PostgreSQL and Prisma migration operations**](docs/DATABASE-MIGRATIONS.md) — dependency phases, SQL review, expand-and-contract, resumable backfills, lock and concurrent-index safety, web/worker compatibility, CI/staging/production procedures, recovery and forward-fix, evidence, security, and version-pinned Prisma workflow.
 - [**Repository and monorepo folder structure**](docs/FOLDER-STRUCTURE.md) — current starter versus target workspace layout, app/feature/domain/application/infrastructure ownership, Prisma and worker boundaries, import rules, conditional feature generation, tests and staged migration.
 
 ### Frontend architecture
