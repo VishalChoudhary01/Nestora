@@ -23,7 +23,7 @@ The following files were found in `docs/` on the documentation branch.
 | `DATABASE-SCHEMA.md` | Tables/domains are summarized | Expand into field-level schema, keys, indexes, constraints, retention, and Prisma mapping |
 | `DATABASE-MIGRATIONS.md` | Migration sequence exists | Expand operational, rollback, recovery, and production migration procedures |
 | `API-CONTRACTS.md` | Endpoint groups and response conventions exist | Add complete request/response contracts, auth matrix, error catalog, and versioning policy |
-| `FOLDER-STRUCTURE.md` | Proposed monorepo layout exists | Add module ownership, import rules, route-to-feature mapping, and examples |
+| `FOLDER-STRUCTURE.md` | Expanded on `docs/architecture-baseline` | Canonical current-vs-target repository tree, module ownership, route-to-feature mapping, dependency direction, worker/database boundaries, import restrictions, conditional feature generation, tests and staged migration |
 | `AUTHENTICATION.md` | Expanded authentication and account security specification | Review remaining policy decisions; keep aligned with implementation |
 | `AUTHORIZATION.md` | Expanded policy evaluation and resource-scope model | Keep aligned with role matrix and implementation |
 | `PAYMENT-FLOWS.md` | Core online/offline flow exists | Expand failure matrix, state transitions, reconciliation, provider edge cases, and compensation |
@@ -90,7 +90,7 @@ These documents contain decisions that can materially change the database, autho
 | File | Action | Required contents |
 |---|---|---|
 | `FRONTEND-ARCHITECTURE.md` | New | App Router route groups, server/client component rules, feature modules, data fetching, TanStack Query, form validation, providers, UI primitives, error/loading/empty states, and permission-aware rendering |
-| `FOLDER-STRUCTURE.md` | Expand existing | Exact folders, ownership boundaries, naming, barrel export rules, import restrictions, test co-location, API route placement, and worker/package boundaries |
+| `FOLDER-STRUCTURE.md` | Authored/expanded | Current starter versus target workspace, exact folder ownership, naming, exports, dependency/import rules, test co-location, API route placement, worker/database boundaries, optional feature generation and migration plan |
 | `UI-ROUTES-AND-NAVIGATION.md` | Authored on `docs/architecture-baseline` | Canonical public/auth/workspace/tenant/platform route inventory, shared permission-aware workspace navigation, access/redirect rules, breadcrumbs, responsive behavior, SEO and route tests |
 | `FRONTEND-STATE-MANAGEMENT.md` | Authored on `docs/architecture-baseline` | State ownership, Server Components vs TanStack Query, typed cache keys, user/workspace/tenant isolation, invalidation, retries, optimistic-update boundaries, forms, URL state and Redux Toolkit criteria |
 | `ERROR-HANDLING.md` | New | API error taxonomy, domain errors, form errors, retryable/non-retryable classification, user-facing messages, request IDs, and error boundaries |
@@ -289,7 +289,7 @@ Do not write every document in arbitrary order. Later documents depend on earlie
 | 3 | Expand `BACKEND-ARCHITECTURE.md`, `API-CONTRACTS.md`; create `API-ROUTES.md` | Define module ownership, request contracts, permissions, and route behavior |
 | 4 | Expand `AUTHENTICATION.md`; create `VERIFICATION-FLOWS.md`, `ROLE-PERMISSIONS-MATRIX.md`, and `ADMIN-GOVERNANCE.md` | Document identity proof, platform/org role boundaries, and privileged administration; completed as documentation, with policy decisions still open |
 | 5 | Create `PAYMENT-INTEGRATION.md`, `PAYMENT-RESILIENCE-AND-RECOVERY.md`, `WEBHOOKS-AND-IDEMPOTENCY.md`; expand financial/payment docs | Financial correctness must be designed before gateway integration |
-| 6 | Create `FRONTEND-ARCHITECTURE.md`, `UI-ROUTES-AND-NAVIGATION.md`, `FRONTEND-STATE-MANAGEMENT.md`; expand folder structure | Build UI against stable API, states, and permission definitions (frontend architecture, route map and state-management specification authored; folder-structure reconciliation remains) |
+| 6 | Create `FRONTEND-ARCHITECTURE.md`, `UI-ROUTES-AND-NAVIGATION.md`, `FRONTEND-STATE-MANAGEMENT.md`; expand folder structure | Build UI against stable API, states, and permission definitions (frontend architecture, route map, state-management and repository structure specifications authored; implementation migration and folder creation remain) |
 | 7 | Create `BACKGROUND-JOBS.md`, `FILE-STORAGE.md`, `NOTIFICATIONS.md`, `ERROR-HANDLING.md` | Specify integrations and asynchronous reliability |
 | 8 | Expand `TESTING.md`, `DEPLOYMENT.md`; create observability, backup/recovery, runbooks | Define production release readiness and recovery |
 | 9 | P2 product documents | Add later capabilities after core lifecycle decisions are stable |
@@ -368,3 +368,9 @@ Frontend documentation sequence:
 3. `FRONTEND-STATE-MANAGEMENT.md` — authored on this branch; defines state ownership, request-scoped server QueryClient, typed query keys, user/workspace/tenant/platform cache isolation, invalidation, retry policy, optimistic-update boundaries, forms, URL state, Redux Toolkit criteria and tests.
 
 Keep the frontend dependent on documented API contracts; never move business or financial authority into the browser.
+
+
+### Frontend and repository structure progress
+
+- `FRONTEND-ARCHITECTURE.md`, `UI-ROUTES-AND-NAVIGATION.md`, `FRONTEND-STATE-MANAGEMENT.md` and `FOLDER-STRUCTURE.md` have been authored/expanded on this branch. These are target specifications, not proof that the described code structure has been implemented.
+- The inspected repository remains a root-level Next.js app using npm. Workspace migration, worker creation, package extraction, lockfile changes and deployment-root changes require a dedicated implementation plan and verification; do not perform them as documentation-only work.
