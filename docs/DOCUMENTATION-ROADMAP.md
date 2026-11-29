@@ -52,7 +52,7 @@ These documents contain decisions that can materially change the database, autho
 | File | Action | Required contents |
 |---|---|---|
 | `DATABASE-SCHEMA.md` | Expanded on `docs/architecture-baseline` | Existing entity catalogue retained and expanded with canonical field-level contracts, PostgreSQL/Prisma mappings, identity/authorization/inventory/marketplace/tenancy/billing/payment/ledger/operations/infrastructure fields, enum-state separation, relationship/index matrix, implementation workflow, and explicit unresolved decisions. Reconcile with ERD and constraints before generating models. |
-| `DATABASE-CONSTRAINTS.md` | New | Organization-scoped composite FKs, one-primary-owner invariant, exclusive tenancy date-range exclusion, invoice uniqueness, payment allocation caps, refund caps, balanced journal enforcement, and concurrency-safe constraints |
+| `DATABASE-CONSTRAINTS.md` | Expanded and schema-aligned on `docs/architecture-baseline` | Canonical column-name alignment, nullable identity/provider uniqueness, merchant-account-scoped provider IDs, invoice/billing/idempotency indexes, organization-scoped composite-FK catalogue, row checks, aggregate locking contracts, ledger/deposit reversals, owner and tenancy policy gates, and PostgreSQL race-test checklist. Proposed SQL only; final policy and migration validation remain required. |
 | `DATABASE-MIGRATIONS.md` | Expand existing | Migration dependencies, SQL review, expand/contract, backfills, locks, concurrent indexes, staging rehearsal, production deployment, recovery and forward-fix policy |
 | `DATA-LIFECYCLE.md` | Authored on `docs/architecture-baseline` | Data inventory/classification, India DPDP phased-readiness, account and organization closure, retention policy model, legal holds, rights requests, anonymization, deletion propagation, processors, backups and verification |
 
@@ -371,7 +371,9 @@ These documents are specifications, not implemented functionality. Reconcile the
 - Added an enum/state alignment matrix so invoice document status is not confused with derived balance, payment capture is not confused with gateway settlement, and OTP verification is not confused with SMS delivery.
 - Reconciled `ERD.md` with these distinctions and documented that the schema/ERD are proposed specifications, not generated ORM models.
 - Verified repository baseline on this branch: root `package.json` does not list Prisma and `prisma/schema.prisma` was not found at the expected path. No Prisma model or migration is claimed as implemented.
-- Remaining before implementation: resolve the schema decisions in `DATABASE-SCHEMA.md`, update `DATABASE-CONSTRAINTS.md` to exactly match final names/fields, and generate/test Prisma models and SQL migrations against real PostgreSQL.
+- Expanded `DATABASE-CONSTRAINTS.md` to 839 lines with a schema-alignment addendum: exact field names, nullable email and provider identity uniqueness, provider merchant-account scoping, invoice number/billing-key uniqueness, invoice line uniqueness, organization-scoped composite-FK patterns, row-local checks, transaction/locking requirements for allocations/refunds/deposits, reversal integrity, balanced per-currency journals, immutable financial records, and a migration verification checklist.
+- Updated `DATABASE-SCHEMA.md` to add the matching invoice `billing_key`, provider-account keys, allocation currency, provider-scoped refund identity, and deposit reversal reference. Updated the README index.
+- Remaining before implementation: resolve open policy decisions, complete the full composite-FK inventory against final Prisma models, then generate and test migrations and two-connection concurrency cases against real PostgreSQL. These documents remain proposed specifications, not deployed constraints.
 
 ## Next recommended authoring task
 
