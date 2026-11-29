@@ -35,6 +35,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [Architecture decision record](docs/ADR.md)
 - [Detailed entity relationship diagram](docs/ERD.md)
 - [Database schema specification](docs/DATABASE-SCHEMA.md)
+- [**PostgreSQL constraints and integrity specification**](docs/DATABASE-CONSTRAINTS.md) — composite foreign keys, tenancy/rent overlap, allocation/refund limits, balanced ledger, idempotency, and concurrency enforcement.
 - [Database migration plan](docs/DATABASE-MIGRATIONS.md)
 - [TypeScript folder structure](docs/FOLDER-STRUCTURE.md)
 
