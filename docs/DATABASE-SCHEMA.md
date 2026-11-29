@@ -1090,7 +1090,7 @@ Columns: `id`; `organization_id`; `rent_schedule_version_id`; `item_type VARCHAR
 
 ### `invoices`
 
-Columns: `id`; `organization_id`; `tenancy_id`; `invoice_number VARCHAR(80)`; `invoice_type invoice_type`; `billing_period_start DATE NULL`; `billing_period_end DATE NULL`; `issue_date DATE`; `due_date DATE`; `currency CHAR(3)`; `subtotal NUMERIC(19,4)`; `tax_total NUMERIC(19,4)`; `discount_total NUMERIC(19,4)`; `total_amount NUMERIC(19,4)`; `status invoice_document_status`; `issued_at TIMESTAMPTZ(3) NULL`; `voided_at TIMESTAMPTZ(3) NULL`; `void_reason TEXT NULL`; `created_by_member_id`; `created_at`; `updated_at`. Store document lifecycle, not a mutable paid/overdue status. Balance and settlement are derived from issued total, credit notes, valid allocations, and approved adjustments.
+Columns: `id`; `organization_id`; `tenancy_id`; `invoice_number VARCHAR(80)`; `invoice_type invoice_type`; `billing_period_start DATE NULL`; `billing_period_end DATE NULL`; `billing_key VARCHAR(180) NULL` (server-generated identity for an idempotent invoice-generation command); `issue_date DATE`; `due_date DATE`; `currency CHAR(3)`; `subtotal NUMERIC(19,4)`; `tax_total NUMERIC(19,4)`; `discount_total NUMERIC(19,4)`; `total_amount NUMERIC(19,4)`; `status invoice_document_status`; `issued_at TIMESTAMPTZ(3) NULL`; `voided_at TIMESTAMPTZ(3) NULL`; `void_reason TEXT NULL`; `created_by_member_id`; `created_at`; `updated_at`. Store document lifecycle, not a mutable paid/overdue status. Balance and settlement are derived from issued total, credit notes, valid allocations, and approved adjustments.
 
 ### `invoice_items`
 
@@ -1110,7 +1110,7 @@ Columns: `id`; `organization_id`; `series_key VARCHAR(40)`; `financial_year_key 
 
 ### `payment_attempts`
 
-Columns: `id`; `organization_id`; `payer_user_id UUID NULL`; `tenant_profile_id UUID NULL`; `invoice_id UUID NULL`; `provider VARCHAR(40)`; `channel payment_channel`; `idempotency_key VARCHAR(160)`; `request_hash CHAR(64)`; `amount NUMERIC(19,4)`; `currency CHAR(3)`; `status payment_attempt_status`; `provider_order_id VARCHAR(160) NULL`; `provider_payment_id VARCHAR(160) NULL`; `checkout_expires_at TIMESTAMPTZ(3) NULL`; `outcome_checked_at TIMESTAMPTZ(3) NULL`; `failure_code VARCHAR(100) NULL`; `failure_message_safe TEXT NULL`; timestamps. An attempt is intent/progress, not confirmed collection. Internal idempotency record is canonical for replay; attempt key is an optional convenience field with matching unique scope.
+Columns: `id`; `organization_id`; `payer_user_id UUID NULL`; `tenant_profile_id UUID NULL`; `invoice_id UUID NULL`; `provider VARCHAR(40)`; `provider_account_key VARCHAR(100) NULL` (stable merchant/account namespace); `channel payment_channel`; `idempotency_key VARCHAR(160)`; `request_hash CHAR(64)`; `amount NUMERIC(19,4)`; `currency CHAR(3)`; `status payment_attempt_status`; `provider_order_id VARCHAR(160) NULL`; `provider_payment_id VARCHAR(160) NULL`; `checkout_expires_at TIMESTAMPTZ(3) NULL`; `outcome_checked_at TIMESTAMPTZ(3) NULL`; `failure_code VARCHAR(100) NULL`; `failure_message_safe TEXT NULL`; timestamps. An attempt is intent/progress, not confirmed collection. Internal idempotency record is canonical for replay; attempt key is an optional convenience field with matching unique scope.
 
 ### `payment_attempt_allocations` (required only if one checkout attempt can target multiple invoices)
 
@@ -1118,15 +1118,15 @@ Columns: `id`; `organization_id`; `payment_attempt_id`; `invoice_id`; `intended_
 
 ### `payments`
 
-Columns: `id`; `organization_id`; `payment_attempt_id UUID NULL`; `payer_tenant_profile_id UUID NULL`; `amount NUMERIC(19,4)`; `currency CHAR(3)`; `method payment_method`; `source payment_source`; `provider VARCHAR(40) NULL`; `provider_payment_id VARCHAR(160) NULL`; `status payment_status`; `received_at TIMESTAMPTZ(3) NULL`; `recorded_by_member_id UUID NULL`; `confirmed_by_member_id UUID NULL`; `external_reference VARCHAR(180) NULL`; timestamps. One canonical confirmed collection per provider-account/payment identity. Settlement is separate. All changes after confirmation use reversal/adjustment facts.
+Columns: `id`; `organization_id`; `payment_attempt_id UUID NULL`; `payer_tenant_profile_id UUID NULL`; `amount NUMERIC(19,4)`; `currency CHAR(3)`; `method payment_method`; `source payment_source`; `provider VARCHAR(40) NULL`; `provider_account_key VARCHAR(100) NULL`; `provider_payment_id VARCHAR(160) NULL`; `status payment_status`; `received_at TIMESTAMPTZ(3) NULL`; `recorded_by_member_id UUID NULL`; `confirmed_by_member_id UUID NULL`; `external_reference VARCHAR(180) NULL`; timestamps. One canonical confirmed collection per provider-account/payment identity. Settlement is separate. All changes after confirmation use reversal/adjustment facts.
 
 ### `payment_allocations`
 
-Columns: `id`; `organization_id`; `payment_id`; `invoice_id`; `amount NUMERIC(19,4)`; `status allocation_status`; `allocated_at TIMESTAMPTZ(3)`; `created_by_member_id UUID NULL`; `reversed_at TIMESTAMPTZ(3) NULL`; `reversal_reason TEXT NULL`; `created_at`. Currency must match payment, invoice, and allocation. Active allocation sum cannot exceed payment available amount or invoice outstanding balance; enforce using serialized transaction/locking, not a row CHECK.
+Columns: `id`; `organization_id`; `payment_id`; `invoice_id`; `amount NUMERIC(19,4)`; `currency CHAR(3)`; `status allocation_status`; `allocated_at TIMESTAMPTZ(3)`; `created_by_member_id UUID NULL`; `reversed_at TIMESTAMPTZ(3) NULL`; `reversal_reason TEXT NULL`; `created_at`. Currency must match payment, invoice, and allocation. Active allocation sum cannot exceed payment available amount or invoice outstanding balance; enforce using serialized transaction/locking, not a row CHECK.
 
 ### `refunds`
 
-Columns: `id`; `organization_id`; `payment_id`; `idempotency_key VARCHAR(160)`; `request_hash CHAR(64)`; `amount NUMERIC(19,4)`; `currency CHAR(3)`; `reason TEXT`; `status refund_status`; `provider_refund_id VARCHAR(160) NULL`; `requested_by_member_id UUID NULL`; `approved_by_member_id UUID NULL`; `submitted_at TIMESTAMPTZ(3) NULL`; `succeeded_at TIMESTAMPTZ(3) NULL`; `failure_code VARCHAR(100) NULL`; timestamps. Reserve in-flight refund amount to prevent concurrent over-refund; only verified success reduces refundable value.
+Columns: `id`; `organization_id`; `payment_id`; `idempotency_key VARCHAR(160)`; `request_hash CHAR(64)`; `amount NUMERIC(19,4)`; `currency CHAR(3)`; `reason TEXT`; `status refund_status`; `provider VARCHAR(40) NULL`; `provider_account_key VARCHAR(100) NULL`; `provider_refund_id VARCHAR(160) NULL`; `requested_by_member_id UUID NULL`; `approved_by_member_id UUID NULL`; `submitted_at TIMESTAMPTZ(3) NULL`; `succeeded_at TIMESTAMPTZ(3) NULL`; `failure_code VARCHAR(100) NULL`; timestamps. Reserve in-flight refund amount to prevent concurrent over-refund; only verified success reduces refundable value.
 
 ### `payment_webhook_events`
 
@@ -1150,7 +1150,7 @@ Columns: `id`; `organization_id`; `tenancy_id`; `currency CHAR(3)`; `expected_am
 
 ### `deposit_transactions`
 
-Columns: `id`; `organization_id`; `security_deposit_id`; `transaction_type deposit_transaction_type`; `amount NUMERIC(19,4)`; `currency CHAR(3)`; `reason TEXT NULL`; `payment_id UUID NULL`; `recorded_by_member_id UUID NULL`; `approved_by_member_id UUID NULL`; `occurred_at TIMESTAMPTZ(3)`; `created_at TIMESTAMPTZ(3)`. Append-only. Corrections use reversal rows; enforce aggregate held-balance limits transactionally.
+Columns: `id`; `organization_id`; `security_deposit_id`; `transaction_type deposit_transaction_type`; `amount NUMERIC(19,4)`; `currency CHAR(3)`; `reason TEXT NULL`; `payment_id UUID NULL`; `reversal_of_transaction_id UUID NULL` (references the original deposit transaction in the same organization); `recorded_by_member_id UUID NULL`; `approved_by_member_id UUID NULL`; `occurred_at TIMESTAMPTZ(3)`; `created_at TIMESTAMPTZ(3)`. Reversals are new append-only rows; do not update the original movement. Append-only. Corrections use reversal rows; enforce aggregate held-balance limits transactionally.
 
 ### `financial_adjustments`
 
