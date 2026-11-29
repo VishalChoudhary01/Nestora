@@ -1,7 +1,7 @@
 # Engineering Standards
 
 ## TypeScript
-Use TypeScript in all application, worker, domain, shared, test, and script code. Enable strict mode, noImplicitAny, strictNullChecks, and appropriate lint rules. Avoid any; use unknown at untrusted boundaries. Prefer discriminated unions and explicit DTOs. Zod validates runtime input; compile-time types alone are not validation.
+Use TypeScript in all application, worker, domain, shared, test, and script code. Keep strict mode enabled, add the reviewed strictness options from the [TypeScript Handbook](TYPESCRIPT-HANDBOOK.md), and require a CI typecheck. Avoid any; use unknown at untrusted boundaries. Prefer discriminated unions and explicit DTOs. Zod validates runtime input; compile-time types alone are not validation. Follow the handbook for React component props/state, API guard typing and Redux Toolkit conventions.
 
 ## Boundaries
 Route handlers are thin transport adapters. Application use cases orchestrate workflows. Domain modules own invariants and state transitions. Infrastructure adapters own Prisma, queue, payment, SMS, email, and storage integrations. UI features never import Prisma. Do not return Prisma records directly from APIs.
