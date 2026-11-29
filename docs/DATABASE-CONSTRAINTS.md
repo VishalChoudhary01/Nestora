@@ -623,15 +623,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS users_phone_e164_uq
   ON users (phone_e164);
 
 -- One invoice number and one generated billing event per organization.
-CREATE UNIQUE INDEX IF NOT EXISTS invoices_org_invoice_number_uq
-  ON invoices (organization_id, invoice_number);
-
 CREATE UNIQUE INDEX IF NOT EXISTS invoices_org_billing_key_uq
   ON invoices (organization_id, billing_key)
   WHERE billing_key IS NOT NULL;
-
-CREATE UNIQUE INDEX IF NOT EXISTS invoice_items_org_invoice_line_uq
-  ON invoice_items (organization_id, invoice_id, line_number);
 
 -- Provider IDs are unique only inside a provider merchant/account namespace.
 CREATE UNIQUE INDEX IF NOT EXISTS payment_attempts_provider_order_uq
@@ -755,23 +749,6 @@ ALTER TABLE invoice_items
   CHECK (unit_amount >= 0 AND line_subtotal >= 0 AND tax_amount >= 0
          AND discount_amount >= 0 AND line_total >= 0);
 
-ALTER TABLE payment_attempts
-  ADD CONSTRAINT payment_attempts_positive_amount CHECK (amount > 0);
-
-ALTER TABLE payments
-  ADD CONSTRAINT payments_positive_amount CHECK (amount > 0);
-
-ALTER TABLE payment_allocations
-  ADD CONSTRAINT payment_allocations_positive_amount CHECK (amount > 0);
-
-ALTER TABLE refunds
-  ADD CONSTRAINT refunds_positive_amount CHECK (amount > 0);
-
-ALTER TABLE deposit_transactions
-  ADD CONSTRAINT deposit_transactions_positive_amount CHECK (amount > 0);
-
-ALTER TABLE ledger_entries
-  ADD CONSTRAINT ledger_entries_positive_amount CHECK (amount > 0);
 ~~~
 
 A PostgreSQL CHECK passes when its expression evaluates to NULL. Use NOT NULL separately for required columns and explicit `IS NULL OR ...` for nullable columns. Row-local CHECK constraints must not attempt cross-table sums.
