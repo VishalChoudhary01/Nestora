@@ -41,6 +41,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 
 ### Frontend architecture
 - [**Frontend architecture specification**](docs/FRONTEND-ARCHITECTURE.md) — App Router topology, Server/Client Component boundaries, feature ownership, API integration, cache policy, forms, authorization-aware UI, accessibility, responsive behavior, security, performance and testing.
+- [**UI routes and navigation specification**](docs/UI-ROUTES-AND-NAVIGATION.md) — public/auth/workspace/tenant/platform route inventory, shared permission-aware workspace navigation, direct-link authorization, redirects, breadcrumbs, responsive navigation, SEO and route-level tests.
 
 ### Security and application contracts
 - [API contracts](docs/API-CONTRACTS.md)
