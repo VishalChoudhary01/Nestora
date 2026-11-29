@@ -70,6 +70,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [Deployment and operations](docs/DEPLOYMENT.md)
 - [**Backup and disaster recovery**](docs/BACKUP-AND-DISASTER-RECOVERY.md) — PostgreSQL PITR, object-version recovery, Redis queue reconstruction, secret recovery, payment/ledger reconciliation, deletion tombstone replay, RPO/RTO, restore drills and release gates.
 - [**Incident response and operational runbooks**](docs/INCIDENT-RUNBOOKS.md) — severity/declaration, containment, payment/webhook/database/queue/OTP/storage/security/ledger/deployment/privacy incidents, communications, evidence, escalation and postmortems.
+- [**Performance and scaling architecture**](docs/PERFORMANCE-AND-SCALING.md) — SLOs/budgets, PostgreSQL indexes/queries/pooling, Next.js and TanStack Query, scoped caching, marketplace search, worker throughput, load testing, capacity planning and safe degradation.
 
 ### Engineering standards
 - [Engineering standards](docs/ENGINEERING-STANDARDS.md)
