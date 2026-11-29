@@ -51,7 +51,7 @@ These documents contain decisions that can materially change the database, autho
 
 | File | Action | Required contents |
 |---|---|---|
-| `DATABASE-SCHEMA.md` | Expand existing | Every table, column, PostgreSQL type, nullability, default, PK/FK, unique/check constraint, composite tenant FK, index, enum, soft-delete/retention rule, and Prisma mapping |
+| `DATABASE-SCHEMA.md` | Expanded on `docs/architecture-baseline` | Existing entity catalogue retained and expanded with canonical field-level contracts, PostgreSQL/Prisma mappings, identity/authorization/inventory/marketplace/tenancy/billing/payment/ledger/operations/infrastructure fields, enum-state separation, relationship/index matrix, implementation workflow, and explicit unresolved decisions. Reconcile with ERD and constraints before generating models. |
 | `DATABASE-CONSTRAINTS.md` | New | Organization-scoped composite FKs, one-primary-owner invariant, exclusive tenancy date-range exclusion, invoice uniqueness, payment allocation caps, refund caps, balanced journal enforcement, and concurrency-safe constraints |
 | `DATABASE-MIGRATIONS.md` | Expand existing | Migration dependencies, SQL review, expand/contract, backfills, locks, concurrent indexes, staging rehearsal, production deployment, recovery and forward-fix policy |
 | `DATA-LIFECYCLE.md` | Authored on `docs/architecture-baseline` | Data inventory/classification, India DPDP phased-readiness, account and organization closure, retention policy model, legal holds, rights requests, anonymization, deletion propagation, processors, backups and verification |
@@ -364,6 +364,14 @@ Completed payment reliability specifications on this branch:
 3. `WEBHOOKS-AND-IDEMPOTENCY.md` — durable inbox/outbox, API idempotency, consumer deduplication, retries, event versioning, dead-letter handling, replay controls and operational recovery.
 
 These documents are specifications, not implemented functionality. Reconcile them with `PAYMENT-FLOWS.md`, `FINANCIAL-DOMAIN.md`, `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `API-ROUTES.md`, and `DATABASE-SCHEMA.md` before payment implementation.
+
+### Database schema expansion progress
+
+- Expanded `DATABASE-SCHEMA.md` from an abbreviated entity catalogue into a detailed field-level contract. Added explicit nullability/normalization, timestamps and date semantics, Prisma/PostgreSQL mappings, organization/platform authorization separation, challenge-versus-delivery state separation, listing/application history options, tenancy/agreement fields, versioned rent schedules, immutable invoice/credit-note contracts, payment-attempt intent, allocations/refunds/webhook inbox/settlement, deposits, ledger, reconciliation, expenses, maintenance, notifications, audit, idempotency, outbox/inbox, and later SaaS subscription/support tables.
+- Added an enum/state alignment matrix so invoice document status is not confused with derived balance, payment capture is not confused with gateway settlement, and OTP verification is not confused with SMS delivery.
+- Reconciled `ERD.md` with these distinctions and documented that the schema/ERD are proposed specifications, not generated ORM models.
+- Verified repository baseline on this branch: root `package.json` does not list Prisma and `prisma/schema.prisma` was not found at the expected path. No Prisma model or migration is claimed as implemented.
+- Remaining before implementation: resolve the schema decisions in `DATABASE-SCHEMA.md`, update `DATABASE-CONSTRAINTS.md` to exactly match final names/fields, and generate/test Prisma models and SQL migrations against real PostgreSQL.
 
 ## Next recommended authoring task
 
