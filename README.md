@@ -23,7 +23,8 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 ## Documentation — source of truth
 
 ### Product and delivery
-- [Product requirements document](docs/PRODUCT-REQUIREMENTS.md)
+- [**Canonical Product Requirements Document (PRD)**](docs/PRD.md) — what Nestora is, who it serves, product surfaces, complete rental lifecycle, feature requirements, business rules, acceptance criteria, unresolved product decisions, and AI/developer implementation instructions.
+- [Product requirements overview](docs/PRODUCT-REQUIREMENTS.md)
 - [Milestone implementation plan](docs/IMPLEMENTATION-ROADMAP.md)
 
 ### Architecture and data
@@ -51,6 +52,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [Rental SaaS engineering checklist](docs/Engineering%20Standards%20%E2%80%94%20Rental%20SaaS.md)
 
 ## Repository status
+
 These documents define the approved target architecture and implementation plan. They do not claim that application domains, database schema, migrations, integrations, or infrastructure are already implemented.
 
-Update relevant documents and ADRs whenever implementation changes an architectural decision. Code, migration SQL, and tests must agree with documented invariants. If documents conflict, the accepted ADR defines the technical decision; PRD defines product scope; implementation plan defines milestone sequencing and acceptance gates.
+Update relevant documents and ADRs whenever implementation changes an architectural decision. Code, migration SQL, and tests must agree with documented invariants. If documents conflict, the accepted ADR defines the technical decision; the canonical PRD defines product intent and scope; implementation plan defines milestone sequencing and acceptance gates.
