@@ -65,7 +65,7 @@ A listing is not a property. A rental unit is not a tenant. An application is no
 - **BR-ID-002 — Normalize first.** Store canonical phone identity in E.164. The UI may default to India (+91), but valid international numbers must be supported unless the product explicitly restricts countries.
 - **BR-ID-003 — Verify phone ownership.** Supplying a number or requesting an SMS does not verify it. Verification requires a valid, unexpired, single-use challenge.
 - **BR-ID-004 — Verified phone is unique.** Two active user identities cannot claim the same verified canonical phone. Account merge requires a separate verified, audited workflow.
-- **BR-ID-005 — Normalize email safely.** Trim and apply documented normalization. Do not globally remove plus-tags or dots based on one email provider's behavior.
+- **BR-ID-005 — Email is required and normalized.** Registration requires an email address as specified by PRD.md and AUTHENTICATION.md. Trim and normalize it using one documented comparison policy. Do not globally remove plus-tags or dots based on one email provider's behavior.
 - **BR-ID-006 — OTP is single-use and expires.** Store challenge purpose, destination, hash/provider reference, expiry, attempts, send count/cooldown, and consumed state.
 - **BR-ID-007 — Resend invalidates or rotates prior challenge.** Apply one documented policy; old codes cannot remain valid accidentally.
 - **BR-ID-008 — Rate-limit by multiple dimensions.** Consider user, phone, IP/device risk, and provider capacity. IP-only throttling is insufficient.
@@ -78,8 +78,9 @@ A listing is not a property. A rental unit is not a tenant. An application is no
 - **BR-ID-015 — Public auth responses avoid enumeration.** Do not reveal whether a phone/email belongs to an account.
 - **BR-ID-016 — Suspended/deactivated account loses access.** Check status server-side and revoke or deny its sessions.
 - **BR-ID-017 — No automatic identity merge.** Name similarity or unverified contact text is not proof that two profiles are the same person.
+- **BR-ID-018 — Normalized email identity is unique.** Enforce uniqueness for non-null normalized email values. Email verification is a separate trust state; an unverified email must not be used as proof of control or as the sole recovery factor.
 
-**Decision required:** Is email verification mandatory in addition to phone OTP? Must both be verified before workspace creation?
+**Decision required:** Email is required at registration, but is email verification mandatory in addition to phone OTP before workspace creation or other privileged actions?
 
 ## 4. Organization and workspace rules
 
@@ -546,3 +547,541 @@ Implementation tasks should reference rule IDs. A PR that changes a rule must up
 - [Engineering Standards](ENGINEERING-STANDARDS.md)
 
 **Next document:** STATE-MACHINES.md. It must derive allowed transitions, guards, actors, side effects, retries, failure states, and terminal states from these rules and decision register.
+
+
+---
+
+## 30. Rule ownership and source-of-truth contract
+
+This section makes the rulebook executable as an engineering contract. A rule may be enforced in more than one layer, but its meaning must have one canonical definition.
+
+### 30.1 Which document owns which question?
+
+| Question | Canonical owner | Supporting documents |
+|---|---|---|
+| Why the capability exists, who uses it, and what is in product scope? | `PRD.md` | Product decisions / roadmap |
+| What must always be true in the business? | `BUSINESS-RULES.md` | PRD, financial domain |
+| Which state transition is legal, who may perform it, and what guard is required? | `STATE-MACHINES.md` | Authorization, API business logic |
+| Which application use case performs the operation and owns the transaction? | `API-BUSINESS-LOGIC.md` | Backend architecture, route inventory |
+| Which HTTP method/path/permission/DTO exposes the action? | `API-ROUTES.md` and `API-CONTRACTS.md` | Authentication, authorization |
+| Which entities, columns, relationships and indexes represent it? | `DATABASE-SCHEMA.md` and `ERD.md` | Database constraints |
+| Which database invariants protect the stored facts under races? | `DATABASE-CONSTRAINTS.md` | Schema, business rules |
+| How are external events and failed workflows recovered? | Domain integration specification and operational runbooks | Webhooks, background jobs, payment resilience |
+| What is actually implemented and verified? | Source code, migrations, tests and deployment evidence | All documentation |
+
+A proposed rule is not an accepted technical decision simply because it appears in this document. A technical choice that changes business meaning must be recorded in an ADR and reflected in this rulebook.
+
+### 30.2 Rule classification is mandatory
+
+Every new or materially changed rule must be classified:
+
+- **Invariant:** invalid states must never commit, including during concurrent requests.
+- **Default policy:** a recommended behavior that remains changeable only through an explicit decision.
+- **Decision required:** behavior is not authorized for implementation until the owner decides.
+- **Implementation safeguard:** technical mechanism required to make an invariant reliable.
+- **Derived behavior:** calculated from authoritative records and not independently editable.
+- **Historical fact:** immutable evidence of something that happened; corrections are new events.
+
+Do not turn a **Decision required** item into an implementation default merely because a UI needs a value or a schema needs an enum.
+
+### 30.3 Required traceability fields
+
+Each rule must be traceable to:
+1. Stable rule ID.
+2. Owning business module.
+3. Application use case and command.
+4. Authorization/actor requirement.
+5. State machine and transition, where applicable.
+6. Canonical persisted records.
+7. Database constraint or transaction strategy.
+8. Audit/outbox event, where applicable.
+9. Positive, negative, and concurrency test cases.
+10. Decision/ADR reference if the behavior depends on an unresolved or approved policy.
+
+The matrix in Sections 32–34 provides the initial mapping. It must be extended as new capabilities are added.
+
+---
+
+## 31. Cross-document reconciliation and canonical clarifications
+
+The following clarifications resolve ambiguity between the current PRD, authentication, business rules, state machines, API use cases, schema and constraints.
+
+### 31.1 Registration and contact identity
+
+- Registration requires name, email, mobile number, and password. Mobile is E.164-normalized and phone verification is mandatory.
+- Email is also required and normalized. It must be unique under the chosen normalized comparison policy.
+- Email verification is a separate trust state. Whether it must be completed before workspace creation remains an explicit product decision.
+- An unverified email must not be treated as proof of account control or used as the sole recovery factor.
+- Pending registration must reserve identity safely without allowing a second active verified identity. The exact pending-registration storage strategy remains a schema decision.
+- Blank email is invalid at registration; database nullability must not contradict that product contract.
+
+### 31.2 Challenge state and message delivery
+
+Verification is a domain fact; provider delivery is a separate operational fact.
+
+- A phone/email challenge has purpose, destination, expiry, attempts, consumption/supersession and verification state.
+- A message delivery has its own queued/sent/unknown/failed/delivered state.
+- Provider timeout does not prove that the user did not receive the code.
+- A valid unexpired code may still be verified when delivery outcome is unknown.
+- A late delivery failure callback must never unverify a successfully consumed challenge.
+- Challenge purpose and destination are bound; a code for registration cannot satisfy phone change, account recovery, invitation acceptance or tenant linking.
+- The database must not combine challenge verification and message delivery into one overloaded enum.
+
+### 31.3 Identity, tenant profiles and organization membership
+
+- `users` represents a global login identity.
+- `tenant_profiles` represents an organization-owned renter record and may exist before an account.
+- `organization_members` represents staff/workspace membership, not tenant status.
+- A person may be a tenant in one workspace, an employee in another, and a platform administrator only through a separate explicit platform grant.
+- Matching name/email/phone text does not authorize an identity merge or profile link.
+- A tenant account link requires proof of control plus organization-scoped authorization and audit evidence.
+
+### 31.4 Platform and organization authorization
+
+- Platform roles and organization roles are separate security planes.
+- A platform grant never creates organization membership.
+- An organization role never grants platform administration.
+- Role names are descriptive; permission keys plus resource and tenant scope are the authority.
+- Property assignment is an additional scope restriction for staff roles that require it.
+- Support access is case-specific, purpose-bound, short-lived, explicitly scoped and audited; broad support impersonation is not implied.
+- Every protected request resolves the session, account status, membership, organization and resource scope on the server. Browser-supplied IDs select a resource but do not establish permission.
+
+### 31.5 Inventory, availability and marketplace
+
+- Property is a grouping; rental unit is the independently rentable inventory item.
+- Occupancy is derived from tenancy date facts. Do not manually set an authoritative occupancy boolean or enum.
+- Operational availability, occupancy, record lifecycle and marketplace publication are independent dimensions.
+- A listing is an advertisement, not a unit, tenancy, reservation or rent obligation.
+- Publishing revalidates source inventory, organization status, availability, permitted media and public fields.
+- Search indexes are projections; detail, application and publication commands re-check canonical database state.
+- Application approval does not reserve a unit unless a separate approved hold model exists.
+- One active listing per unit remains a product decision; do not create a partial unique index until policy is approved.
+
+### 31.6 Applicant conversion and tenancy
+
+- Application, tenant profile, tenancy draft and active tenancy are distinct records and commands.
+- Application approval does not itself create occupancy, recurring billing or an invoice.
+- Explicit conversion may create or link a tenant profile and begin a tenancy draft.
+- Tenancy activation is a separate authorized command with date, organization, tenant, agreement, rent schedule and occupancy guards.
+- A tenancy draft or pending approval does not occupy a unit unless a separately approved reservation state is introduced.
+- Occupant changes retain effective dates and actor history.
+- Historical tenancy and agreement records are preserved after move-out.
+
+### 31.7 Tenancy date and occupancy semantics
+
+- Tenancy start/end are calendar dates (`DATE`), not UTC timestamps.
+- The recommended date model is half-open `[start_date, end_date)`; it is not approved until the product owner decides.
+- A null end date represents an open-ended interval.
+- The set of statuses that block inventory must exactly match the approved occupancy policy and the PostgreSQL exclusion predicate.
+- The current proposed examples mention active, notice-period and suspended states, but whether future-confirmed, reservation, notice-period or suspended states block a unit is not settled.
+- The same rule must be applied in availability read models, tenancy activation, listing publication and database exclusion constraints.
+
+### 31.8 Agreement and document evidence
+
+- Upload, issue-for-signature, partial signature and execution are different facts.
+- Only a verified provider result or approved manual evidence can mark a version executed.
+- Executed versions are immutable. Amendment/renewal creates a new version.
+- Private identity/agreement documents remain private, use authorized short-lived access and follow DATA-LIFECYCLE.md.
+- A property/listing media publication action does not change the visibility of tenant or agreement documents.
+
+### 31.9 Rent schedule, invoice and balance
+
+- Rent schedule versions are effective-dated. A schedule update cannot rewrite an issued invoice.
+- Invoice issue freezes the itemized calculation snapshot, currency, billing period, issue date and due date.
+- Invoice document lifecycle (`draft`, `issued`, `voided`, fully `credited` where that model is chosen) is separate from derived settlement states.
+- Unpaid/partially-paid/paid/overdue are derived from invoice amounts, valid allocations/credits/adjustments, due date and organization business date.
+- Overdue is not an independent client-editable status.
+- A cached balance is a rebuildable projection; issued invoice and financial movement facts remain authoritative.
+- Tax, GST, proration, late fees, due-day fallback and month-end handling are decisions; do not invent rates or legal invoice fields.
+
+### 31.10 Payments, checkout, allocations and settlement
+
+- A payment attempt is an intention/progress record; a confirmed payment is evidence that funds were collected.
+- Browser redirects and client callbacks are not payment proof.
+- A payment is confirmed only through verified provider evidence/trusted provider lookup, or an authorized offline confirmation path.
+- A provider capture and the provider's later bank settlement are separate events.
+- A confirmed payment may be allocated to multiple invoices under BR-PAY-003. This domain rule does not automatically mean one checkout attempt can target multiple invoices; that checkout-intent design remains a separate decision.
+- An allocation must match organization and currency, cannot exceed available confirmed payment value, and cannot exceed invoice collectible balance.
+- Overpayment/unapplied funds must remain visible. Whether it becomes tenant credit, suspense/unapplied funds or refund liability is unresolved.
+- Partial payment is supported; an invoice becomes settled only when authoritative outstanding balance reaches zero.
+
+### 31.11 Offline payment persistence decision
+
+The business behavior is fixed even while the physical representation is being finalized:
+
+- Pending/unverified offline collection is not a confirmed payment.
+- It cannot settle an invoice, create a confirmed collection ledger posting, or trigger a payment receipt that states money is confirmed.
+- Confirmation requires the authorized actor and any maker-checker policy that the product owner approves.
+- A rejected pending entry remains auditable; it does not become a confirmed receipt.
+- A confirmed offline payment corrected later requires an explicit reversal/adjustment.
+
+The schema currently describes both a `payment_status.pending_confirmation` value and an optional `offline_payment_confirmations` table, while STATE-MACHINES describes `recorded_pending_confirmation`. Before Prisma generation, select exactly one canonical mapping:
+1. Keep a pending `payments` row plus a related confirmation record, with no allocation until `payments.status = confirmed`; or
+2. Keep a separate offline-confirmation intent and create the confirmed `payments` row only after approval.
+
+Do not allow two independently mutable status fields to disagree. The selected mapping must be documented in an ADR and reflected in schema, state machine, route and tests.
+
+### 31.12 Refunds, deposits and accounting
+
+- Refund is a separate lifecycle referencing a confirmed original payment; it does not erase the payment.
+- In-flight refund value must be reserved under concurrency so two requests cannot over-refund.
+- Unknown refund outcome remains reserved until provider lookup/reconciliation resolves it.
+- Deposit is a liability/held-funds concept, not rental income.
+- Deposit position derives from confirmed receipts, approved deductions, refunds and reversals; a mutable status is only a projection.
+- Posted journals balance debit and credit per currency and are immutable.
+- A correction is a reversing/adjusting journal, not an update/delete of a posted journal.
+- Gateway gross, fees, tax-on-fees, net settlement and bank receipt are distinct accounting facts.
+- Chart of accounts, cash/accrual basis, fee/tax posting, period close and write-off policy require accounting approval.
+
+### 31.13 Notifications, jobs and retention
+
+- A committed business mutation is not undone by email/SMS/search/receipt failure.
+- Required side effects are persisted in the same transaction through outbox records, then delivered asynchronously.
+- Job delivery is at-least-once in practical terms; handlers must be idempotent and tolerate duplicates/reordering.
+- Notification delivery state is not business state; provider acceptance is not necessarily handset delivery.
+- Sensitive notification content is minimized; private resource access requires authentication and authorization.
+- Financial, tenancy, agreement, audit and personal data retention is governed by DATA-LIFECYCLE.md and legal holds. Do not invent statutory durations.
+- Account/organization closure must account for active relationships, unsettled money, provider outcomes, exports, processors, backups and deletion tombstones.
+
+---
+
+## 32. Business rule ownership and application use-case map
+
+Application use-case names below align with `API-BUSINESS-LOGIC.md`. HTTP routes are transport entry points; workers and internal commands may invoke the same use cases without an HTTP request.
+
+| Rule family | Owning module | Representative application use cases | Related state/persistence |
+|---|---|---|---|
+| `BR-ID-*` | Identity | `registerAccount`, `verifyPhone`, `resendOTP`, `authenticateUser`, `revokeSession`, `changeContact`, `recoverAccount` | Account/challenge/session states; users, credentials, sessions, challenge and reset records |
+| `BR-ORG-*` | Organizations | `createWorkspace`, `inviteMember`, `acceptInvitation`, `changeMemberRole`, `assignProperty`, `transferOwnership`, `suspendOrganization`, `closeOrganization` | Organization, membership, invitation and transfer states; organizations, memberships, role grants, audit |
+| `BR-PLAT-*` | Platform Administration | `grantPlatformRole`, `revokePlatformGrant`, `grantSupportAccess`, `revokeSupportAccess`, `moderateListing`, `suspendAccountOrOrganization` | Platform grant/support/moderation states; platform grants, support grants, audit |
+| `BR-INV-*` | Properties / Inventory | `createProperty`, `updateProperty`, `archiveProperty`, `restoreProperty`, `createRentalUnit`, `updateRentalUnit`, `setOperationalAvailability` | Property/unit lifecycle and availability; properties, buildings, floors, units, amenities, media |
+| `BR-MKT-*` | Marketplace | `createListingDraft`, `publishListing`, `pauseListing`, `unpublishListing`, `archiveListing`, `searchListings`, `getListingDetail`, `saveListing` | Listing lifecycle; listings, listing media/revisions, saved listings, search projection |
+| `BR-APP-*` | Marketplace / Applications | `submitApplication`, `reviewApplication`, `requestApplicationInformation`, `withdrawApplication`, `convertApplication`, `requestViewing`, `confirmViewing`, `completeViewing` | Application/viewing state machines; applications, status history, internal notes, viewings |
+| `BR-TEN-*` | Tenants | `createTenantProfile`, `linkTenantProfile`, `inviteTenant`, `updateTenantContact`, `updateOccupants`, `verifyTenantDocument` | Tenant/link/document states; tenant profiles, invitations, occupants, documents |
+| `BR-LEASE-*` | Tenancy | `createTenancyDraft`, `submitTenancy`, `activateTenancy`, `recordMoveIn`, `renewTenancy`, `recordNotice`, `recordMoveOut`, `endTenancy` | Tenancy lifecycle and occupancy; tenancies, occupants, status history |
+| `BR-AGR-*` | Agreements | `createAgreementDraft`, `issueAgreement`, `recordSignature`, `executeAgreement`, `supersedeAgreement`, `terminateAgreement` | Agreement/version/signature states; agreements, versions, signatures, private file metadata |
+| `BR-BILL-*` | Billing | `createRentSchedule`, `createScheduleVersion`, `activateScheduleVersion`, `generateRecurringInvoice`, `issueInvoice`, `voidInvoice`, `createCreditNote`, `calculateInvoiceBalance` | Schedule/invoice states and derived balance; schedules, versions, invoices, lines, credits, number sequences |
+| `BR-PAY-*` | Payments + Billing | `allocatePayment`, `reverseAllocation`, `getInvoiceBalance`, `recordUnappliedFunds` | Allocation and invoice settlement projection; payments, allocations, invoices, credits |
+| `BR-ONPAY-*` | Payments | `createPaymentAttempt`, `createProviderOrder`, `processVerifiedWebhook`, `reconcilePaymentAttempt`, `finalizeCapturedPayment` | Attempt, capture, inbox and settlement states; attempts, payments, webhook events, settlements |
+| `BR-OFFPAY-*` | Payments | `recordOfflinePayment`, `confirmOfflinePayment`, `rejectOfflinePayment`, `reverseOfflinePayment` | Offline confirmation states; payment and/or confirmation record according to approved mapping |
+| `BR-REF-*` | Payments + Accounting | `requestRefund`, `approveRefund`, `submitRefund`, `processRefundResult`, `reconcileRefund` | Refund state machine; refunds, provider evidence, ledger reversal/adjustment |
+| `BR-DEP-*` | Deposits + Accounting | `createDepositObligation`, `recordDepositReceipt`, `proposeDepositDeduction`, `approveDepositSettlement`, `refundDeposit`, `closeDeposit` | Deposit position and movement; security deposits, deposit transactions, ledger |
+| `BR-ACC-*` | Accounting | `postJournal`, `reverseJournal`, `reconcileGatewaySettlement`, `closeFinancialPeriod` | Journal/period states; accounts, ledger transactions/entries, reconciliation |
+| `BR-EXP-*` | Expenses | `createExpense`, `submitExpense`, `approveExpense`, `markExpensePaid`, `reverseExpense` | Expense lifecycle; expense/category/attachment records and ledger when approved |
+| `BR-MNT-*` | Operations / Maintenance | `createMaintenanceRequest`, `assignMaintenanceRequest`, `updateMaintenanceStatus`, `addMaintenanceComment`, `reopenMaintenanceRequest` | Maintenance lifecycle; requests, comments, attachments, status history |
+| `BR-NOT-*` | Notifications / Worker | `writeOutboxEvent`, `dispatchOutbox`, `deliverNotification`, `retryNotification`, `scheduleReminder` | Job/delivery states; outbox, inbox, notifications, deliveries, preferences |
+| `BR-SUB-*` | SaaS Billing / Entitlements | `changeSubscriptionPlan`, `renewSubscription`, `evaluateEntitlement`, `applyGracePeriod`, `suspendSubscription` | Subscription/entitlement states; plans, entitlements, subscriptions and platform billing |
+| `BR-AUD-*` | Audit / Data Lifecycle | `writeAuditEvent`, `requestExport`, `closeAccount`, `closeOrganization`, `applyRetentionPolicy`, `processErasureRequest`, `applyLegalHold` | Retention/closure workflows; audit, exports, deletion manifests and tombstones |
+| `BR-CON-*` | Platform Engineering | `claimIdempotencyKey`, `runTransaction`, `claimInboxEvent`, `publishOutboxEvent`, `reconcileProjection` | Cross-domain safeguards; idempotency, inbox/outbox, unique/composite/exclusion constraints |
+
+A use case may orchestrate multiple modules, but it must call the owning module's public application interface. The route handler must not bypass module ownership by issuing ad hoc Prisma writes.
+
+---
+
+## 33. Enforcement and traceability matrix
+
+| Critical rule | Application authority | Database/consistency mechanism | Side effects/evidence | Minimum tests |
+|---|---|---|---|---|
+| Phone and email identity uniqueness (`BR-ID-004/018`) | Register/verify use cases normalize, check policy and handle conflict safely | Unique canonical phone and normalized email; pending reservation strategy is explicit | Challenge delivery outbox; security audit for account/security events | Two concurrent registrations with same phone/email; no account enumeration |
+| Purpose-bound one-time OTP (`BR-ID-003/006/007`) | Verify challenge locks/conditionally consumes the challenge | Unique challenge identity; consumed/expiry fields and safe attempt counters | UserPhoneVerified event; no OTP in audit/log | Replay, expired, wrong-purpose, wrong-destination and provider-timeout cases |
+| Owner/membership consistency (`BR-ORG-003/004/010/012`) | Create workspace/transfer owner command owns transaction and approvals | One canonical owner relation/marker; unique membership; deferred check/trigger if needed | Ownership audit and outbox notification | Create workspace rollback; concurrent owner transfer/revocation; exactly one owner |
+| Tenant isolation (`BR-ORG-005/006/007/008`) | Every use case resolves actor, membership and resource scope server-side | Same-organization composite FKs; scoped indexes; RLS only if approved | Denial audit/metrics without leaking resource existence | Cross-org ID substitution on every resource family |
+| Platform/organization plane separation (`BR-PLAT-001..008`) | Separate policy resolver and platform grant context | Separate platform grant and organization role relations | Privileged action, support grant and moderation audit | Org role cannot access platform routes; platform role cannot access owner rent data by default |
+| Inventory hierarchy/identifier (`BR-INV-001..010`) | Property/unit use cases validate hierarchy and permitted edit/archive | Unique normalized unit number per organization/property; composite FKs; row-local checks | Inventory audit; listing-index event when public fields change | Duplicate unit numbers; cross-org building/floor/unit links; archive referenced history |
+| Listing publication (`BR-MKT-001..013`) | Publish command re-checks source unit, organization, availability, media and public projection | Listing FK to unit; optional partial unique index only after decision | ListingPublished/Unpublished event; search projection via outbox | Publish occupied/unavailable unit; stale index; private-field allow-list |
+| Applicant and viewing (`BR-APP-001..010`) | Submit/review/confirm commands enforce identity, scope, transitions and slot conflicts | Same-org FKs, idempotency, optional scheduling exclusion/lock | Status history, reviewer reason, staff-only notes, notification outbox | Duplicate submit; unauthorized review; viewing conflict; approval without tenancy |
+| Tenant identity/link (`BR-TEN-001..009`) | Link use case verifies contact control and organization context | Optional unique (organization_id,user_id) if approved; same-org FKs | Link audit and tenant invitation event | Link by name rejected; duplicate candidate; cross-org tenant profile denied |
+| Tenancy and occupancy (`BR-LEASE-001..015`) | Activate/move-out commands re-read guards and own transaction | Valid date check; daterange exclusion only after policy approval; organization FKs | TenancyActivated/Ended; availability/listing/billing outbox | Concurrent overlap; open-ended date; same-day handover per approved convention |
+| Agreement evidence (`BR-AGR-001..006`) | Execution command verifies all required signatures/evidence | Unique agreement version; restrictive FK; immutability for executed version | AgreementExecuted audit/event; private document access audit | Upload != execute; executed edit/delete rejected; new version preserves old |
+| Rent version and invoice snapshot (`BR-BILL-001..012`) | Schedule/invoice use cases calculate with decimal-safe domain policy | Non-overlap exclusion for schedule versions; unique invoice billing key and numbering | RentScheduleVersionActivated, InvoiceIssued, outbox delivery | Concurrent schedule overlap; duplicate billing worker; issued invoice mutation denied |
+| Payment allocation (`BR-PAY-001..009`) | Allocation command calculates available and collectible balances | Parent-row locks/conditional update; payment/invoice same-org and currency integrity | PaymentAllocated and balanced journal event | Partial, split, overpayment, two allocations race |
+| Online provider capture (`BR-ONPAY-001..012`) | Provider adapter + verified webhook/status use case; no browser authority | Unique provider/account/event and provider/account/payment identity; idempotency | PaymentCaptured audit/event; durable inbox/outbox | Invalid signature; duplicate/out-of-order webhook; unknown result; DB failure after capture |
+| Offline collection (`BR-OFFPAY-001..006`) | Permissioned record and confirmation use cases | One canonical pending/confirmed mapping; no allocation unless confirmed | Actor/approver audit; receipt only after confirmation | Unconfirmed payment allocation denied; duplicate reference; maker-checker policy |
+| Refund (`BR-REF-001..009`) | Refund use case reserves amount, provider call outside transaction and reconciles unknown | Unique scoped key; lock payment and reserve in-flight amount; provider ID uniqueness | RefundSucceeded and compensating journal; immutable original payment | Two simultaneous refunds; timeout; success+local failure; duplicate command |
+| Deposit (`BR-DEP-001..006`) | Deposit settlement calculates from movement facts and approval policy | Lock deposit parent; movement/reversal same deposit/org; positive amounts | Deposit settlement audit/event and liability journal | Deduction/refund > held balance; double reversal; partial settlement |
+| Ledger (`BR-ACC-001..008`) | Accounting posting command validates accounts and dimensions | Deferred balance check/controlled posting procedure; immutable posted entries; unique source identity | JournalPosted/Reversed plus reconciliation evidence | Unbalanced per currency; duplicate posting; edit/delete after post |
+| Expenses/maintenance (`BR-EXP-001..005`, `BR-MNT-001..007`) | Module use cases validate property and actor scope; maintenance status command controls transitions | Same-org property/unit/category/member FKs; bounded values | Expense audit; MaintenanceAssigned/Resolved events | Cross-org attachment; unit/property mismatch; tenant sees staff-only notes |
+| Notifications/jobs (`BR-NOT-001..008`) | Outbox dispatcher/worker owns delivery; delivery never owns business success | Unique outbox/inbox/dedup key; bounded attempts and lease/retry model | Delivery state and operational metrics | Duplicate delivery; provider failure; crash before/after ack |
+| SaaS entitlements (`BR-SUB-001..005`) | Server-side entitlement guard before every metered/protected action | Unique active subscription/entitlement scope according to approved plan policy | Plan change audit and subscription events | Client bypass; downgrade with excess inventory; grace expiry |
+| Audit/retention (`BR-AUD-001..008`) | Sensitive use cases emit audit; data lifecycle orchestrates exports/erasure/holds | Append-only permissions; retention manifests/tombstones; restrictive FKs | Immutable evidence, export/download audit, processor deletion evidence | Audit tamper; unauthorized export; held record deletion denied |
+| Idempotency/concurrency (`BR-CON-001..008`) | Shared command middleware plus domain use-case policies | Unique keys, locks, serializable/retry strategy where justified | Stable request/correlation/causation IDs | Same key same payload; different payload conflict; race tests |
+
+Database constraints cannot express every business policy. Cross-row balances, actor permissions, external provider facts and multi-module workflows still require application transactions and reconciliation. Conversely, application validation cannot replace unique/composite/exclusion constraints where simultaneous requests may race.
+
+---
+
+## 34. Canonical end-to-end business workflows
+
+These workflows define business ordering. The detailed line-by-line algorithms live in API-BUSINESS-LOGIC.md; exact routes live in API-ROUTES.md.
+
+### 34.1 Registration to workspace
+
+1. Validate required name, email, mobile and password.
+2. Normalize email and phone before uniqueness checks.
+3. Apply abuse/rate limits without revealing account existence.
+4. Create pending account/registration and purpose-bound phone challenge atomically.
+5. Persist the OTP delivery job/outbox before commit.
+6. Deliver SMS asynchronously; retain delivery-unknown when provider outcome is ambiguous.
+7. Verify phone challenge once, then activate account under the approved email-verification policy.
+8. Create workspace only for an eligible active user.
+9. Create organization, owner membership, owner designation, audit and outbox in one transaction.
+10. Return server-issued workspace context; the browser cannot manufacture membership.
+
+### 34.2 Property and listing publication
+
+1. Create property and independently rentable units under one organization.
+2. Normalize unit numbers and validate building/floor relationship.
+3. Upload media through authorized upload intent and verification.
+4. Create listing draft from approved unit facts; do not copy private contact/document fields.
+5. Revalidate organization/unit/availability/media on publish command.
+6. Change listing state and write audit/outbox atomically.
+7. Index asynchronously; search failure does not unpublish a committed listing.
+8. Detail and application commands recheck canonical source facts.
+
+### 34.3 Applicant conversion and tenancy activation
+
+1. Submit application under approved guest/account and identity policy.
+2. Record contact/consent snapshot, state history and idempotency identity.
+3. Review with permission and property scope; internal notes stay private.
+4. Approve application without reserving or occupying the unit unless a formal hold policy is approved.
+5. Explicit conversion creates/links tenant profile and creates tenancy draft.
+6. Collect tenancy terms, occupants, agreement evidence and rent schedule.
+7. Submit for activation review.
+8. Activation rechecks organization, tenant, unit, date interval, agreement and schedule guards.
+9. Commit tenancy transition, occupancy fact, history, audit and outbox atomically.
+10. Trigger listing and billing updates asynchronously or through an approved same-database orchestrator; never infer activation from application approval.
+
+### 34.4 Billing and invoice
+
+1. Select the rent schedule version effective for the billing period.
+2. Calculate in organization timezone and approved calendar policy.
+3. Use decimal-safe deterministic rounding.
+4. Build immutable invoice item snapshots and a server-generated billing key.
+5. Allocate invoice number transactionally.
+6. Insert invoice and items exactly once.
+7. Commit audit/outbox; delivery is asynchronous.
+8. Derive settlement and overdue state from invoice/credit/allocation facts and business date.
+9. Apply schedule revisions only to future eligible billing periods.
+
+### 34.5 Online payment
+
+1. Authorize tenant and resolve exact invoice scope.
+2. Calculate amount and currency from server-side invoice balance.
+3. Persist payment attempt, request hash and idempotency identity.
+4. Commit before provider order creation.
+5. Call provider outside DB transaction.
+6. Treat timeout as unknown; query the same attempt/order before retry.
+7. Verify webhook raw body/signature, provider account, event identity, order/payment reference, amount, currency and transition.
+8. Finalize payment, allocation, ledger, audit, inbox completion and outbox atomically.
+9. Reconcile confirmed funds that cannot be allocated; never discard or force them into a paid invoice.
+10. Deliver receipt after commit; notification failure does not reverse capture.
+
+### 34.6 Offline payment
+
+1. Require offline collection permission and organization/property scope.
+2. Record method, amount, currency, date, external reference/evidence and submitting actor.
+3. Apply the selected maker-checker/immediate-confirmation policy.
+4. Do not allocate or recognize as a confirmed collection before confirmation.
+5. On confirmation, commit payment confirmation, allocations, ledger, audit and receipt intent atomically.
+6. On rejection, retain the pending record and reason without creating confirmed financial effects.
+7. Correct confirmed facts through reversal/adjustment, not deletion.
+
+### 34.7 Refund
+
+1. Verify requester permission and approval policy.
+2. Lock source payment and calculate refundable amount.
+3. Reserve requested/in-flight amount with a stable idempotency key.
+4. Commit refund intent before provider request.
+5. Submit/fetch provider state outside the transaction.
+6. Keep unknown outcome reserved until reconciled.
+7. Verify success and post compensation/reversal journal once.
+8. Notify and audit after commit.
+9. Preserve original payment and all provider evidence.
+
+### 34.8 Deposit settlement
+
+1. Start only through authorized tenancy move-out/settlement workflow.
+2. Calculate held value from confirmed deposit movements.
+3. Record proposed deductions with reason/evidence and approval when required.
+4. Lock deposit aggregate and prevent negative held balance.
+5. Record refund/adjustment as a new transaction.
+6. Post liability movements to ledger.
+7. Preserve dispute and reconciliation exceptions.
+8. Close only when all expected deposit obligations are resolved under approved policy.
+
+### 34.9 Maintenance
+
+1. Verify requester is an authorized tenant or workspace actor.
+2. Validate property/unit/tenancy coherence and organization scope.
+3. Create request and audit/history.
+4. Assign only eligible staff with property scope.
+5. Use explicit status transitions; internal notes remain staff-only.
+6. Change unit operational availability only through a separate authorized command.
+7. Deliver notifications asynchronously.
+
+### 34.10 Account and organization closure
+
+1. Authenticate and verify authority for the closure request.
+2. Resolve active sessions, memberships, tenancies, unpaid invoices, payment/refund unknown outcomes, held deposits, exports, legal holds and processor copies.
+3. Block closure or place it in a review state while mandatory dependencies remain unresolved.
+4. Revoke access promptly where policy requires, independent of final data purge.
+5. Apply approved retention, deletion or anonymization policy; preserve legally required financial/audit facts.
+6. Record tombstones so restore/replication cannot silently resurrect erased data.
+7. Notify requester and retain a minimal closure evidence record.
+
+Exact retention periods and legal obligations remain governed by DATA-LIFECYCLE.md and qualified legal review.
+
+---
+
+## 35. API and command invariants
+
+- Every state-changing operation is an explicit command: `publishListing`, `activateTenancy`, `issueInvoice`, `confirmOfflinePayment`, `requestRefund`, `settleDeposit`, and so on.
+- Do not accept generic client PATCH payloads that directly set lifecycle status, owner ID, payment confirmation, balance, role grants, organization scope or audit fields.
+- Route parameters identify a requested resource; server context and policy determine authority.
+- Validate route params, query and body at runtime. Reject unknown/forbidden writable fields instead of silently trusting them.
+- The server derives prices, totals, currency, invoice balance, allocations, user/tenant/organization relationships and financial state.
+- Use stable API error codes for missing permission, wrong scope, invalid transition, conflict, rate limit, precondition failure and provider outcome unknown.
+- Return non-disclosing not-found/forbidden behavior when revealing resource existence would expose another tenant's data.
+- Idempotency is required for retried creates and financial/state-changing commands where duplicate execution could create a second business effect.
+- A successful HTTP response means the command committed its documented local state. It does not necessarily mean an asynchronous email, search index, provider settlement or bank transfer is complete.
+
+---
+
+## 36. Domain events, audit and side-effect contract
+
+Events are emitted only for committed facts. Commands are requests to perform work; events state that a fact has happened.
+
+| Business fact | Suggested event | Required durable evidence |
+|---|---|---|
+| Phone verified | `UserPhoneVerified` | Consumed challenge and account verification timestamp |
+| Workspace created | `OrganizationCreated` | Organization, owner membership, owner invariant, audit |
+| Ownership transferred | `OrganizationOwnershipTransferred` | Transfer record, owner/membership updates, approvals |
+| Listing published | `ListingPublished` | Listing state, publication time, audit |
+| Application approved | `ApplicationApproved` | Application transition, reviewer and reason |
+| Applicant converted | `ApplicationConverted` | Tenant link/profile and conversion result |
+| Tenancy activated/ended | `TenancyActivated` / `TenancyEnded` | Tenancy transition, actor, date, history |
+| Rent schedule version activated | `RentScheduleVersionActivated` | Version/effective date |
+| Invoice issued | `InvoiceIssued` | Immutable invoice/items, billing key, sequence |
+| Online payment captured | `PaymentCaptured` | Verified provider evidence and confirmed payment |
+| Offline payment confirmed | `OfflinePaymentConfirmed` | Confirmation actor and confirmed payment |
+| Payment allocated | `PaymentAllocated` | Allocation and balanced accounting effect |
+| Refund succeeded | `RefundSucceeded` | Provider evidence and compensating journal |
+| Deposit settled | `SecurityDepositSettled` | Deposit movement history and ledger posting |
+| Maintenance assigned/resolved | `MaintenanceAssigned` / `MaintenanceResolved` | Transition history and actor |
+| Organization suspended | `OrganizationSuspended` | Status, reason, actor and policy effect |
+
+Event payloads carry stable IDs, version, organization scope where applicable, occurred-at time, correlation/causation IDs and minimum required data. They must not contain OTPs, raw session tokens, credentials, payment instrument data or full identity documents.
+
+For a mutation with durable side effects:
+- write the business fact, audit record and outbox event in the same transaction where required;
+- publish after commit;
+- allow duplicate delivery;
+- make consumers idempotent;
+- retain retry/dead-letter/replay evidence;
+- never roll back the original business fact merely because downstream notification or indexing failed.
+
+---
+
+## 37. Cross-document decision register
+
+Business-rule DEC IDs remain the local product decision register. State-machine SM-DEC IDs identify transition-specific questions; they are not interchangeable identifiers. Resolve the same underlying question once, then update all affected documents.
+
+| Business-rule decision | Related state-machine decision | Primary governing document | Affected domains |
+|---|---|---|---|
+| DEC-001 email verification | SM-DEC-001 | AUTHENTICATION.md / PRD.md | Registration/workspace |
+| DEC-002 guest vs account application | SM-DEC-007 | PRD.md / API-ROUTES.md | Marketplace |
+| DEC-003 application fields/documents | SM-DEC-007 | PRD.md / marketplace policy | Applications |
+| DEC-004 viewing rules | SM-DEC-008 | STATE-MACHINES.md | Viewing |
+| DEC-005 tenancy date boundaries | SM-DEC-009 | BUSINESS-RULES.md / ADR.md | Tenancy/occupancy/database exclusion |
+| DEC-006 signing evidence | SM-DEC-011 | AGREEMENT / AUTHENTICATION policy as applicable | Agreements |
+| DEC-007 activation prerequisites | SM-DEC-010 | PRD.md / STATE-MACHINES.md | Tenancy |
+| DEC-008/009/010 billing calendar and charges | SM-DEC-012 | Billing policy / FINANCIAL-DOMAIN.md | Rent/invoices |
+| DEC-011 tax/legal invoice treatment | No direct state-machine ID | Qualified tax/legal review / PRD | Invoices/credit notes |
+| DEC-012 allocation/overpayment | SM-DEC-013 | FINANCIAL-DOMAIN.md / PAYMENT-FLOWS.md | Payment allocation |
+| DEC-013 offline confirmation | SM-DEC-014 | STATE-MACHINES.md / PAYMENT-FLOWS.md | Offline collection |
+| DEC-014 refunds | SM-DEC-015 | PAYMENT-INTEGRATION.md / PAYMENT-RESILIENCE-AND-RECOVERY.md | Refunds |
+| DEC-015 deposits | SM-DEC-016 | FINANCIAL-DOMAIN.md | Deposit settlement |
+| DEC-016 accounting policy | SM-DEC-018 where period/ledger decisions are covered | Finance/accounting ADR | Ledger |
+| DEC-017 online payment launch | Payment production launch gate | PAYMENT-INTEGRATION.md | Production enablement |
+| DEC-018 staff roles/custom roles | Role/permission decision log | ROLE-PERMISSIONS-MATRIX.md | Authorization |
+| DEC-019 support/break-glass | SM-DEC-020 | ADMIN-GOVERNANCE.md | Platform support |
+| DEC-020 retention periods | Data lifecycle decision register | DATA-LIFECYCLE.md | Privacy/closure |
+| DEC-021 subscription policy | SM-DEC-019 | SaaS subscription decision log | SaaS billing |
+| DEC-022 expense approval/taxability | Expense policy decision log | PRD.md / finance review | Expenses |
+
+A cross-reference does not close a decision. Mark a decision approved only when the product owner/authorized approver has recorded the exact chosen behavior and the affected specifications are updated.
+
+---
+
+## 38. Required test contract by rule family
+
+At minimum, every implementation PR must include relevant tests from this matrix. Tests must use real PostgreSQL for constraints, locking, uniqueness, exclusion, transaction and concurrency behavior.
+
+| Rule family | Positive test | Negative test | Concurrency/failure test |
+|---|---|---|---|
+| Identity | Required email/mobile registration and valid OTP | Missing contact, invalid OTP, wrong purpose, replay | Two registrations race for same email/phone; delivery timeout |
+| Organization | Workspace creates owner membership | Unverified creator or wrong owner context | Concurrent ownership transfer and revocation |
+| Platform roles | Explicit platform grant permits intended route | Organization role attempts platform action | Grant revocation races with protected request |
+| Inventory | Unit created under valid property | Cross-org building/floor or duplicate normalized number | Two same-property unit creates race |
+| Listing | Eligible unit publishes and indexes | Occupied/ineligible unit or private media | Two publish commands for one unit under selected policy |
+| Application | Valid application submitted and reviewed | Hidden listing, wrong applicant scope, approval treated as tenancy | Duplicate request and listing becoming unavailable mid-submit |
+| Tenant | Verified account links to correct tenant profile | Name-only or wrong-org linking | Two link claims against same profile |
+| Tenancy | Valid pending tenancy activates | Missing prerequisite or overlapping date | Two overlapping activations on separate DB sessions |
+| Agreement | Required signature evidence executes version | Upload alone sets executed; executed version update | Duplicate signing callback |
+| Billing | Effective schedule issues one correct invoice | Invalid period or unsupported tax assumption | Duplicate worker execution/invoice number allocation |
+| Payment allocation | Partial then final payment settles correctly | Pending payment allocated or over-allocation | Two allocations race on remaining payment/invoice balance |
+| Online payment | Verified capture finalizes once | Invalid signature/amount/currency/account reference | Duplicate/out-of-order webhook; capture followed by DB failure |
+| Offline payment | Authorized confirmation allocates once | Unconfirmed payment allocated | Two confirmations or duplicate manual reference |
+| Refund | Approved partial refund succeeds | Refund exceeds refundable amount | Concurrent refund reservations and unknown provider outcome |
+| Deposit | Valid receipt/deduction/refund sequence | Deduction/refund exceeds held amount | Concurrent settlement movements and duplicate reversal |
+| Ledger | Balanced per-currency journal posts | Unbalanced or cross-org entry | Duplicate source posting; attempted edit after posting |
+| Expense | Expense recorded with valid scope | Wrong property/category/actor | Competing approval/paid transition |
+| Maintenance | Tenant request and staff assignment succeed | Cross-tenant read or staff-only note exposure | Duplicate status command or assignment revoked during action |
+| Notifications | Outbox job produces delivery | Private data included in public channel | Worker crash/duplicate delivery/provider outage |
+| SaaS entitlements | Within-plan operation succeeds | Client bypasses server quota | Plan downgrade races with new resource creation |
+| Audit/privacy | Sensitive action is attributable | Secret or excessive PII logged | Audit write failure and deletion legal hold |
+| Idempotency | Same key/payload returns stable result | Same key with different payload conflicts | Simultaneous duplicate command claims |
+
+A passing mock-only unit test does not prove a database invariant. Use separate connections and synchronization barriers for race tests, and inject failure between the external provider action and local finalization.
+
+---
+
+## 39. Business rule change and implementation pull-request checklist
+
+Any PR that changes domain behavior must answer:
+
+- [ ] Which BR IDs are affected?
+- [ ] Is the change an invariant, policy default, derived behavior or decision?
+- [ ] Is the required product decision approved and recorded?
+- [ ] Which state-machine transitions/guards change?
+- [ ] Which application use cases own the change?
+- [ ] Which routes/DTOs/error codes are affected?
+- [ ] Which schema fields, indexes, foreign keys or constraints change?
+- [ ] Is a migration/backfill/recovery plan required?
+- [ ] Are authorization and organization/property/tenant scopes preserved?
+- [ ] Are audit and outbox events updated?
+- [ ] Are positive, negative, concurrency and failure tests added?
+- [ ] Are payment/ledger and privacy implications reviewed?
+- [ ] Are README, roadmap and related source-of-truth links accurate?
+- [ ] Does implementation status distinguish planned from tested/deployed?
+
+If two documents conflict, stop the affected implementation, identify the document that owns the decision, propose a consistent resolution, and update every impacted reference in one reviewed change. Never silently choose whichever example is easiest to code.
+
+---
+
+## 40. Business-rule acceptance and implementation readiness
+
+The rulebook is ready for a domain to enter implementation when:
+- Every rule in the domain has a stable ID and owner.
+- All related product decisions are approved or the affected capability is explicitly deferred.
+- Each lifecycle transition has actor, guard, side effect, retry and terminal/correction behavior.
+- Each tenant-owned relationship has a same-organization authorization and persistence strategy.
+- Financial rules have decimal, currency, idempotency, concurrency, ledger and reconciliation coverage.
+- Each external side effect has durable intent and unknown-outcome recovery.
+- Each important rule has positive, negative, security and concurrency tests.
+- API commands expose the approved business actions without accepting arbitrary state mutation.
+- The schema and constraints use the same names and semantics.
+- Implementation status is verified from code, migrations and tests—not inferred from documentation.
+
+The document is still a proposed rulebook until the open product decisions are accepted and the corresponding code, migrations and tests are delivered.
+
