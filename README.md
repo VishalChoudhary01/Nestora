@@ -43,10 +43,10 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [API contracts](docs/API-CONTRACTS.md)
 - [**Complete API route specification**](docs/API-ROUTES.md)
 - [**API business logic and application use cases**](docs/API-BUSINESS-LOGIC.md)
-- [**Role and permissions matrix**](docs/ROLE-PERMISSIONS-MATRIX.md) — platform vs organization roles, permission catalogue, property scopes, tenant/applicant relationships, sensitive approvals, delegation, and authorization tests.
+- [**Role and permissions matrix**](docs/ROLE-PERMISSIONS-MATRIX.md) — platform vs organization roles, permission catalogue, property scopes, sensitive approvals, and authorization tests.
 - [**Authentication and account security**](docs/AUTHENTICATION.md) — mandatory mobile registration, phone verification, password/session security, CSRF, recovery, contact changes, and account lifecycle.
-- [**Verification flows and OTP security**](docs/VERIFICATION-FLOWS.md) — OTP lifecycle, provider delivery ambiguity, resend/lockout, phone/email changes, recovery, invitation linking, and failure tests. — use-case workflows, authorization, Prisma transaction boundaries, payment/webhook recovery, idempotency, outbox jobs, compensating actions, and testing. — route inventory, HTTP methods, authentication, role/permission requirements, resource scoping, validation, idempotency, response codes, and webhook boundaries.
-- [Authentication and required mobile registration](docs/AUTHENTICATION.md)
+- [**Verification flows and OTP security**](docs/VERIFICATION-FLOWS.md) — OTP lifecycle, delivery ambiguity, resend/lockout, phone/email changes, recovery, tenant linking, and invitation verification.
+- [**Platform admin governance**](docs/ADMIN-GOVERNANCE.md) — privileged grants, MFA/step-up, dual approval, break-glass, support access, suspension, moderation, appeals, audit, and emergency revocation.
 - [Authorization](docs/AUTHORIZATION.md)
 - [Security and privacy](docs/SECURITY.md)
 
