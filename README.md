@@ -46,6 +46,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 
 ### Security and application contracts
 - [API contracts](docs/API-CONTRACTS.md)
+- [**Error handling and failure semantics**](docs/ERROR-HANDLING.md) — canonical error taxonomy and HTTP mapping, safe response details, domain/infrastructure translation, retry rules, payment unknown outcomes, worker/frontend recovery, request correlation and test requirements.
 - [**Complete API route specification**](docs/API-ROUTES.md)
 - [**API business logic and application use cases**](docs/API-BUSINESS-LOGIC.md)
 - [**Role and permissions matrix**](docs/ROLE-PERMISSIONS-MATRIX.md) — platform vs organization roles, permission catalogue, property scopes, sensitive approvals, and authorization tests.
