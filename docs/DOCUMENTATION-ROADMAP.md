@@ -112,7 +112,7 @@ These documents contain decisions that can materially change the database, autho
 | `TESTING.md` | Expand existing | Unit, integration, contract, component, E2E, concurrency, webhook replay, chaos/fault injection, migration, permission matrix, and load test suites |
 | `OBSERVABILITY.md` | New | Structured logs, metrics, traces, request/job correlation, payment alerts, queue age, database health, PII redaction, dashboards, and SLOs |
 | `DEPLOYMENT.md` | Expand existing | Environment promotion, secrets, preview/staging/prod separation, CI gates, migration job, worker rollout, rollback and forward-fix, health checks |
-| `BACKUP-AND-DISASTER-RECOVERY.md` | New | Backup frequency, PITR, restore drills, RPO/RTO targets, encrypted backups, disaster scenarios, and ownership |
+| `BACKUP-AND-DISASTER-RECOVERY.md` | Authored on `docs/architecture-baseline` | PostgreSQL backup/PITR, object version/replica recovery, Redis queue reconstruction, key recovery, financial reconciliation, audit and deletion replay, RPO/RTO, restore drills and incident release gates |
 | `INCIDENT-RUNBOOKS.md` | New | Payment outage, delayed webhook, reconciliation mismatch, queue backlog, OTP outage, database outage, credential compromise, and data exposure |
 | `PERFORMANCE-AND-SCALING.md` | New | Query budgets, index strategy, pagination, caching policy, connection pools, worker scaling, marketplace search scaling, and load test targets |
 
