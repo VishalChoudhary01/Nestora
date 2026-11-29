@@ -42,7 +42,8 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 ### Security and application contracts
 - [API contracts](docs/API-CONTRACTS.md)
 - [**Complete API route specification**](docs/API-ROUTES.md)
-- [**API business logic and application use cases**](docs/API-BUSINESS-LOGIC.md) — use-case workflows, authorization, Prisma transaction boundaries, payment/webhook recovery, idempotency, outbox jobs, compensating actions, and testing. — route inventory, HTTP methods, authentication, role/permission requirements, resource scoping, validation, idempotency, response codes, and webhook boundaries.
+- [**API business logic and application use cases**](docs/API-BUSINESS-LOGIC.md)
+- [**Role and permissions matrix**](docs/ROLE-PERMISSIONS-MATRIX.md) — platform vs organization roles, permission catalogue, property scopes, tenant/applicant relationships, sensitive approvals, delegation, and authorization tests. — use-case workflows, authorization, Prisma transaction boundaries, payment/webhook recovery, idempotency, outbox jobs, compensating actions, and testing. — route inventory, HTTP methods, authentication, role/permission requirements, resource scoping, validation, idempotency, response codes, and webhook boundaries.
 - [Authentication and required mobile registration](docs/AUTHENTICATION.md)
 - [Authorization](docs/AUTHORIZATION.md)
 - [Security and privacy](docs/SECURITY.md)
