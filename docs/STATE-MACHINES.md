@@ -1,0 +1,1005 @@
+# Nestora — Canonical State Machines and Lifecycle Transitions
+
+**Status:** Proposed lifecycle specification for product-owner and engineering review  
+**Product:** Nestora  
+**Market:** India first  
+**Language:** TypeScript strict  
+**Database:** PostgreSQL · **ORM:** Prisma  
+**Architecture:** Modular monolith
+
+> This document defines the proposed states, legal transitions, guards, actors, side effects, retries, and terminal behavior for Nestora. It is a design contract for future domain services, APIs, persistence, workers, and tests. It does not claim the states have already been implemented in code or finalized as Prisma enums. Any unresolved product policy remains marked as a decision rather than silently assumed.
+
+## 1. Purpose and relationship to other documents
+
+This document operationalizes the rule IDs in [BUSINESS-RULES.md](BUSINESS-RULES.md).
+
+- [PRD.md](PRD.md) defines product intent and scope.
+- [BUSINESS-RULES.md](BUSINESS-RULES.md) defines invariants and behavioral rules.
+- **STATE-MACHINES.md** defines valid lifecycle states and transitions.
+- [ERD.md](ERD.md) and [DATABASE-SCHEMA.md](DATABASE-SCHEMA.md) define persistence.
+- [API-CONTRACTS.md](API-CONTRACTS.md) and the future [API-ROUTES.md](API-ROUTES.md) define transport contracts.
+- [AUTHORIZATION.md](AUTHORIZATION.md) and the future [ROLE-PERMISSIONS-MATRIX.md](ROLE-PERMISSIONS-MATRIX.md) define permissions and scope.
+- [PAYMENT-FLOWS.md](PAYMENT-FLOWS.md), [FINANCIAL-DOMAIN.md](FINANCIAL-DOMAIN.md), and future payment resilience documents define money movement and recovery.
+- [IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.md) defines delivery order and acceptance gates.
+
+If an implementation needs a transition not documented here, it must be proposed, reviewed, documented, and tested. Do not add ad hoc status strings or bypass transitions with direct database updates.
+
+# 2. Global state-machine conventions
+
+## 2.1 State versus derived value
+
+Not everything displayed as a status should be a mutable state.
+
+| Kind | Meaning | Examples |
+|---|---|---|
+| Persisted lifecycle state | Explicit domain workflow state with allowed transitions | listing, application, tenancy, agreement, payment attempt, refund |
+| Derived state | Calculated from source facts and time | invoice overdue, invoice outstanding balance, current occupancy |
+| Independent status dimension | Separate concern that must not be overloaded into one enum | unit record lifecycle, occupancy, operational availability, listing publication |
+| Delivery/processing state | State of an asynchronous side effect | notification delivery, webhook processing, background job |
+| Provider state | Original status reported by external provider | Razorpay order/payment/refund status |
+
+Persist only states that represent a meaningful domain transition. Do not persist a derived status unless there is a clear projection/reconciliation strategy.
+
+## 2.2 Transition command contract
+
+Every state-changing domain command must:
+1. Authenticate the principal.
+2. Resolve the security plane (platform, organization, applicant, tenant, or public).
+3. Resolve organization and resource scope on the server.
+4. Check the required permission and resource relationship.
+5. Load current state and required facts.
+6. Validate the requested transition and business guards.
+7. Perform state mutation and same-database side effects in a transaction.
+8. Write audit/domain event records where required.
+9. Persist an outbox event in the same transaction for asynchronous side effects.
+10. Return the canonical resulting state and resource version.
+
+No state transition may rely only on a frontend button being disabled.
+
+## 2.3 Concurrency and idempotency
+
+- Revalidate mutable facts inside the transaction.
+- Use unique constraints, row locks, optimistic version checks, or appropriate transaction isolation for contested transitions.
+- The same idempotency key and same semantic payload should return the original result.
+- The same idempotency key with a different payload must return a conflict.
+- A duplicated command must not duplicate invoices, payments, refunds, ownership transfers, or side effects.
+- External network calls must not occur while a database transaction is held open.
+- Use inbox/outbox and reconciliation for external events and side effects.
+
+## 2.4 Transition metadata
+
+For important transitions, capture:
+- Resource ID and organization ID, where applicable.
+- Previous state and resulting state.
+- Actor type and actor ID.
+- Command/reason and optional notes.
+- Timestamp.
+- Request/correlation ID and idempotency key, when applicable.
+- Related event/provider reference.
+- Approval actor(s), where required.
+
+Never include passwords, OTP values, raw session tokens, payment secrets, or unnecessary sensitive payloads in audit events.
+
+## 2.5 Notation
+
+- \`A → B\` means a permitted transition.
+- \`[guard]\` means all listed conditions must pass.
+- \`/ action\` means a side effect is performed after the transition is accepted.
+- A transition not listed is rejected by default.
+- “Terminal” means no ordinary forward transition. A separate correction/reopen/appeal workflow may exist if explicitly listed.
+
+# 3. Identity and verification state machines
+
+## 3.1 Registration/account lifecycle
+
+A pending registration is not yet a fully verified, privileged account.
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> PendingVerification
+    PendingVerification --> Active: required verification complete
+    PendingVerification --> Expired: registration window expires
+    PendingVerification --> Suspended: abuse or policy action
+    Active --> Suspended: security or policy action
+    Suspended --> Active: authorized reinstatement
+    Active --> ClosureRequested: user requests closure
+    ClosureRequested --> Active: cancellation before closure
+    ClosureRequested --> Closed: retention and closure checks pass
+    Expired --> [*]
+    Closed --> [*]
+\`\`\`
+
+| Transition | Actor | Guards | Side effects / audit |
+|---|---|---|---|
+| Start registration → PendingVerification | Public visitor | Required fields valid; phone normalized; uniqueness checks pass | Create restricted pending identity/challenge; queue OTP |
+| PendingVerification → Active | Registrant | Required verification complete; account not expired/suspended | Mark verified channels; establish session per auth policy |
+| PendingVerification → Expired | System/worker | Expiry reached | Revoke challenges; retain/delete pending data by retention policy |
+| Active → Suspended | Platform authorized role / security automation | Reason and scope required | Revoke sessions or deny access; notify where appropriate; audit |
+| Suspended → Active | Authorized platform role | Reinstatement review passes | Restore access; rotate/reissue sessions |
+| Active → ClosureRequested | User or authorized support workflow | Identity and closure request verified | Record request and cooling-off policy if any |
+| ClosureRequested → Closed | System after approved workflow | No blocking financial/legal/tenancy retention conditions | Revoke sessions; anonymize/delete allowed PII; preserve required records |
+| ClosureRequested → Active | User/authorized reviewer | Cancellation allowed before completion | Cancel closure request; audit |
+
+**Rules:** Required phone OTP must be completed before workspace creation/privileged activation according to the accepted authentication policy. Account closure is not physical deletion of financial facts.
+
+## 3.2 Verification challenge lifecycle
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Created
+    Created --> DeliveryPending: send requested
+    DeliveryPending --> Sent: provider accepted
+    DeliveryPending --> DeliveryUnknown: provider timeout
+    DeliveryPending --> DeliveryFailed: definitive failure
+    Sent --> Verified: valid code
+    Sent --> Expired: expiry reached
+    Sent --> Locked: attempts exhausted
+    Sent --> Superseded: new challenge replaces it
+    DeliveryUnknown --> Sent: provider status confirms delivery
+    DeliveryUnknown --> DeliveryFailed: definitive failure
+    DeliveryUnknown --> Expired: expiry reached
+    DeliveryFailed --> Superseded: resend creates new challenge
+    Verified --> [*]
+    Expired --> [*]
+    Locked --> [*]
+    Superseded --> [*]
+\`\`\`
+
+| Transition | Guard / behavior |
+|---|---|
+| Create → DeliveryPending | Valid destination, purpose, normalized identity, cooldown and rate limits pass |
+| DeliveryPending → Sent | Provider accepted request; acceptance does not itself verify the user |
+| DeliveryPending → DeliveryUnknown | Timeout/no reliable provider response; do not assume SMS was not sent |
+| DeliveryPending → DeliveryFailed | Provider definitively rejected delivery |
+| Sent → Verified | Code hash matches, challenge purpose/destination matches, not expired/consumed/locked |
+| Sent → Expired | Server time exceeds expiry |
+| Sent → Locked | Attempt limit reached |
+| Sent/DeliveryUnknown/DeliveryFailed → Superseded | Controlled resend/rotation creates a new challenge and invalidates old code as policy requires |
+
+**Invariants:**
+- Only one successful verification consumes a challenge.
+- A challenge cannot verify a different destination or purpose.
+- OTP values are not logged or stored in plaintext.
+- Resend cooldown and rate limits are independent from challenge expiry.
+- A delivery timeout is an ambiguous delivery outcome, not proof of non-delivery.
+- Provider callbacks must be authenticated where supported.
+
+**Decision required:** OTP length, TTL, attempt limit, resend cooldown, maximum sends per hour/day, and policy when SMS delivery is uncertain.
+
+## 3.3 Session lifecycle
+
+Suggested persisted session states: active, revoked, expired (expired may be derived from \`expires_at\` rather than stored).
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Active: successful authentication
+    Active --> Revoked: logout / reset / security action
+    Active --> Expired: expires_at reached
+    Revoked --> [*]
+    Expired --> [*]
+\`\`\`
+
+- Login creates a new opaque, high-entropy token; persist only its hash.
+- Logout revokes the current session.
+- “Logout all devices” revokes all active user sessions.
+- Password reset and account suspension revoke sessions according to policy.
+- Privilege elevation rotates the session and may require step-up authentication.
+- Expiration is checked server-side on every authenticated request.
+- A revoked/expired session cannot be revived; a new login creates a new session.
+
+# 4. Organization, membership, invitation, and admin lifecycles
+
+## 4.1 Organization lifecycle
+
+Suggested states: \`provisioning\`, \`active\`, \`suspended\`, \`closure_pending\`, \`closed\`.
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Provisioning
+    Provisioning --> Active: owner + defaults committed
+    Provisioning --> Failed: setup failure
+    Active --> Suspended: policy/security/billing action
+    Suspended --> Active: reinstatement
+    Active --> ClosurePending: closure requested
+    Suspended --> ClosurePending: closure approved
+    ClosurePending --> Active: closure cancelled
+    ClosurePending --> Closed: retention/financial/legal checks pass
+    Failed --> [*]
+    Closed --> [*]
+\`\`\`
+
+- \`provisioning → active\` creates organization, primary owner membership, role assignment, and audit event atomically.
+- If setup fails, do not leave an organization without a valid primary owner.
+- Suspension restricts access and may unpublish listings according to policy; it never deletes financial/tenancy history.
+- Closure requires no unresolved blocking conditions: active tenancies, unpaid liabilities, pending payments/refunds, held deposits, legal holds, or required retention.
+- Closed is terminal for ordinary operations. Reopening requires an explicit controlled administrative workflow if product policy supports it.
+
+**Decision required:** Whether suspended organizations retain read-only owner access, what triggers suspension, and exact closure blockers/retention.
+
+## 4.2 Membership lifecycle
+
+Suggested states: \`invited\`, \`active\`, \`suspended\`, \`revoked\`.
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Invited
+    Invited --> Active: invite accepted
+    Invited --> Revoked: inviter cancels
+    Invited --> Expired: invite expires
+    Active --> Suspended: temporary access restriction
+    Suspended --> Active: reinstated
+    Active --> Revoked: member removed
+    Suspended --> Revoked: removed
+    Revoked --> [*]
+    Expired --> [*]
+\`\`\`
+
+- Membership activation requires a valid invitation/acceptance or approved direct addition, verified user identity, and organization policy.
+- Suspending/revoking membership blocks subsequent protected requests immediately after the state change commits.
+- Revoked membership is not reactivated; issue a new invitation or explicit rejoin workflow.
+- Removing the primary owner is prohibited until ownership transfer/closure completes.
+- Property assignments and role grants must be disabled/revoked consistently when membership is suspended/revoked.
+
+## 4.3 Invitation lifecycle
+
+Suggested states: \`pending\`, \`accepted\`, \`declined\`, \`expired\`, \`revoked\`.
+
+- Create pending invitation with hashed random token, intended destination, organization, inviter, intended role, expiry.
+- Accept only when the authenticated/verified identity matches the intended recipient under the invitation policy.
+- Acceptance creates/activates membership and role assignments transactionally.
+- Declined, expired, and revoked invitations are terminal; issue a new invitation rather than mutating the old token.
+- Resending rotates token and invalidates the prior token.
+- Duplicate pending invitation to same organization/destination must follow one deterministic policy (reuse/resend or reject).
+
+## 4.4 Owner transfer lifecycle
+
+Suggested states: \`requested\`, \`awaiting_new_owner_acceptance\`, \`approved\`, \`completed\`, \`rejected\`, \`cancelled\`, \`expired\`.
+
+Transfer must:
+1. Verify current owner's authority and identity.
+2. Verify proposed owner account and eligibility.
+3. Obtain proposed owner's acceptance.
+4. Obtain additional approval/step-up if required.
+5. In one transaction update primary owner, owner membership/roles, former owner's role, transfer record, and audit event.
+6. Ensure exactly one primary owner remains after commit.
+
+A failed transaction has no partial owner transfer. The former owner's historic actions remain attributed to them.
+
+**Decision required:** Whether owner transfer needs dual approval, OTP from both parties, and/or a cooling-off period.
+
+## 4.5 Platform administrator lifecycle
+
+Platform role assignment is separate from account status and organization membership.
+
+Suggested admin grant states: \`requested\`, \`approved\`, \`active\`, \`suspended\`, \`revoked\`, \`expired\`.
+
+- Super Admin grant requires a higher-trust controlled process and MFA.
+- Platform Admin cannot self-promote.
+- Support elevation is time-bound and case-scoped.
+- Break-glass access expires automatically and creates immutable audit/alert events.
+- Revocation invalidates active privileged sessions/claims promptly.
+- All privileged actions record actor, target, scope, reason, and request ID.
+
+Full policy belongs in ADMIN-GOVERNANCE.md.
+
+# 5. Inventory and marketplace state machines
+
+## 5.1 Property and rental unit — independent dimensions
+
+Do not create one enum that combines record lifecycle, occupancy, availability, and listing state.
+
+### Record lifecycle
+
+\`active → archived\`; restore \`archived → active\` only after validation. Physical deletion is prohibited if referenced by retained tenancy/financial history.
+
+### Occupancy
+
+Occupancy is **derived from tenancy facts**, not manually transitioned by a generic status command.
+
+Suggested read model:
+- \`vacant\`: no occupancy interval active on the queried date.
+- \`occupied\`: an active exclusive tenancy covers the queried date.
+- \`future_occupied\`: a confirmed tenancy begins later.
+- \`unknown/conflict\`: integrity issue requiring review.
+
+The exact semantics depend on the approved tenancy date boundary model.
+
+### Operational availability
+
+Suggested states: \`available\`, \`reserved\`, \`maintenance\`, \`unavailable\`.
+
+- Available → reserved only through an approved hold/reservation workflow with expiry.
+- Reserved → available on release/expiry if no conflicting tenancy/maintenance exists.
+- Any operational state → maintenance when a valid maintenance/owner action marks it unavailable.
+- Maintenance → available only after authorized resolution and tenancy/hold checks.
+- Unavailable → available only after eligibility revalidation.
+
+**Decision required:** Whether a formal reservation/hold is in MVP, its expiry, whether any deposit is required, and which actors may create it.
+
+## 5.2 Listing lifecycle
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> Published: publish
+    Draft --> Archived: archive
+    Published --> Paused: owner/staff pauses
+    Published --> Unpublished: unpublish or unit ineligible
+    Published --> Expired: listing expiry
+    Published --> Archived: archive
+    Paused --> Published: resume after eligibility check
+    Paused --> Unpublished: withdraw
+    Unpublished --> Published: republish after eligibility check
+    Unpublished --> Archived: archive
+    Expired --> Draft: renew as new revision/draft
+    Expired --> Archived: archive
+    Archived --> [*]
+\`\`\`
+
+| Transition | Actor | Guards | Side effects |
+|---|---|---|---|
+| Draft → Published | Owner or permissioned staff | Unit eligible; required public fields/media pass; rent/currency/availability valid; organization active | Set published timestamp; audit; enqueue search indexing |
+| Published → Paused | Owner/authorized staff or approved policy automation | Reason required | Remove from active search; preserve applications/history |
+| Published → Unpublished | Owner/authorized staff or eligibility automation | Current listing exists | Stop public discovery; record reason/time; audit/index event |
+| Published → Expired | Worker | Expiry policy/date reached | Remove from search; notify owner if configured |
+| Paused/Unpublished → Published | Owner/authorized staff | Eligibility rechecked at transition time | New publication timestamp/revision policy; index event |
+| Draft/terminal eligible → Archived | Owner/authorized staff | Retention and reference rules pass | Retain history; remove from public exposure |
+
+Rules:
+- A listing never creates a tenancy.
+- Publishing never changes occupancy.
+- A search index result is not authority; the detail/application operation rechecks database eligibility.
+- Republish must not resurrect an obsolete rent/availability snapshot without review.
+- Archive is not deletion.
+
+**Decision required:** Listing expiry duration, automatic pause rules, multiple active listings per unit, moderation review policy, and whether republishing reuses or creates a revision.
+
+## 5.3 Application lifecycle
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Submitted
+    Submitted --> UnderReview: staff starts review
+    Submitted --> Withdrawn: applicant withdraws
+    Submitted --> Rejected: staff rejects
+    Submitted --> Expired: policy timeout
+    UnderReview --> MoreInformationRequested: staff requests info
+    MoreInformationRequested --> UnderReview: applicant responds
+    MoreInformationRequested --> Withdrawn: applicant withdraws
+    MoreInformationRequested --> Rejected: staff rejects
+    MoreInformationRequested --> Expired: timeout
+    UnderReview --> Approved: staff approves
+    UnderReview --> Rejected: staff rejects
+    UnderReview --> Withdrawn: applicant withdraws
+    UnderReview --> Expired: timeout
+    Approved --> Converted: explicit tenant/tenancy onboarding
+    Approved --> Expired: approval expires
+    Approved --> Withdrawn: applicant withdraws before conversion
+    Rejected --> [*]
+    Withdrawn --> [*]
+    Expired --> [*]
+    Converted --> [*]
+\`\`\`
+
+- Applicant submits through approved guest/account policy; record identity and consent evidence.
+- Staff transitions require application-review permission and property scope.
+- “More information requested” records what is requested, recipient, due/expiry policy, and visibility.
+- Approval is not reservation, occupancy, tenancy activation, or invoice generation.
+- Conversion creates/links tenant profile and begins a distinct tenancy workflow; application becomes converted only after the configured conversion transaction succeeds.
+- Rejected, withdrawn, expired, and converted records remain historically available under retention rules.
+- Duplicate application submission uses idempotency and duplicate policy; do not silently create repeated records on a retry.
+
+**Decision required:** Guest vs authenticated application, application expiry, resubmission policy after rejection/withdrawal, and whether approval reserves a unit temporarily.
+
+## 5.4 Viewing lifecycle
+
+Suggested states: \`requested\`, \`proposed\`, \`confirmed\`, \`completed\`, \`cancelled\`, \`declined\`, \`no_show\`, \`expired\`.
+
+- Applicant requests a preferred slot → requested.
+- Staff proposes time → proposed; applicant/owner confirmation rules decide confirmed.
+- Confirmed slot must pass staff/unit availability conflict checks.
+- Confirmed → completed when visit is recorded.
+- Applicant/staff may cancel with actor and reason; cancellation notice policy applies.
+- No-show is recorded by an authorized actor, not inferred solely from a missed timer.
+- Expiry applies only to unconfirmed requests under an explicit timeout policy.
+- Viewing does not approve an application or create a tenancy.
+
+**Decision required:** Who confirms proposed slots, slot duration, calendar integration, cancellation cutoff, reminders, and no-show policy.
+
+## 5.5 Listing moderation/report lifecycle
+
+Suggested report states: \`submitted\`, \`under_review\`, \`actioned\`, \`dismissed\`, \`appealed\`, \`resolved\`.
+
+- Any eligible reporter submits a report with reason.
+- Moderator reviews with platform moderation permission.
+- Temporary hide/hold is a separate moderation action with scope and expiry.
+- Actioned may mean warning, listing pause, restriction, or removal under an explicit policy.
+- Owner may appeal within a defined period.
+- Resolution records moderator, evidence/reference, rationale, and audit.
+- Moderators cannot edit owner inventory or financial records as a side effect.
+
+# 6. Tenant, tenancy, and agreement state machines
+
+## 6.1 Tenant profile lifecycle and account linking
+
+Suggested tenant profile states: \`draft\`, \`active\`, \`restricted\`, \`archived\`.
+
+Account link states: \`unlinked\`, \`invited\`, \`link_pending_verification\`, \`linked\`, \`revoked\`.
+
+- Create profile via direct onboarding or approved application conversion.
+- Invite requires correct organization scope and verified/target contact according to policy.
+- Link only after proof of control; never by name similarity alone.
+- Multiple occupants may have profiles but not all need login accounts.
+- Restriction/archive does not erase prior tenancy, payment, or agreement history.
+- Duplicate profile merge is a separate audited operation with relationship reconciliation.
+
+## 6.2 Tenancy lifecycle
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> PendingApproval: submit for activation
+    Draft --> Cancelled: cancel
+    PendingApproval --> Draft: needs correction
+    PendingApproval --> Active: all activation guards pass
+    PendingApproval --> Rejected: approval denied
+    PendingApproval --> Cancelled: withdrawn/cancelled
+    Active --> NoticePeriod: valid notice accepted
+    Active --> Ended: scheduled/actual end
+    NoticePeriod --> Active: notice withdrawn/accepted cancellation
+    NoticePeriod --> Ended: effective move-out
+    Active --> Suspended: legal/operational restriction if supported
+    Suspended --> Active: reinstatement
+    Suspended --> Ended: controlled termination
+    Rejected --> [*]
+    Cancelled --> [*]
+    Ended --> [*]
+\`\`\`
+
+| Transition | Actor | Required guards | Effects |
+|---|---|---|---|
+| Create → Draft | Owner/authorized staff | Correct org/unit and tenant scope | Create draft; no occupancy or rent obligation yet |
+| Draft → PendingApproval | Owner/authorized staff | Required terms, dates, primary tenant, occupants, and document prerequisites supplied | Record submitted snapshot; audit |
+| PendingApproval → Draft | Reviewer/owner | Missing/correctable data | Record correction reason |
+| PendingApproval → Active | Authorized owner/approver/system command | Required approval, date validity, exclusive occupancy constraint, activation prerequisites, agreement policy | Atomically activate; record occupancy; activate rent schedule as applicable; audit/outbox |
+| PendingApproval → Rejected/Cancelled | Authorized actor | Reason and policy checks | Retain history; no invoice generation |
+| Active → NoticePeriod | Owner/tenant under authorized notice policy | Valid notice and effective date | Record notice actor/date; schedule reminders/final billing policy |
+| NoticePeriod → Active | Authorized parties/policy | Notice withdrawal allowed and effective end not reached | Cancel notice; preserve event |
+| Active/NoticePeriod → Ended | Owner/authorized staff/system after verified move-out | End date rules; final billing and move-out requirements recorded as applicable | Close occupancy interval; trigger deposit settlement and final billing workflow |
+| Active → Suspended | Authorized admin/owner under defined policy | Reason, scope, expiry/review | Restrict selected operations; do not erase occupancy/financial history |
+| Suspended → Active | Authorized reviewer | Restriction resolved | Restore allowed operations |
+| Suspended → Ended | Authorized termination workflow | Legal/product checks | End occupancy and preserve history |
+
+Critical guards:
+- A tenancy cannot become active if another exclusive active tenancy overlaps its interval.
+- The overlap constraint must be enforced in PostgreSQL under concurrency.
+- **Recommended date model:** half-open interval [start_date, end_date); a null end date is open-ended. Do not implement until product owner approves.
+- Approval/application status alone never activates tenancy.
+- Unit occupancy is derived from valid tenancy intervals.
+- Rent schedule changes and invoice creation follow effective-date rules.
+- Moving out preserves agreement, invoice, payment, deposit, and audit history.
+
+**Decision required:** Which activation prerequisites are mandatory (executed agreement, deposit receipt, tenant verification, owner approval); date interval semantics; notice/cancellation policy; whether suspended tenancy is a supported business concept or merely access restriction.
+
+## 6.3 Agreement lifecycle
+
+Suggested states: \`draft\`, \`pending_signature\`, \`partially_signed\`, \`executed\`, \`superseded\`, \`terminated\`, \`voided\`.
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> PendingSignature: issue for signing
+    Draft --> Voided: void draft
+    PendingSignature --> PartiallySigned: one or more signatures
+    PendingSignature --> Executed: all required signatures complete
+    PendingSignature --> Voided: cancelled before execution
+    PartiallySigned --> Executed: all required signatures complete
+    PartiallySigned --> Voided: signing cancelled under policy
+    Executed --> Superseded: new executed version/amendment
+    Executed --> Terminated: valid termination process
+    Superseded --> [*]
+    Terminated --> [*]
+    Voided --> [*]
+\`\`\`
+
+- Draft can be edited; once issued for signature, changes require cancellation/new version according to policy.
+- Execution requires all required signers/evidence under selected signing method.
+- Uploading a PDF is not execution.
+- Executed versions are immutable.
+- New executed version supersedes the prior one but does not erase it.
+- Termination is distinct from tenancy move-out and must reference the applicable legal/business event.
+- All downloads require authorization.
+
+**Decision required:** E-sign provider/manual evidence, required signers, cancellation after partial signing, agreement amendment semantics, retention duration.
+
+# 7. Rent schedules, invoices, and financial state machines
+
+## 7.1 Rent schedule lifecycle
+
+Suggested states: \`draft\`, \`scheduled\`, \`active\`, \`superseded\`, \`ended\`, \`cancelled\`.
+
+- Draft may be edited before activation.
+- Scheduled version has a future effective date.
+- Activation requires valid amount/currency/frequency/date and tenancy eligibility.
+- A new version supersedes the old version for future billing from its effective boundary.
+- Issued invoices retain their snapshots.
+- End schedule when tenancy ends or billing is otherwise closed; do not delete historical versions.
+- Overlapping effective versions are rejected unless explicit precedence is defined.
+
+**Decision required:** Frequency support in MVP (monthly only vs monthly/weekly/other), mid-period change handling, proration, due date and month-end fallback.
+
+## 7.2 Invoice lifecycle and derived balance
+
+Suggested persisted states:
+- \`draft\`
+- \`issued\`
+- \`voided\`
+- \`credited\` (only if fully credited, or use a separate credit state model)
+
+Do not persist \`overdue\` as an independently authoritative status if it can be derived.
+
+Derived payment state:
+- \`unpaid\`: valid outstanding balance equals total due.
+- \`partially_paid\`: valid allocations/credits reduce but do not settle balance.
+- \`paid\`: outstanding balance is zero.
+- \`overdue\`: due date has passed and outstanding balance is positive.
+- \`overdue_partially_paid\`: optional display combination, not a separate financial source of truth.
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> Issued: issue invoice
+    Draft --> Voided: discard before issue
+    Issued --> PartiallySettled: valid allocation/credit applied
+    Issued --> Settled: balance reaches zero
+    Issued --> Voided: controlled cancellation/credit policy
+    PartiallySettled --> Settled: balance reaches zero
+    PartiallySettled --> PartiallySettled: additional partial allocation
+    PartiallySettled --> Credited: full credit/approved adjustment
+    Issued --> Credited: full credit/approved adjustment
+    Settled --> PartiallySettled: refund/reversal affects allocation under policy
+    Voided --> [*]
+    Credited --> [*]
+\`\`\`
+
+The diagram illustrates financial outcome changes; implementation should keep invoice document lifecycle separate from settlement calculation where possible. Prefer immutable invoice plus credit/adjustment and allocation records rather than mutating the original invoice total/status backwards.
+
+Rules:
+- Draft may be edited until issue.
+- Issue freezes invoice lines, totals, currency, billing period, issue/due dates.
+- Payment allocation changes the derived balance, not the invoice's original amount.
+- Overdue is calculated from due date, organization business date, and positive outstanding balance.
+- Full correction after issue uses credit note/adjustment and a new invoice where appropriate.
+- Voiding an issued invoice requires a reason and allowed accounting policy; never delete it.
+- Payment refund after settlement does not automatically reopen the invoice; follow explicit reallocation/credit policy.
+
+**Decision required:** Whether to use credit notes as separate invoice-like documents, how refunds affect invoice settlement, late fee invoice type, write-off, and partial-credit representation.
+
+## 7.3 Payment attempt lifecycle (online)
+
+Payment attempt is distinct from confirmed payment and from gateway settlement.
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Created
+    Created --> OrderCreationPending: request order
+    OrderCreationPending --> OrderCreated: provider confirms order
+    OrderCreationPending --> OutcomeUnknown: timeout/ambiguous response
+    OrderCreationPending --> Failed: definitive provider rejection
+    OutcomeUnknown --> OrderCreated: provider lookup finds order
+    OutcomeUnknown --> AwaitingReconciliation: status cannot yet be confirmed
+    OrderCreated --> AwaitingCustomer: checkout available
+    AwaitingCustomer --> ProviderProcessing: customer submits payment
+    AwaitingCustomer --> Cancelled: user/provider cancels
+    AwaitingCustomer --> Expired: attempt expiry
+    ProviderProcessing --> Captured: verified provider success
+    ProviderProcessing --> Failed: verified failure
+    ProviderProcessing --> OutcomeUnknown: ambiguous provider outcome
+    OutcomeUnknown --> Captured: verified event/status success
+    OutcomeUnknown --> Failed: definitive provider failure
+    OutcomeUnknown --> AwaitingReconciliation: unresolved beyond threshold
+    AwaitingReconciliation --> Captured: reconciliation confirms success
+    AwaitingReconciliation --> Failed: reconciliation confirms failure
+    AwaitingReconciliation --> ManualReview: cannot safely determine
+    ManualReview --> Captured: reviewed evidence confirms success
+    ManualReview --> Failed: reviewed evidence confirms failure
+    Captured --> [*]
+    Failed --> [*]
+    Cancelled --> [*]
+    Expired --> [*]
+\`\`\`
+
+Rules:
+- Persist attempt and idempotency key before provider interaction.
+- Never call provider inside a long DB transaction.
+- A network timeout is not definitive failure.
+- Reuse the same internal attempt/order identity for status lookup; do not blindly create a new charge.
+- Captured state requires verified webhook or trusted provider status lookup.
+- Provider raw state and event reference are retained for traceability.
+- Captured is terminal for collection outcome; refund is a separate lifecycle.
+- If local processing fails after capture, retry idempotent processing from durable event evidence and reconcile.
+- Receipt/notification errors do not move captured back to failed.
+- A duplicate webhook does not create a second payment or allocation.
+
+**Important:** A status such as \`awaiting_reconciliation\` or \`manual_review\` must remain visible to operators. Do not represent uncertainty as failure or success.
+
+## 7.4 Captured payment and settlement lifecycle
+
+Separate payment collection from gateway settlement.
+
+Suggested collection record states:
+- \`confirmed\` for verified online capture or explicitly confirmed offline collection.
+- \`reversed\` only through an explicit reversal/compensation event, never destructive overwrite.
+- \`disputed\` when supported by provider evidence.
+
+Suggested gateway settlement states:
+- \`not_applicable\` for direct cash/owner collection where no gateway settlement exists.
+- \`pending\`
+- \`partially_settled\`
+- \`settled\`
+- \`settlement_exception\`
+
+A captured payment can be valid even while settlement is pending. Gateway fee and net settlement are separately recorded accounting facts.
+
+## 7.5 Offline payment lifecycle
+
+Suggested states: \`recorded_pending_confirmation\`, \`confirmed\`, \`rejected\`, \`reversed\`.
+
+- Authorized user records method, amount, currency, received date, invoice allocation intent, reference/evidence where available.
+- Confirmation policy checks actor separation/threshold where configured.
+- Confirmed payment can be allocated and posted to ledger.
+- Rejected pending record remains auditable but creates no confirmed collection.
+- Correction of a confirmed record uses reversal/adjustment, not deletion.
+- Duplicate request uses idempotency and duplicate-reference warning.
+
+**Decision required:** Whether authorized owner entry confirms immediately or all/offline payments start pending; second approval threshold; accepted evidence per method.
+
+## 7.6 Refund lifecycle
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Requested
+    Requested --> PendingApproval: approval required
+    Requested --> ProviderSubmissionPending: auto-approved policy
+    Requested --> Rejected: invalid/not approved
+    PendingApproval --> ProviderSubmissionPending: approved
+    PendingApproval --> Rejected: rejected
+    ProviderSubmissionPending --> Submitted: provider accepts request
+    ProviderSubmissionPending --> OutcomeUnknown: timeout
+    ProviderSubmissionPending --> Failed: definitive rejection
+    OutcomeUnknown --> Submitted: provider lookup finds refund
+    OutcomeUnknown --> Failed: provider confirms no refund/rejection
+    OutcomeUnknown --> ManualReview: unresolved
+    Submitted --> Succeeded: verified provider success
+    Submitted --> Failed: verified provider failure
+    ManualReview --> Succeeded: verified evidence
+    ManualReview --> Failed: verified evidence
+    Succeeded --> [*]
+    Rejected --> [*]
+    Failed --> [*]
+\`\`\`
+
+- Requested refund references a captured payment and remaining refundable value.
+- Approval rules are checked before provider call.
+- Each refund request has its own stable idempotency identity.
+- Timeout leads to outcome unknown and provider lookup, not a second blind request.
+- Only verified provider result changes to succeeded.
+- Ledger reversal/compensation and invoice allocation correction follow approved accounting policy.
+- Successful refunds are not deleted; subsequent corrections are new compensating entries.
+
+**Decision required:** Approval matrix, automatic refund thresholds, partial refund limits, refund SLA, treatment of platform/provider fees, and refund policy for offline collections.
+
+## 7.7 Security deposit lifecycle
+
+Suggested deposit lifecycle:
+- \`expected\`
+- \`partially_received\`
+- \`held\`
+- \`settlement_pending\`
+- \`partially_refunded\`
+- \`refunded\`
+- \`partially_deducted\`
+- \`closed\`
+- \`disputed\` (if a dispute workflow is approved)
+
+Prefer to calculate deposit position from immutable transactions rather than trusting one mutable status:
+- expected amount
+- receipts
+- approved deductions
+- refunds
+- remaining held/refundable balance
+
+Transitions:
+- Expected → PartiallyReceived/Held when receipt transaction is confirmed.
+- Held → SettlementPending on move-out/approved settlement start.
+- SettlementPending → PartiallyRefunded/Refunded after verified refund transactions.
+- SettlementPending → PartiallyDeducted/Closed after approved deductions and settlement.
+- Any settlement may enter Disputed when a formal dispute is opened.
+- Dispute resolution creates a new settlement/adjustment event; it does not delete original receipt or deduction.
+
+**Invariant:** receipt total minus valid refunds and approved deductions cannot produce a negative held balance.
+
+**Decision required:** Final names/status model, evidence, dispute handling, settlement deadline, and refund destination.
+
+## 7.8 Ledger transaction lifecycle
+
+Suggested states: \`draft\`, \`posted\`, \`reversed\`.
+
+- Draft may be validated/edited before posting.
+- Post only when all accounts/currency/period/reference requirements pass and total debits equal credits for each currency.
+- Posted transaction is immutable.
+- Reversal creates a new balanced journal linked to the original; the original remains posted and visible.
+- Duplicate source event is blocked with a unique idempotency/source key.
+- Period close/locked accounting periods require explicit adjustment-period policy.
+
+A database trigger/deferred constraint or controlled posting procedure may be needed to enforce journal balance at commit; an application-only check is insufficient under concurrent/raw SQL paths.
+
+# 8. Operations and platform state machines
+
+## 8.1 Expense lifecycle
+
+Suggested states: \`draft\`, \`submitted\`, \`approved\`, \`rejected\`, \`paid\`, \`voided\`, \`reversed\`.
+
+- Draft is editable by permitted creator.
+- Submitted awaits approval if the policy requires approval.
+- Approved may be paid/recorded.
+- Rejected requires a reason and can return to draft only through an explicit resubmission action.
+- Paid expense is corrected by reversal/adjustment.
+- Void is allowed only under defined posting/approval policy.
+- Expense incurred date and paid date remain distinct.
+
+**Decision required:** Whether approvals exist in MVP, thresholds by role/amount, reimbursement, vendor records.
+
+## 8.2 Maintenance request lifecycle
+
+\`\`\`mermaid
+stateDiagram-v2
+    [*] --> Open
+    Open --> Assigned: assign staff
+    Open --> Cancelled: cancel
+    Assigned --> InProgress: work starts
+    Assigned --> Open: unassign/requeue
+    Assigned --> Cancelled: cancel
+    InProgress --> Blocked: waiting for part/access/vendor
+    InProgress --> Resolved: work completed
+    InProgress --> Cancelled: cancel with reason
+    Blocked --> InProgress: blocker cleared
+    Blocked --> Cancelled: cancel with reason
+    Resolved --> Closed: requester/authorized staff accepts or close policy
+    Resolved --> Reopened: issue persists
+    Closed --> Reopened: authorized reopen within policy
+    Reopened --> Assigned: reassignment
+    Reopened --> InProgress: resume work
+    Cancelled --> [*]
+\`\`\`
+
+- Create requires property scope and request permission.
+- Assignment checks active staff membership and property assignment.
+- Tenant sees only requests tied to their authorized tenancy/occupant relationship.
+- Blocked state records blocker and next action.
+- Resolved and closed are distinct; closed means workflow accepted/finished.
+- Reopen requires reason and audit.
+- Maintenance availability side effect is explicit and separate from request state.
+
+**Decision required:** SLA, priority taxonomy, tenant approval at close, reopen window, vendor workflow.
+
+## 8.3 Notification delivery lifecycle
+
+Suggested delivery states: \`queued\`, \`processing\`, \`sent\`, \`delivered\` (only if provider confirms), \`failed_retryable\`, \`failed_terminal\`, \`cancelled\`.
+
+- Business event commits independently from delivery.
+- Outbox/queue delivers asynchronously.
+- Retry only transient errors with bounded backoff and jitter.
+- Invalid destination, invalid template, policy block, or permanent provider rejection becomes terminal failure.
+- Provider acceptance is not equivalent to handset delivery.
+- Duplicate notification jobs use a stable deduplication key.
+- Sensitive notifications contain minimum information and link to authenticated portal.
+
+## 8.4 Background job lifecycle
+
+Suggested states: \`queued\`, \`scheduled\`, \`running\`, \`succeeded\`, \`retry_wait\`, \`dead_letter\`, \`cancelled\`.
+
+- Job execution claims a lease/lock.
+- Duplicate delivery is expected; processor must be idempotent.
+- Transient errors move to retry_wait with bounded backoff.
+- Permanent/validation errors fail to dead_letter or terminal failure with operator visibility.
+- Worker crash releases/expirs lease; another worker can reclaim safely.
+- Jobs exceeding max attempts do not retry forever.
+- Manual replay preserves original job identity/attempt history or creates an explicitly linked replay record.
+- A job failure must not silently roll back already committed business state.
+
+## 8.5 SaaS subscription lifecycle
+
+Suggested subscription states: \`trialing\`, \`active\`, \`past_due\`, \`grace_period\`, \`suspended\`, \`cancel_at_period_end\`, \`cancelled\`, \`expired\`.
+
+- Trialing → active on successful paid conversion or plan policy.
+- Active → past_due on failed/late renewal charge.
+- Past_due → grace_period according to plan policy.
+- Grace_period → active after confirmed payment.
+- Grace_period → suspended after grace expiry.
+- Active → cancel_at_period_end on scheduled cancellation.
+- cancel_at_period_end → cancelled when period ends.
+- Cancelled/expired may be reactivated only through new subscription/renewal policy.
+- Subscription status controls entitlements; it does not mutate rental financial records or delete inventory.
+
+**Decision required:** Trial availability, grace duration, retry schedule, read-only mode, cancellation timing, downgrade effective date, quotas.
+
+## 8.6 Support ticket lifecycle
+
+Suggested states: \`open\`, \`triaged\`, \`in_progress\`, \`waiting_for_user\`, \`resolved\`, \`closed\`, \`reopened\`.
+
+- Only assigned support roles access ticket contents.
+- Customer data access requires purpose and scope.
+- Waiting for user may resume when a response arrives.
+- Resolved can be reopened within policy.
+- Closure does not grant continued access to customer workspace.
+- Any support elevation/impersonation is separately audited and expires.
+
+# 9. Cross-domain transition and side-effect matrix
+
+| Transition | Same-DB transaction | Outbox/worker side effects | Must not happen |
+|---|---|---|---|
+| Registration verified | Mark challenge consumed and identity verified | Send welcome/next-step message | Create workspace twice |
+| Workspace provisioning → active | Organization + owner membership/role + audit | Welcome/initial setup jobs | Organization without owner |
+| Invitation accepted | Membership + role assignments + invitation accepted | Notify inviter | Membership in wrong organization |
+| Listing draft → published | Listing state + audit | Search index, cache invalidation, notification | Change occupancy or create tenancy |
+| Application approved | Application state + reviewer audit | Notify applicant | Activate tenancy automatically |
+| Tenancy pending → active | State + occupancy invariant + schedule linkage + audit | Welcome, agreement copy, billing schedule registration | Overlapping exclusive tenancy |
+| Tenancy → ended | End date/state + audit + final billing/deposit intent | Final invoice/reminders/inspection tasks | Delete historic records |
+| Rent version activated | Effective-dated version + audit | Future billing schedule refresh | Rewrite issued invoice |
+| Invoice generated | Invoice + lines + period uniqueness + audit/outbox | Email/portal notification | Duplicate period invoice |
+| Offline payment confirmed | Payment + allocations + ledger + audit + outbox | Receipt/notification | Allocate unconfirmed money |
+| Online event captured | Inbox event + payment + allocations + ledger + outbox atomically/idempotently | Receipt/notification/reconciliation | Trust redirect or duplicate webhook |
+| Refund succeeded | Verified refund + allocation/accounting compensation + ledger + audit | Notify tenant/owner | Delete original payment |
+| Deposit settled | Deposit transactions + ledger + audit | Settlement statement | Negative held balance |
+| Maintenance assigned | Assignment + audit | Notify assignee/tenant | Give unassigned staff access |
+| Organization suspended | Status/access policy + audit | Unpublish/restrict/notify as policy dictates | Delete financial or tenancy history |
+
+For external calls, persist an intent/state first, commit, call the provider, then persist the verified result. Use outbox/inbox and reconciliation to close the gap.
+
+# 10. API command and event naming conventions
+
+Use explicit commands rather than generic PATCH requests that accept arbitrary status values.
+
+Examples:
+- \`verifyPhone\`
+- \`acceptInvitation\`
+- \`transferOrganizationOwnership\`
+- \`publishListing\`
+- \`pauseListing\`
+- \`reviewApplication\`
+- \`confirmViewing\`
+- \`submitTenancyForApproval\`
+- \`activateTenancy\`
+- \`recordMoveOut\`
+- \`activateRentScheduleVersion\`
+- \`issueInvoice\`
+- \`recordOfflinePayment\`
+- \`confirmOfflinePayment\`
+- \`createPaymentAttempt\`
+- \`processVerifiedPaymentWebhook\`
+- \`allocatePayment\`
+- \`requestRefund\`
+- \`approveRefund\`
+- \`postLedgerTransaction\`
+- \`settleSecurityDeposit\`
+- \`assignMaintenanceRequest\`
+- \`resolveMaintenanceRequest\`
+- \`suspendOrganization\`
+- \`reinstateOrganization\`
+
+A public API must not accept a generic \`status\` field that lets a client jump from any state to any other state. Expose named commands with explicit validation and permission checks.
+
+Events should describe facts that have occurred (for example, \`InvoiceIssued\`, \`PaymentCaptured\`, \`TenancyActivated\`) and should be versioned if consumed asynchronously. Commands request a transition; events report a committed fact.
+
+# 11. Persistence guidance
+
+- Use explicit TypeScript string unions/discriminated unions or generated Prisma enums for persisted workflow states.
+- Do not store arbitrary user-provided status strings.
+- Keep provider raw statuses separate from internal normalized states.
+- Keep derived state (overdue, occupancy) calculated from source records or materialized projections with reconciliation.
+- Persist transition history for high-value workflows; do not rely only on current status.
+- Add optimistic version fields where concurrent edits are expected.
+- Add unique constraints and exclusion constraints for critical invariants.
+- For important state changes, update primary record, transition/audit event, and outbox record transactionally.
+- Use database date types for tenancy calendar boundaries and timestamptz for actual event timestamps.
+- Do not overload one enum with record status, approval status, payment status, and delivery status.
+
+Exact Prisma enum names, table names, indexes, transition history model, and SQL constraints are finalized in DATABASE-SCHEMA.md and DATABASE-CONSTRAINTS.md after product decisions are approved.
+
+# 12. Required tests
+
+Every transition needs:
+- Allowed transition test.
+- Forbidden transition test.
+- Missing-guard test.
+- Unauthorized actor test.
+- Wrong organization/property scope test.
+- Duplicate command/idempotency test.
+- Concurrent transition test where contention is possible.
+- Audit/outbox persistence test.
+- Side-effect failure/retry test where asynchronous work occurs.
+- Historical-record preservation test.
+
+Critical scenario matrix:
+1. Expired/consumed OTP cannot verify.
+2. Suspended account cannot create a new session or use an old one.
+3. Membership revocation blocks access immediately.
+4. Owner transfer leaves exactly one primary owner.
+5. Listing cannot publish for an ineligible unit.
+6. Application approval does not activate tenancy.
+7. Two overlapping exclusive tenancies cannot both activate, including concurrent requests.
+8. Move-out preserves all prior agreements/invoices/payments.
+9. Rent schedule update does not mutate issued invoice.
+10. Duplicate billing job creates one invoice.
+11. Invoice overdue is derived only while outstanding balance remains.
+12. Duplicate/out-of-order payment webhook does not downgrade or duplicate a captured payment.
+13. Provider timeout stays unknown until status is verified.
+14. Payment capture plus local DB failure is recoverable by idempotent replay/reconciliation.
+15. Receipt delivery failure does not reverse payment.
+16. Refund timeout is reconciled before retry.
+17. Successful refund is not deleted; ledger compensation is balanced.
+18. Concurrent allocations cannot over-settle payment or invoice.
+19. Deposit refund/deduction cannot exceed remaining held value.
+20. Journal posting cannot commit unbalanced entries.
+21. Worker crash/retry does not duplicate business effects.
+22. Support access expires and is audited.
+23. Subscription suspension does not delete rental inventory or financial history.
+
+# 13. Product decisions needed to finalize transitions
+
+| ID | Decision | Affected state machines |
+|---|---|---|
+| SM-DEC-001 | Email verification required in addition to phone OTP? | Registration/verification |
+| SM-DEC-002 | OTP TTL, attempt cap, resend cooldown, send limits | Verification |
+| SM-DEC-003 | Workspace suspended mode: blocked vs read-only | Organization |
+| SM-DEC-004 | Owner transfer dual approval/OTP/cooling-off | Ownership transfer |
+| SM-DEC-005 | Reservation/hold in MVP and expiry | Unit availability/listing |
+| SM-DEC-006 | Listing expiry, moderation, republish/revision | Listing |
+| SM-DEC-007 | Guest application and application expiry/resubmission | Application |
+| SM-DEC-008 | Viewing confirmation, slot length, cancellation/no-show | Viewing |
+| SM-DEC-009 | Half-open or inclusive tenancy date boundaries | Tenancy |
+| SM-DEC-010 | Tenancy activation prerequisites | Tenancy |
+| SM-DEC-011 | Agreement signature provider/evidence | Agreement |
+| SM-DEC-012 | Proration, billing day fallback, late fee/grace policy | Rent schedule/invoice |
+| SM-DEC-013 | Invoice credit-note and refund impact on settlement | Invoice/payment |
+| SM-DEC-014 | Offline payment confirmation/second approval | Offline payment |
+| SM-DEC-015 | Refund approval and retry policy | Refund |
+| SM-DEC-016 | Deposit deduction/dispute/settlement policy | Deposit |
+| SM-DEC-017 | Expense approval thresholds | Expense |
+| SM-DEC-018 | Maintenance SLA, close/reopen policy | Maintenance |
+| SM-DEC-019 | Subscription trial/grace/suspension/quota policy | Subscription |
+| SM-DEC-020 | Admin support elevation/break-glass policy | Platform administration |
+
+Do not block unrelated foundation work on every future decision. Do not implement an affected transition until its necessary product guard is decided.
+
+# 14. Document acceptance criteria
+
+This document is implementation-ready when:
+- Each domain has explicit persisted, derived, and independent state dimensions.
+- Valid transitions are listed; all unlisted transitions are denied.
+- Every privileged transition names actor and permission boundary.
+- Every transition with side effects identifies transactional versus asynchronous work.
+- External outcomes and unknown states are represented without false success/failure.
+- Terminal/correction behavior is defined.
+- Important transitions have concurrency/idempotency requirements.
+- Unresolved product policies remain visible.
+- State names align with Business Rules, ERD, and future schema/API documents.
+- Tests can be written directly from transition and scenario tables.
+
+# 15. Related documents and next steps
+
+- [Canonical Product Requirements](PRD.md)
+- [Documentation Completion Roadmap](DOCUMENTATION-ROADMAP.md)
+- [Business Rules](BUSINESS-RULES.md)
+- [Architecture Decision Record](ADR.md)
+- [Entity Relationship Diagram](ERD.md)
+- [Database Schema](DATABASE-SCHEMA.md)
+- [Database Migrations](DATABASE-MIGRATIONS.md)
+- [Authentication](AUTHENTICATION.md)
+- [Authorization](AUTHORIZATION.md)
+- [Financial Domain](FINANCIAL-DOMAIN.md)
+- [Payment Flows](PAYMENT-FLOWS.md)
+- [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
+
+**Next recommended document:** expand DATABASE-SCHEMA.md and create DATABASE-CONSTRAINTS.md. The state definitions and the unresolved decision table must be reconciled before finalizing database enums, check constraints, exclusion constraints, and transition-history storage.
