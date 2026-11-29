@@ -798,3 +798,450 @@ Record accepted choices in ADRs and align the query/client implementation with A
 - Test real cache-scope isolation, stale form conflict and idempotency UX.
 - Update FRONTEND-ARCHITECTURE.md, UI-ROUTES-AND-NAVIGATION.md, API contracts and related payment documents when state behavior changes.
 - If a state owner or cache policy is unclear, document the trade-off and seek an ADR decision instead of adding another state library.
+
+---
+
+# Implementation contracts — expanded specification
+
+The following sections make the preceding principles concrete enough to implement and review. They are normative defaults, not claims that the packages or providers are currently installed. Verify the repository's actual package versions before adopting version-specific APIs.
+
+## 30. Query-key factory contract
+
+All query keys must be created through feature-owned factories. Components must not hand-write ad hoc arrays for private resources.
+
+A query key must encode every input that can change the returned representation, including:
+- authenticated principal identifier;
+- active organization identifier where applicable;
+- active tenant or platform context where applicable;
+- resource identifier;
+- filters, sort order, cursor/page and relevant view options;
+- a non-secret authorization/cache epoch when permission changes can alter the response.
+
+Never place access tokens, session cookies, OTPs, raw identity documents, bank details or other secrets in query keys. Query keys may appear in devtools, logs and error reports.
+
+Example TypeScript contract:
+
+```ts
+type CacheScope = {
+  userId: string;
+  organizationId: string | null;
+  context: "public" | "organization" | "tenant" | "platform";
+  scopeEpoch: number;
+};
+
+export const queryKeys = {
+  public: {
+    listings: (filters: Record<string, unknown>) =>
+      ["public", "listings", filters] as const,
+    listing: (listingId: string) =>
+      ["public", "listing", listingId] as const,
+  },
+  private: {
+    root: (scope: CacheScope) =>
+      ["private", scope.userId, scope.organizationId,
+       scope.context, scope.scopeEpoch] as const,
+    properties: (scope: CacheScope) =>
+      [...queryKeys.private.root(scope), "properties"] as const,
+    property: (scope: CacheScope, propertyId: string) =>
+      [...queryKeys.private.properties(scope), propertyId] as const,
+    invoices: (scope: CacheScope, filters: Record<string, unknown>) =>
+      [...queryKeys.private.root(scope), "invoices", filters] as const,
+    invoice: (scope: CacheScope, invoiceId: string) =>
+      [...queryKeys.private.root(scope), "invoice", invoiceId] as const,
+  },
+} as const;
+```
+
+Implementation requirements:
+1. Normalize filter objects before using them in keys: omit undefined fields, use stable enum values, normalize dates and sort arrays where order is semantically irrelevant.
+2. Do not use mutable objects as long-lived filter state. Derive a new immutable normalized value when filters change.
+3. Distinguish list keys from detail keys and provide feature-level prefixes for invalidation.
+4. Never reuse a private key for a public response or vice versa.
+5. If an endpoint response changes based on locale, currency display mode, feature entitlement or API representation version, include the relevant non-secret dimension.
+6. Keep key factories in the feature's query module or a shared cache-contract module; avoid one enormous global key file owned by unrelated features.
+7. Add tests asserting that different users, organizations, contexts and epochs cannot collide.
+
+The sample uses `Record<string, unknown>` only to illustrate key shape. Production filters must use feature-specific typed interfaces.
+
+## 31. QueryClient lifecycle, defaults and SSR isolation
+
+### 31.1 Browser lifecycle
+
+The browser may own one QueryClient per active application runtime. It must not be created repeatedly on every render. A provider should use a stable lazy initializer or equivalent pattern supported by the installed TanStack Query version.
+
+The client QueryClient is not a cross-user persistence mechanism. It must be cleared or replaced at security-context boundaries.
+
+### 31.2 Server lifecycle
+
+A server QueryClient must be request-scoped. Never create a module-global QueryClient for authenticated or organization-scoped data: concurrent requests could otherwise share cached data.
+
+Server Components may fetch data directly through server-side application/API functions when that is the simplest ownership model. If data is dehydrated into a client query cache:
+- create the QueryClient inside the request/render boundary;
+- authorize before fetching;
+- use the same canonical query-key factory as the browser;
+- dehydrate only data the receiving principal is allowed to read;
+- do not serialize secrets or internal-only fields;
+- ensure the cache cannot be reused by another request;
+- set freshness intentionally and avoid treating a hydration timestamp as proof that the underlying record is still valid.
+
+### 31.3 Defaults are data-class-specific
+
+Do not apply one aggressive retry/stale policy to every feature. Define reviewed defaults by data class and override them at the query.
+
+| Data class | Freshness default | Retry behavior | Notes |
+|---|---|---|---|
+| Public listing/search | Short, configurable | Bounded for transient read failures | Public cache may be shared only when response is truly public |
+| Property/profile reference data | Moderate | Bounded transient retry | Scope to active organization |
+| Invoice/payment/refund detail | Conservative; revalidate after mutations | Read retry only for transient failures | Server remains authoritative |
+| Permission/capability context | Very short or explicitly refreshed | No retry for denied access | Invalidate immediately after role changes |
+| Session/security state | Explicit lifecycle | No blind retry on auth failure | Server validates every protected operation |
+| Static dictionaries | Long | Normal read retry | Version or invalidate when changed |
+
+Exact `staleTime`, `gcTime`, retry count, focus refetch and reconnect behavior are implementation decisions to validate against installed versions and API rate limits. Do not encode a guessed universal number in a shared provider.
+
+### 31.4 Retry classifier
+
+Retry only idempotent reads and only for plausibly transient failures, such as network interruption, rate limiting when a valid retry delay is provided, or selected server errors. Do not retry:
+- validation errors;
+- authentication or authorization failures;
+- not-found responses;
+- domain conflicts;
+- expired or revoked sessions;
+- malformed responses;
+- payment or refund commands;
+- any write whose outcome may already have been accepted.
+
+Honor server-provided retry timing where present, cap retries, add jitter, and stop when the component/query is no longer active or the request is cancelled.
+
+## 32. Server Component, route loader and query-cache ownership
+
+Choose one primary owner for each server representation.
+
+| Use case | Preferred owner | Hydrate into TanStack Query? |
+|---|---|---|
+| Public SEO listing detail | Server Component/server loader | Only if an interactive client subtree needs the same representation |
+| Public search filters | URL + server result; client query for interactive refetch where useful | Optional |
+| Initial owner dashboard summary | Server loader or query hydration, not both independently | Only when client mutations/refetch require it |
+| Highly interactive table | TanStack Query in client feature | Usually yes for its own client lifecycle |
+| Payment status after redirect | Server-confirmed status endpoint | Client may poll the authoritative endpoint |
+| Tenant private documents | Authorized server response/download intent | Do not hydrate file bytes or signed secrets into broad page state |
+| Permission-sensitive navigation | Server-derived capabilities | Client visibility is presentation only |
+
+Avoid duplicate requests caused by independently fetching the same resource in a Server Component and a client query with unrelated keys. If the server owns the initial data, either keep it server-owned or dehydrate it using the exact same key and compatible freshness metadata.
+
+A Client Component must not be made the only enforcement point for access. Route handlers and server application services independently authorize every request.
+
+## 33. Security-context transitions and cache epoch
+
+Define a security context as the tuple:
+
+`(principal, context type, organization, tenant scope, platform scope, permission epoch)`
+
+A context transition occurs on:
+- login or logout;
+- account switch;
+- organization switch;
+- tenant portal entry/exit or tenant identity change;
+- platform administration entry/exit;
+- membership removal or role/permission change;
+- account suspension, session revocation or security incident;
+- any server response indicating that the active context is no longer valid.
+
+Required transition procedure:
+1. Stop or cancel in-flight private queries for the old scope.
+2. Prevent old-scope components from rendering as if they were still active.
+3. Clear or replace private query cache and client-only stores.
+4. Reset feature-local selections, drafts and cached capability data according to the UX policy.
+5. Obtain the new context from a trusted server endpoint.
+6. Render the new scope only after it is validated.
+7. Refetch authorized data under the new scope.
+8. Record the transition for security diagnostics without logging session secrets.
+
+A cache epoch is a client cache-partitioning aid, not an authorization token. The backend must derive identity and scope from the authenticated session and enforce membership/permissions on every protected request.
+
+### 33.1 Cross-tab coordination
+
+If cross-tab synchronization is implemented, use a non-secret event such as `SESSION_INVALIDATED` or `ACTIVE_CONTEXT_CHANGED`. Broadcast only the minimum event type and a monotonic context version; never broadcast cookies, tokens, OTPs, document data or financial payloads.
+
+Each tab must independently ask the server to validate its session/context. A broadcast is a prompt to revalidate, not proof of identity or authorization. Provide a safe fallback for browsers/environments without the selected messaging primitive.
+
+## 34. Mutation contract and operation lifecycle
+
+Every mutation must define:
+- command name and feature owner;
+- authenticated principal and server-authorized scope;
+- request schema and response schema;
+- whether the operation is idempotent;
+- idempotency-key lifecycle if required;
+- expected current state/version where concurrency matters;
+- possible domain conflicts;
+- unknown-outcome behavior;
+- invalidation targets;
+- user-visible pending, success, failure and unknown states.
+
+A standard mutation lifecycle is:
+
+```text
+idle
+  -> validating
+  -> submitting
+  -> confirmed
+       -> invalidate/refetch authoritative reads
+  -> rejected
+       -> show safe domain/validation feedback
+  -> outcome_unknown
+       -> preserve operation identity
+       -> query operation status or safely retry same command/key
+       -> confirmed | rejected | manual_review
+```
+
+A network timeout does not prove that the server failed to commit. The UI must not turn `outcome_unknown` into a fresh operation with a new idempotency key.
+
+### 34.1 Idempotency-key ownership
+
+For a critical command, generate one key when the user intentionally starts the operation. Retain it across retries of that same logical operation. Do not generate a new key for each HTTP retry.
+
+The key must be:
+- unique enough for the server's documented scope;
+- associated with a stable request fingerprint on the server;
+- retained while the outcome is unknown;
+- discarded only after a terminal result or an explicit user decision to start a genuinely new operation.
+
+The server is responsible for deduplication, authorization, request-fingerprint comparison and durable result retrieval. A frontend key alone provides no safety.
+
+For a user intentionally changing the command payload after a rejection, start a new logical operation with a new key. Do not reuse a key with a different payload.
+
+## 35. Invalidation matrix
+
+Invalidate narrowly but completely. The backend response is authoritative; invalidation is a synchronization instruction, not a financial calculation.
+
+| Confirmed command | Invalidate/refetch |
+|---|---|
+| Property created/updated | Property list, property detail, relevant dashboard summaries |
+| Unit occupancy/availability changed | Unit detail, availability, affected listing detail/search projections |
+| Listing published/unpublished | Owner listing views, public listing detail/search, saved-listing availability where applicable |
+| Application submitted/withdrawn | Applicant's application, owner application queue, listing application counts/status |
+| Viewing scheduled/cancelled | Relevant application, viewing calendar, owner and tenant schedule views |
+| Tenancy activated/ended | Tenancy detail/list, unit occupancy, availability/listings, rent schedule and dashboard summaries |
+| Invoice generated/adjusted | Invoice list/detail, rent schedule and financial summaries |
+| Payment confirmed/allocated | Payment detail, invoice balances, receipt, allocation history and financial summaries |
+| Refund confirmed | Refund detail, payment/refund history, affected invoice/tenant balance and financial summaries |
+| Deposit movement confirmed | Deposit ledger/detail and tenant/owner summaries |
+| Role or membership changed | Capability context, navigation, scoped lists and all affected private cache |
+| Organization switched | Entire previous organization-scoped cache; load new scope from server |
+| Logout/session revoked | All private cache and client stores |
+
+If a mutation affects multiple derived views, centralize the invalidation list in the feature mutation module and cover it with tests. Do not invalidate the entire cache for every ordinary edit unless the security context changed.
+
+## 36. Optimistic update eligibility
+
+An optimistic update is permitted only if all conditions are true:
+1. The action is low risk and reversible.
+2. The client can deterministically predict the resulting presentation.
+3. The server exposes a clear conflict/version contract.
+4. A rollback restores the previous representation without losing newer concurrent changes.
+5. The feature has tests for concurrent edits, cancellation and rollback.
+6. No money, legal status, identity, access control or inventory commitment is being asserted.
+
+Potential candidates after review: dismissing a local informational banner, changing a personal UI preference, or reordering a private non-authoritative view.
+
+Not eligible:
+- invoice totals or paid/due status;
+- payment, refund or settlement success;
+- deposit balance or ledger entries;
+- rent schedule or arrears;
+- unit availability or tenancy activation;
+- application acceptance/rejection;
+- agreement execution/signature;
+- membership role or permission;
+- document verification or moderation outcome.
+
+For non-eligible actions, show a pending state and then render the authoritative response. If the result is unknown, show that explicitly and provide a status-resolution path.
+
+## 37. Payment and other critical-operation UI state
+
+Payment screens must distinguish:
+- `not_started`: no operation exists;
+- `creating_order`: server is creating/retrieving the provider order;
+- `awaiting_customer`: checkout or payment action is in progress;
+- `verification_pending`: browser returned, but server confirmation is not yet available;
+- `processing`: provider event received or server reconciliation is underway;
+- `confirmed`: server has verified and persisted the payment;
+- `failed`: server has authoritative failure evidence;
+- `outcome_unknown`: connection/provider response does not establish the result;
+- `manual_review`: automated resolution is exhausted or a discrepancy needs review.
+
+Rules:
+- Never show a success receipt from a browser redirect or client callback alone.
+- Never infer payment failure from a closed checkout window or client timeout.
+- Never start another charge while the prior operation is unknown.
+- Poll only a server-owned operation/status endpoint, with bounded backoff and a maximum duration.
+- Stop polling on a terminal state, component teardown, logout or scope change.
+- On timeout, preserve the operation reference and offer a safe refresh/status check; do not instruct the tenant to pay again.
+- Display receipt/paid balance only after server confirmation.
+- Do not expose provider secrets, webhook payloads or internal reconciliation details to the browser.
+
+The same pattern applies to refunds, agreement signing and other externally processed commands: browser completion is not equivalent to durable business confirmation.
+
+## 38. Form draft and server-version conflict contract
+
+Forms own unsaved user input; query cache owns the last fetched server representation. Do not continuously overwrite a dirty form when background refetches occur.
+
+Each editable resource should expose a server version, revision or `updatedAt` value suitable for optimistic concurrency. On submit, include the expected version if the API contract supports it.
+
+On conflict:
+1. Preserve the user's current draft.
+2. Fetch the latest authorized server representation.
+3. Explain that the record changed elsewhere.
+4. Show changed fields or a safe comparison when useful.
+5. Let the user reload, merge or explicitly resubmit.
+6. Never silently overwrite the other user's update.
+
+On successful save, replace/reset the draft from the canonical server response. On validation failure, map field errors to the form and preserve other valid input. On session expiration, do not silently submit the same command after reauthentication; require a deliberate user confirmation when the operation's outcome is not known.
+
+Forms containing sensitive tenant or financial data must not be persisted to localStorage/sessionStorage by default. Define an explicit, reviewed recovery policy before offering draft persistence.
+
+## 39. URL state contract
+
+The URL is the source of truth for shareable, navigable view state:
+- search query;
+- filters;
+- sort key and direction;
+- page/cursor;
+- selected tab when it changes the represented resource;
+- non-sensitive date range or view mode.
+
+Rules:
+1. Parse and validate URL parameters at the route boundary.
+2. Reject or normalize unsupported enum values, malformed dates and invalid page sizes.
+3. Use canonical serialization so equivalent filters do not produce unnecessary distinct cache entries.
+4. Keep secrets, session state, OTPs, private document identifiers and sensitive personal data out of URLs.
+5. Use cursor pagination for mutable, large result sets when the API supports it; do not assume page offsets are stable under concurrent inserts.
+6. Reset cursor/page when a filter or sort change makes the current cursor invalid.
+7. Use browser history intentionally: user-driven filter changes may push; high-frequency debounced text edits may replace until committed.
+
+## 40. Redux Toolkit decision and boundary
+
+Redux Toolkit is optional. It is not the default location for server data, form state, URL state or every shared boolean.
+
+Approve a Redux slice only when:
+- state is genuinely client-owned;
+- it is shared across distant parts of the application;
+- React Context/composition would be materially awkward;
+- it has a clear reset and security-scope lifecycle;
+- it does not duplicate TanStack Query data.
+
+Possible future candidates include a complex multi-step local UI workflow or a cross-page non-sensitive workspace interaction draft. Each candidate requires a short ADR stating ownership, persistence, reset behavior and why simpler state is insufficient.
+
+Prohibited uses:
+- copying API entities into Redux as a second server cache;
+- storing session tokens or credentials;
+- storing authoritative payment/invoice/ledger values;
+- using Redux as a substitute for URL filters;
+- keeping old organization data after a workspace switch.
+
+If no approved use case exists, do not install or configure Redux solely because it appears in a proposed stack.
+
+## 41. Polling, realtime and stale-state policy
+
+Use polling only when a user-visible workflow needs eventual status updates and no approved push mechanism exists. Every polling query must define:
+- server endpoint and authorization scope;
+- initial delay and bounded backoff;
+- maximum polling duration;
+- terminal states;
+- behavior when the tab is hidden;
+- cancellation on route change, logout or context switch;
+- fallback action after timeout.
+
+Polling must not become a substitute for webhook processing, reconciliation or durable jobs. The browser reads the server's current state; it does not process provider events.
+
+If SSE/WebSocket is introduced later, messages are invalidation hints unless the API contract explicitly defines a safe versioned projection. Reconnect must reauthorize and recover missed events through a canonical fetch. Never assume a persistent socket survives a session or organization change.
+
+## 42. Cache persistence and offline behavior
+
+Default policy: do not persist private TanStack Query cache, Redux state or sensitive form drafts to browser storage.
+
+If offline support is later approved:
+- persist only explicitly allowlisted, non-sensitive data;
+- partition by principal and organization;
+- encrypt only with a threat model that explains key custody (client-side encryption does not protect data from a compromised active browser);
+- expire and purge on logout, account switch, organization switch and revocation;
+- never queue payment, refund, permission or tenancy lifecycle commands for blind background replay;
+- show stale/offline status clearly;
+- revalidate authorization and resource version before applying any queued low-risk command.
+
+A service worker must not cache authenticated API responses or private documents by default.
+
+## 43. Error and status representation
+
+Map API errors to stable frontend categories rather than matching human-readable message strings.
+
+| Category | UI behavior | Retry |
+|---|---|---|
+| Validation | Field/form feedback | After user correction |
+| Unauthenticated/session expired | Revalidate or sign in | Never replay a critical command automatically |
+| Forbidden | Access-denied state; refresh capabilities if appropriate | No automatic retry |
+| Not found | Not-found state | No |
+| Domain conflict/stale version | Preserve draft and offer conflict resolution | Only after user resolution |
+| Rate limited | Explain wait; honor retry timing | Bounded for safe reads |
+| Transient read failure | Retry or show recoverable error | Bounded |
+| Mutation outcome unknown | Preserve operation identity and resolve status | Same key only where API supports it |
+| Internal failure | Safe generic message and correlation reference | Only according to operation contract |
+
+Do not expose stack traces, SQL details, provider secrets, internal authorization policy or other tenants' identifiers in user-facing messages.
+
+## 44. Required state-management test matrix
+
+At minimum, automate the following:
+- Two users requesting the same resource ID never share private cache entries.
+- Switching organizations cancels old requests and prevents old data from flashing in the new workspace.
+- A role downgrade invalidates capability/navigation state and server requests still reject forbidden actions.
+- A late response from an old context cannot repopulate the active private cache.
+- Logout in one tab causes other tabs to revalidate and clear private state.
+- A server render for one user cannot hydrate another user's private query data.
+- Equivalent normalized filters produce equivalent keys.
+- Filter changes reset an invalid cursor.
+- A query retry classifier does not retry authorization, validation or domain-conflict errors.
+- A payment timeout preserves the original operation key and does not create a second charge.
+- A browser redirect cannot render payment success before server confirmation.
+- Polling stops after terminal state, timeout, logout and unmount.
+- A refund timeout remains outcome-unknown until authoritative status is obtained.
+- A form background refetch does not overwrite dirty fields.
+- A stale-version response preserves the user's draft.
+- A failed eligible optimistic update rolls back without erasing a newer concurrent update.
+- Private cache is not restored from browser persistence.
+- No token, OTP, private document payload or sensitive personal data appears in query keys, URLs or telemetry.
+
+## 45. Implementation sequence
+
+1. Inspect actual package versions and existing root providers; record current state before changing dependencies.
+2. Define typed API response/error contracts and the authenticated server context endpoint.
+3. Implement a request-scoped server data-access pattern and stable browser QueryClient provider.
+4. Add feature-owned query-key factories and typed query/mutation modules.
+5. Implement session/context transition handling and private cache reset.
+6. Add URL parsing/serialization for marketplace and workspace list screens.
+7. Implement form version/conflict behavior.
+8. Implement critical-operation state machines for payment/refund and other asynchronous commands.
+9. Add scoped invalidation and polling policies.
+10. Add the test matrix before enabling broad use across features.
+11. Add Redux Toolkit only if an approved ADR identifies a client-only use case.
+12. Verify alignment with API contracts, authentication, authorization, payments, worker and incident runbooks.
+
+Do not perform a broad state-library migration as part of a documentation-only change. Implement incrementally behind feature boundaries and measure request volume, stale-data incidents and cache correctness.
+
+## 46. Implementation review checklist
+
+A pull request introducing or changing state behavior must answer:
+- Who owns this state: server, URL, form, local component, context or Redux?
+- What is the canonical source of truth?
+- What exact scope is represented in the query key?
+- What invalidates this value?
+- Can an old request complete after a context switch?
+- Is the operation idempotent, and who owns its key?
+- What does the UI show when the result is unknown?
+- Does this action alter money, legal status, identity, permissions or inventory?
+- Can a dirty form be overwritten by a refetch?
+- Does the behavior work across tabs, reloads and back/forward navigation?
+- Which automated test proves isolation and recovery?
+
+A change is not complete merely because the happy-path screen renders. It must preserve scope isolation, authoritative server state and safe recovery under retries, concurrency and uncertain network outcomes.
