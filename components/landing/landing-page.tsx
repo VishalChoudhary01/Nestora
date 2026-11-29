@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "motion/react";
 import { NestoraMark } from "@/components/brand/nestora-mark";
 
@@ -21,12 +21,12 @@ const faqs = [
   ["Is Nestora available today?","Nestora is currently in development. This page describes the product direction; availability and plans will be announced when ready."]
 ];
 
-function Reveal({children,className="",delay=0}:{children:React.ReactNode;className?:string;delay?:number}) {
+function Reveal({children,className="",delay=0}:{children:ReactNode;className?:string;delay?:number}) {
   const reduce=useReducedMotion();
   return <motion.div className={className} initial={reduce?false:{opacity:0,y:22}} whileInView={{opacity:1,y:0}} viewport={{once:true,amount:.14}} transition={{duration:reduce?0:.62,delay,ease:[.22,1,.36,1]}}>{children}</motion.div>;
 }
-function Eyebrow({children}:{children:React.ReactNode}) { return <p className="eyebrow"><i />{children}</p>; }
-function Heading({eyebrow,title,description,center=false}:{eyebrow:string;title:React.ReactNode;description?:string;center?:boolean}) {
+function Eyebrow({children}:{children:ReactNode}) { return <p className="eyebrow"><i />{children}</p>; }
+function Heading({eyebrow,title,description,center=false}:{eyebrow:string;title:ReactNode;description?:string;center?:boolean}) {
  return <div className={"section-heading"+(center?" section-heading--center":"")}><Eyebrow>{eyebrow}</Eyebrow><h2>{title}</h2>{description&&<p>{description}</p>}</div>;
 }
 function DashboardPreview() {
