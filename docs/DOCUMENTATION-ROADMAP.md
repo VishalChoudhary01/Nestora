@@ -91,7 +91,7 @@ These documents contain decisions that can materially change the database, autho
 |---|---|---|
 | `FRONTEND-ARCHITECTURE.md` | New | App Router route groups, server/client component rules, feature modules, data fetching, TanStack Query, form validation, providers, UI primitives, error/loading/empty states, and permission-aware rendering |
 | `FOLDER-STRUCTURE.md` | Expand existing | Exact folders, ownership boundaries, naming, barrel export rules, import restrictions, test co-location, API route placement, and worker/package boundaries |
-| `UI-ROUTES-AND-NAVIGATION.md` | New | Public, auth, owner, staff, tenant, and platform-admin route map; layouts, navigation, access rules, and redirect behavior |
+| `UI-ROUTES-AND-NAVIGATION.md` | Authored on `docs/architecture-baseline` | Canonical public/auth/workspace/tenant/platform route inventory, shared permission-aware workspace navigation, access/redirect rules, breadcrumbs, responsive behavior, SEO and route tests |
 | `FRONTEND-STATE-MANAGEMENT.md` | New | Server state vs URL state vs form state vs local UI state; TanStack Query cache keys/invalidation; Redux Toolkit criteria; optimistic updates and rollback |
 | `ERROR-HANDLING.md` | New | API error taxonomy, domain errors, form errors, retryable/non-retryable classification, user-facing messages, request IDs, and error boundaries |
 
@@ -289,7 +289,7 @@ Do not write every document in arbitrary order. Later documents depend on earlie
 | 3 | Expand `BACKEND-ARCHITECTURE.md`, `API-CONTRACTS.md`; create `API-ROUTES.md` | Define module ownership, request contracts, permissions, and route behavior |
 | 4 | Expand `AUTHENTICATION.md`; create `VERIFICATION-FLOWS.md`, `ROLE-PERMISSIONS-MATRIX.md`, and `ADMIN-GOVERNANCE.md` | Document identity proof, platform/org role boundaries, and privileged administration; completed as documentation, with policy decisions still open |
 | 5 | Create `PAYMENT-INTEGRATION.md`, `PAYMENT-RESILIENCE-AND-RECOVERY.md`, `WEBHOOKS-AND-IDEMPOTENCY.md`; expand financial/payment docs | Financial correctness must be designed before gateway integration |
-| 6 | Create `FRONTEND-ARCHITECTURE.md`, `UI-ROUTES-AND-NAVIGATION.md`, `FRONTEND-STATE-MANAGEMENT.md`; expand folder structure | Build UI against stable API, states, and permission definitions |
+| 6 | Create `FRONTEND-ARCHITECTURE.md`, `UI-ROUTES-AND-NAVIGATION.md`, `FRONTEND-STATE-MANAGEMENT.md`; expand folder structure | Build UI against stable API, states, and permission definitions (architecture and route map authored; state-management spec remains) |
 | 7 | Create `BACKGROUND-JOBS.md`, `FILE-STORAGE.md`, `NOTIFICATIONS.md`, `ERROR-HANDLING.md` | Specify integrations and asynchronous reliability |
 | 8 | Expand `TESTING.md`, `DEPLOYMENT.md`; create observability, backup/recovery, runbooks | Define production release readiness and recovery |
 | 9 | P2 product documents | Add later capabilities after core lifecycle decisions are stable |
@@ -364,7 +364,7 @@ These documents are specifications, not implemented functionality. Reconcile the
 
 Frontend documentation sequence:
 1. `FRONTEND-ARCHITECTURE.md` — authored on this branch; defines App Router topology, Server/Client Component boundaries, feature ownership, API integration, caching, security, accessibility, performance and test gates.
-2. `UI-ROUTES-AND-NAVIGATION.md` — next; define canonical public/auth/workspace/tenant/admin route inventory, layouts, redirects, navigation groups, direct-link behavior and permission requirements.
-3. `FRONTEND-STATE-MANAGEMENT.md` — define TanStack Query cache keys/invalidation, server-state hydration, forms, URL state, local state, Redux Toolkit criteria, optimistic updates and session/workspace cache isolation.
+2. `UI-ROUTES-AND-NAVIGATION.md` — authored on this branch; defines canonical public/auth/workspace/tenant/platform route inventory, capability-driven navigation, direct-link authorization, redirects, responsive behavior, SEO and route tests.
+3. `FRONTEND-STATE-MANAGEMENT.md` — next; define TanStack Query cache keys/invalidation, server-state hydration, forms, URL state, local state, Redux Toolkit criteria, optimistic updates and session/workspace cache isolation.
 
 Keep the frontend dependent on documented API contracts; never move business or financial authority into the browser.
