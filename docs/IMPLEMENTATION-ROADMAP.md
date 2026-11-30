@@ -479,8 +479,11 @@ Before enabling any legally covered e-commerce grievance workflow:
 - implement immutable receipt evidence and the counsel-approved 48-hour / one-calendar-month policy;
 - keep statutory clocks independent of internal support SLA and ticket state;
 - implement recorded-complaint copy and NCH convergence from 1 January 2027 where the amended Rules apply;
-- implement seller-side routing, redressal authority, monitoring, evidence, retention and restore controls;
-- pass exact boundary, effective-date, authorization, failure and audit tests; and
+- implement seller-side routing, separate Rule 6(4)(b) officer/receipt/deadline ownership, redressal authority, monitoring, evidence, retention and restore controls;
+- obtain a separate counsel decision on whether each Nestora content service/entity is an intermediary under the IT Rules;
+- where covered, implement Rule 3(2)(a)(i) 24-hour acknowledgement/seven-day resolution, the limited 36-hour Rule 3(1)(b) removal path with exclusions, and the specified two-hour Rule 3(2)(b) remove/disable action as distinct clock instances;
+- staff and rehearse urgent intake, officer coverage, moderation authority and evidence capture for the approved channels;
+- pass exact boundary, eligibility/exclusion, effective-date, authorization, failure and audit tests; and
 - rehearse and approve the 1 January 2027 commencement cutover.
 
 See `STATUTORY-GRIEVANCE-AND-REGULATORY-DEADLINE-CONTROLS.md`. This gate does not presume Nestora is covered. AUD-005 remains open until Legal and operational implementation evidence are approved.
