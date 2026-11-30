@@ -1483,6 +1483,14 @@ The following is the minimum relationship/index baseline; the exact SQL is owned
 | maintenance_requests | properties + optional unit/tenancy/assignee | Same organization; coherent property/unit/tenancy |
 | notification_deliveries | notifications/users | Recipient identity consistent |
 | subscription records | organizations + plans | Subscription billing separated from tenant rent |
+| support_messages | support_tickets + user/platform actor | Same case; visibility-specific projection |
+| support_case_events | support_tickets + actor | Append-only, unique per-case sequence |
+| support_assignments | support_tickets + platform grants | At most one active assignment per case |
+| support_tasks | support_tickets + platform grants | Internal-only, case-scoped |
+| support_case_evidence | support_tickets + optional support_messages + storage | Same case, private, scanned, retention/hold checked |
+| support_case_*_links | support_tickets + typed organization resource | Same organization; link grants no target access |
+| support_sla_instances/events | support_tickets + policy versions | Internal clock only; append-only events |
+| support_statutory_grievances/clock_events | support_tickets + legal applicability evidence | Conditional; separate statutory clock |
 | support_access_grants | support tickets + platform grants + organization | Case-scoped and time-bound |
 
 Always index FK columns used in joins/authorization queries. Add composite indexes beginning with `organization_id` for common organization-scoped access paths. Do not add indexes speculatively to every column; verify representative plans and write amplification.
