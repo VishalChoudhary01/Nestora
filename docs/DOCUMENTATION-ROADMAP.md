@@ -29,6 +29,7 @@ The following files were found in `docs/` on the documentation branch.
 | `AUTHORIZATION.md` | Expanded policy evaluation and resource-scope model | Keep aligned with role matrix and implementation |
 | `PAYMENT-INTEGRATION.md` | Authored | Razorpay adapter boundary, order creation, checkout verification, webhook inbox, finalization, refunds, settlement, security, and launch gates |
 | `FINANCIAL-DOMAIN.md` | Expanded on `docs/architecture-baseline` | 29-section financial/accounting contract: money/currency/rounding, rent schedules and immutable invoices, derived receivables, payment attempts/collections/allocations, offline records, refunds/chargebacks, deposit liability, expenses, chart-of-accounts boundaries, illustrative balanced journals, gateway clearing/settlement, reconciliation exceptions, financial authorization, concurrency/idempotency, reporting, retention, SaaS billing separation, test contract and explicit Finance/Accounting decision register. Journal examples are illustrative pending qualified approval. |
+| `SAAS-SUBSCRIPTIONS.md` | Authored on `docs/architecture-baseline` | 30-section M9 contract: plan catalogue/versioning, immutable terms, entitlement model, usage metering and concurrent quota reservation, subscription lifecycle, renewal/dunning, checkout/provider ambiguity, invoices/payments/refunds, upgrade/downgrade/cancellation, suspension, platform finance/accounting, API/use cases, schema refinements, jobs, reports, edge cases, tests, security and 20 approval-gated product/finance/legal decisions. No commercial prices, quota values, tax rates or trial/grace durations invented. |
 | `PAYMENT-OPERATIONS-AND-FINANCE-RUNBOOK.md` | Authored on `docs/architecture-baseline` | Human finance-operations procedure covering daily/weekly/month-end controls, provider and bank imports, exact-identity matching, unapplied funds, offline confirmation evidence, duplicate-capture investigations, refund approvals, disputes, settlement and ledger exceptions, emergency suspension, audit evidence, case templates and production rehearsal gates. Operational thresholds/accounting policy remain approval-gated. |
 | `SECURITY.md` | Expanded on `docs/architecture-baseline` | Threat model/trust boundaries, identity/session, tenant isolation, API/XSS/CSRF/SSRF, private files, payment/webhook, database, secrets/KMS, infrastructure, secure SDLC, abuse controls, monitoring, privacy, incident response, test strategy and production release gates |
 | `TESTING.md` | Expanded on `docs/architecture-baseline` | 47-section test strategy: domain/application/component/API, PostgreSQL/Prisma, tenant isolation, payment/ledger, worker/webhook, concurrency, failure injection, E2E, frontend cache, accessibility, mutation testing, CI tiers, test platform readiness and ownership |
@@ -129,7 +130,7 @@ These documents contain decisions that can materially change the database, autho
 
 ## Priority P2 — Later product and platform capabilities
 
-- `SAAS-SUBSCRIPTIONS.md`: plan lifecycle, entitlements, quotas, subscription invoices and payments, grace periods, upgrade/downgrade, cancellation.
+- `SAAS-SUBSCRIPTIONS.md` — authored on `docs/architecture-baseline`: immutable plan versions, server-side entitlements, usage metering/quotas, subscription lifecycle, renewal/payment/refund, upgrade/downgrade, cancellation/suspension, platform finance, audit, testing and approval-gated commercial/tax decisions.
 - `REPORTING-AND-ANALYTICS.md`: metric definitions, aggregation, accounting dates, export permissions, and reporting performance.
 - `MOBILE-APP-ARCHITECTURE.md`: future Expo/React Native client, API reuse, secure session storage, deep links, push notifications, and offline behavior.
 - `LOCALIZATION-AND-I18N.md`: language catalog, translation workflow, locale formats, currency/date display, and fallback behavior.
@@ -536,6 +537,16 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - The document explicitly distinguishes the proposed target architecture from the inspected root-level Next.js repository. It does not claim that Prisma, Redis, workers, provider integrations, or the proposed module folders are already implemented.
 - Cross-document reconciliation work is now recorded in `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `API-ROUTES.md`, `API-CONTRACTS.md`, `AUTHORIZATION.md`, `ROLE-PERMISSIONS-MATRIX.md`, `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, and `API-BUSINESS-LOGIC.md`. The milestone traceability expansion is now recorded in `IMPLEMENTATION-ROADMAP.md` Section 11. The next documentation task should be selected from the remaining documentation inventory after reviewing the actual README and roadmap; do not create a duplicate implementation plan.
 
+
+
+
+### SaaS subscriptions and entitlements specification progress
+
+- Authored `SAAS-SUBSCRIPTIONS.md` for M9, grounded in BR-SUB-001..005, STATE-MACHINES §8.5, the existing subscription API routes/permissions, first-pass subscription schema and ADMIN-GOVERNANCE/FINANCIAL-DOMAIN boundaries.
+- Defined immutable plan versions, server-side entitlement decisions, usage event deduplication, concurrency-safe quota reservation, subscription lifecycle, billing periods, immutable invoices, provider checkout/renewal, unknown-outcome recovery, refunds/credits, scheduled changes, cancellation, suspension, platform finance, accounting, reports, test contracts and release prohibitions.
+- Recorded 20 explicit Product/Finance/Engineering/Security/Legal/Tax decision gates. Plan names, prices, quotas, trial/grace durations, tax rates, retries and cancellation rights remain intentionally unselected.
+- Identified schema refinements for immutable plan-version references, version-bound entitlements, subscription-specific payment intent identity, usage metering/reservations and subscription invoice items. These are proposed changes, not applied migrations.
+- Indexed the document in README and removed it from the un-authored P2 backlog. No code, provider, schema migration or live billing capability was implemented.
 
 ### Implementation roadmap execution-matrix expansion
 
