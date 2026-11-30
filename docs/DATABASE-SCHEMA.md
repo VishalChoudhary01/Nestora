@@ -878,6 +878,8 @@ Do not mechanically add `updated_at` to immutable or append-only tables. Audit e
 
 **Indexes and constraints:** primary key; unique normalized email and canonical phone according to the pending-registration reservation policy; status/created_at index. Do not unique-index unnormalized display email as an alternative policy.
 
+**Localization preference proposal:** user-level `preferred_locale` (validated BCP 47 tag from the product-supported allow-list) may be added to `users` or a dedicated user-preferences record after Product/Engineering confirms ownership and default/fallback behavior. An organization `default_communication_locale` is a separate optional proposal and must not be conflated with the existing `currency` or `timezone` columns. This document does not apply a migration or select the final persistence shape; see `LOCALIZATION-AND-I18N.md`.
+
 ### `credentials`
 
 | Column | Type | Null/default | Contract |
