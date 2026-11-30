@@ -33,7 +33,7 @@ For a covered e-commerce entity, the original Rule 4 provides, among other thing
 - Rule 4(5): ensure the grievance officer acknowledges receipt of a consumer complaint within 48 hours and redresses it within one month from the date of receipt.
 - Rule 4(7): under the original text, make best efforts to become a partner in the National Consumer Helpline convergence process.
 - Rule 5(3)(b): a marketplace e-commerce entity must provide a ticket number for each complaint through which the consumer can track status.
-- Rule 6(4)(b): a seller offering goods/services through a marketplace has its own seller-side grievance-officer requirement in the circumstances described by that Rule; counsel must classify the landlord/service-provider population and applicability.
+- Rule 6(4)(b): a seller offering goods/services through a marketplace must appoint its own grievance officer and ensure that officer acknowledges each consumer complaint within 48 hours and redresses it within one month from the date of receipt. This is a separate seller-side obligation; counsel must classify each landlord/service-provider population, the seller's own legal entity and receipt channel, and any applicable personal-capacity exclusion.
 
 ### 2.2 Consumer Protection (E-Commerce) (Amendment) Rules, 2026 — future-effective baseline
 
@@ -46,6 +46,8 @@ From 1 January 2027, the amended Rule 4 text:
 - replaces the best-efforts wording in Rule 4(7) with a requirement that every e-commerce entity become a partner in the National Consumer Helpline convergence process.
 
 The 2026 amendment also introduces further marketplace/product disclosure and dark-pattern obligations outside the primary scope of this deadline-control document. Legal must assess those obligations in the broader marketplace release review.
+
+**Entity-versus-seller distinction:** the 2026 Gazette substitutes Rule 4(5) for the e-commerce entity's grievance officer and changes Rule 6(5), but does not expressly amend seller-side Rule 6(4)(b). The text therefore does not expressly extend Rule 4(5)'s new recorded-copy wording to the separate seller officer under Rule 6(4)(b). Do not automatically apply or exclude that copy duty for seller records; obtain a written counsel interpretation of the consolidated Rules and record the result by obligated entity and rule.
 
 ### 2.3 Effective-date rule
 
@@ -96,7 +98,7 @@ For each scoped combination, the legal decision must be one of:
 
 ### 3.3 Supplier and seller-side review
 
-For every marketplace category, Legal must determine whether a landlord, property owner, property manager, broker, agent or other supplier is a seller/service provider for the applicable Rule and whether the individual-person exclusion or other facts change the result. Where seller-side duties apply, Nestora’s platform duties and the seller’s own duties remain distinct. Do not promise a consumer that Nestora has redressed a seller’s obligation merely because the seller was contacted.
+For every marketplace category, Legal must determine whether a landlord, property owner, property manager, broker, agent or other supplier is a seller/service provider for the applicable Rule and whether the individual-person exclusion or other facts change the result. Where Rule 6(4)(b) applies, that seller must appoint its own grievance officer and meet its own 48-hour acknowledgement and one-month redressal duties. Track the seller's legal entity, officer, receipt trigger, due dates and outcome separately from Nestora's e-commerce-entity duties under Rule 4(4)–(5). A platform receipt and a seller receipt may be different legal events: preserve both and do not assume that forwarding to the seller starts, resets or satisfies either clock without counsel-approved receipt rules. Do not promise a consumer that Nestora has redressed a seller’s obligation merely because the seller was contacted.
 
 ## 4. Complaint classification and intake trigger
 
@@ -139,7 +141,8 @@ Persist separately:
 - `ingested_at`: timestamp when Nestora’s system durably records the intake;
 - `recorded_by_officer_at`: time the grievance officer records or adopts the complaint, if distinct;
 - `source_timezone` and source reference/evidence; and
-- `receipt_basis_key` plus the policy/legal decision defining the receipt trigger.
+- `receipt_basis_key` plus the policy/legal decision defining the receipt trigger;
+- `obligation_subject_kind` (for example, `e_commerce_entity` or `marketplace_seller`), `obligation_rule_key` (for example, Rule 4(4)–(5) or Rule 6(4)(b)) and the legal entity whose duty is being tracked.
 
 If the channel is temporarily unavailable or intake is captured outside the system, an approved manual continuity procedure must preserve the original receipt evidence and back-enter it without replacing the original timestamp. A delayed data entry must never reset the clock.
 
@@ -151,8 +154,10 @@ For forwarded National Consumer Helpline or regulator complaints, Legal must det
 
 For an applicable E-Commerce Rules grievance, the documented statutory periods are:
 
-- acknowledgement: within 48 hours of receipt; and
-- redressal: within one month from the date of receipt.
+- e-commerce entity: Rule 4(4)–(5) requires its appointed grievance officer to acknowledge within 48 hours and redress within one month from the date of receipt;
+- marketplace seller: Rule 6(4)(b) separately requires the seller to appoint its own grievance officer, acknowledge within 48 hours and redress within one month from the date of receipt.
+
+These are separate obligations and may require separate statutory records, legal entities, officers, receipt timestamps and deadline calculations. Do not collapse them into one Nestora-wide clock or copy one party's receipt time to the other.
 
 The exact calculation convention, time boundary, applicable entity timezone, commencement treatment and any interpretation of “date of receipt” must be approved by counsel and stored in a versioned rule policy. Do not convert one calendar month into 30 days or a fixed number of seconds.
 
@@ -164,6 +169,9 @@ The configuration must support, at minimum:
 |---|---|---|
 | `instrument_key` | `consumer_protection_ecommerce_rules` | Legal |
 | `instrument_version` | Original 2020 text or 2026 amended text | Legal |
+| `obligation_subject_kind` | `e_commerce_entity` or `marketplace_seller`, as counsel classifies | Legal |
+| `obligation_rule_key` | Rule 4(4)–(5), Rule 6(4)(b), or another specifically applicable provision | Legal |
+| `obligated_legal_entity_reference` | Legal entity whose own duty is being tracked | Legal |
 | `effective_from` | 23 July 2020 or 1 January 2027 as applicable | Verify Gazette |
 | `effective_to` | Day before superseding policy, if any | Legal |
 | `acknowledgement_period_kind` | `elapsed_hours` | Legal |
@@ -173,7 +181,8 @@ The configuration must support, at minimum:
 | `calendar_timezone` | Counsel-approved zone for the entity/receipt channel | Legal |
 | `deadline_boundary_rule` | Versioned rule for exact due instant and inclusive/exclusive boundary | Legal |
 | `receipt_trigger_key` | Counsel-approved channel-specific event | Legal |
-| `required_ack_evidence` | Officer acknowledgement; recorded-complaint copy from 1 Jan 2027 | Legal |
+| `required_ack_evidence` | Officer acknowledgement under the applicable duty; recorded-complaint copy only where the counsel-approved rule/policy requires it | Legal |
+| `recorded_copy_due_rule` | Counsel-approved timing/trigger for the amended Rule 4(5) copy; do not assume it is automatically identical to the 48-hour acknowledgement deadline or applies to Rule 6(4)(b) seller records | Legal |
 | `required_redressal_evidence` | Decision, action and complainant communication required by policy | Legal |
 | `policy_version` | Immutable identifier | Legal + Engineering |
 
@@ -199,9 +208,9 @@ Support Operations may configure earlier internal warnings and escalation target
 
 ## 6. Grievance officer and governance
 
-Before enabling a covered workflow, the relevant legal entity must appoint the required grievance officer and define:
+Before enabling a covered workflow, each obligated legal entity must appoint the grievance officer required for its own duty and define:
 
-- officer’s legal entity and role/designation;
+- officer’s legal entity and role/designation, distinguishing the e-commerce entity's Rule 4 officer from each covered marketplace seller's Rule 6(4)(b) officer;
 - published name and contact details required by the instrument effective at the time;
 - authorized deputy/continuity officer and succession protocol;
 - platform account, grant and exact permissions;
@@ -212,7 +221,7 @@ Before enabling a covered workflow, the relevant legal entity must appoint the r
 - leave, departure, suspension and grant-expiry coverage; and
 - periodic review and attestation of published details.
 
-A generic Support Agent, Super Admin or platform administrator is not automatically the legally appointed grievance officer. The person must be formally appointed and given the precise authority required. No role should be able to edit its own legal appointment or silently change complaint deadlines.
+A generic Support Agent, Super Admin or platform administrator is not automatically the legally appointed grievance officer. The person must be formally appointed by the obligated legal entity and given the precise authority required. A seller's appointed grievance officer is not automatically a Nestora employee or Nestora platform officer. No role should be able to edit its own legal appointment or silently change complaint deadlines.
 
 ## 7. Acknowledgement and recorded complaint copy
 
@@ -232,7 +241,7 @@ A generic “we received your support request” notification is not sufficient 
 
 ### 7.2 Copy of complaint as recorded by officer — effective from 1 January 2027
 
-For cases governed by the amended Rule 4(5), the grievance officer must provide the complainant a copy of the complaint as recorded by the officer.
+For cases governed by the amended Rule 4(5), the e-commerce entity's grievance officer must provide the complainant a copy of the complaint as recorded by that officer. This is the Rule 4(5) entity-side requirement. Do not automatically extend it to a seller's separate Rule 6(4)(b) officer: the 2026 amendment does not expressly amend that seller-side sub-rule, so the treatment of seller records must follow a written counsel decision.
 
 The system must:
 - preserve the source complaint as received;
@@ -334,7 +343,7 @@ The 2026 amendment’s revised Rule 4(2) contact wording is effective from 1 Jan
 
 The canonical table details are in `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md`, `DATABASE-SCHEMA.md` and `DATABASE-CONSTRAINTS.md`. The statutory register must include, at minimum:
 
-- legal entity, service/activity scope, jurisdiction, supplier role where relevant;
+- obligated legal entity and party kind (`e_commerce_entity` or `marketplace_seller`), source rule, service/activity scope, jurisdiction and supplier role where relevant;
 - applicable instrument, version, effective period and counsel decision reference;
 - applicability status (`under_review`, `applicable`, `not_applicable`) and reason;
 - appointed officer/delegate reference and appointment version;
@@ -484,9 +493,14 @@ Every report states effective date, policy version, time zone, as-of time, data 
 
 ### Applicability and effective dates
 - same business facts plus different legal entity produce the correct scoped decision;
+- a covered marketplace seller receives a separate Rule 6(4)(b) obligation record, officer, receipt basis and 48-hour/one-month clocks from the e-commerce entity's Rule 4 obligation;
+- seller and platform receipt events, deadline calculations, acknowledgements and redressal outcomes cannot overwrite or satisfy one another merely because a complaint is forwarded;
 - `under_review` is not silently treated as `not_applicable`;
 - complaint received 31 December 2026 uses the counsel-approved transitional policy;
 - complaint received 1 January 2027 uses the policy effective on that date where applicable;
+- a complaint received before 1 January 2027 but still open, acknowledged or redressed after commencement follows a documented counsel-approved transition decision; do not infer the recorded-copy obligation solely from the action date or receipt date;
+- the amended Rule 4(5) recorded-copy timing is separately configured from acknowledgement when counsel determines a distinct trigger/deadline;
+- seller Rule 6(4)(b) records do not inherit the amended Rule 4(5) copy requirement without an express counsel decision;
 - a corrected policy does not overwrite prior complaint calculations;
 - seller-side and platform-side duties are tested independently.
 
@@ -521,7 +535,7 @@ Every report states effective date, policy version, time zone, as-of time, data 
 |---|---|---|---|
 | SG-DEC-001 | Is each Nestora legal entity/service an e-commerce entity or marketplace e-commerce entity for rental services? | Qualified Indian counsel / Board | Applicability |
 | SG-DEC-002 | Which user/consumer and transaction categories fall within the Rules? | Legal / Product | Complaint classifier |
-| SG-DEC-003 | Which landlord/owner/agent categories are seller/service providers with their own duties? | Legal / Marketplace | Seller grievance handoff |
+| SG-DEC-003 | Which landlord/owner/agent categories are sellers/service providers with separate Rule 6(4)(b) grievance officer, 48-hour acknowledgement and one-month redressal duties? | Legal / Marketplace | Seller grievance handoff, separate officer and seller-side clocks |
 | SG-DEC-004 | Which complaint channels constitute receipt by each covered entity? | Legal / Operations | Clock start |
 | SG-DEC-005 | Who is the appointed grievance officer, deputy and continuity owner? | Board / Legal / HR | Public disclosure and officer commands |
 | SG-DEC-006 | Exact 48-hour and one-month calculation timezone/boundary and transitional treatment | Qualified Indian counsel | Deadline engine |
@@ -532,6 +546,9 @@ Every report states effective date, policy version, time zone, as-of time, data 
 | SG-DEC-011 | Approved internal warning buffers and staffing rota | Support / Legal / Operations | Deadline monitoring |
 | SG-DEC-012 | Retention schedule and complaint/evidence legal-hold scope | Legal / Privacy | Data lifecycle |
 | SG-DEC-013 | Whether voluntary recorded-complaint copy is sent before 1 January 2027 | Legal / Privacy | Acknowledgement UX |
+| SG-DEC-016 | Under amended Rule 4(5), when must the officer-recorded complaint copy be provided, and is it required with the 48-hour acknowledgement or on another counsel-interpreted schedule? | Qualified Indian counsel | Copy due-date policy and worker |
+| SG-DEC-017 | How do the amended Rule 4(5) copy requirement and other amended obligations apply to complaints received before 1 January 2027 but still open or acted on after commencement? | Qualified Indian counsel | Transition policy and cutover tests |
+| SG-DEC-018 | Does any seller-side recorded-copy duty arise under Rule 6(4)(b) or another provision after the 2026 amendment, notwithstanding that Rule 6(4)(b) is not expressly amended? | Qualified Indian counsel | Seller-side policy and disclosures |
 | SG-DEC-014 | Final route, permission and maker-checker matrix for statutory commands | Security / Legal / Backend | API activation |
 | SG-DEC-015 | Exact 2026 Amendment changes beyond grievance redressal that affect marketplace launch | Legal / Product | E-commerce launch |
 
@@ -563,7 +580,8 @@ Do not enable a statutory grievance workflow for a legal entity/service until:
 - effective-date cutover for 1 January 2027 has been rehearsed;
 - recorded complaint copy and evidence are implemented for the amended period, where applicable;
 - public entity/officer/contact disclosures are approved and published;
-- seller responsibilities and NCH obligations are resolved where applicable;
+- seller responsibilities, including separate Rule 6(4)(b) officer/deadline controls, and NCH obligations are resolved where applicable;
+- recorded-copy trigger/timing and pre-commencement open-case transition rules are approved and implemented for the exact obligations to which they apply;
 - redressal authority and finance remedy boundaries are configured;
 - deadline monitoring, escalation, continuity and breach runbooks are staffed;
 - retention, privacy, legal hold, export and restore controls pass;
