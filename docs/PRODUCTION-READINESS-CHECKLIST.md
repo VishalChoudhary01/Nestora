@@ -697,6 +697,9 @@ Numeric latency, throughput and capacity thresholds must come from the approved 
 - [ ] Rule 3(2)(a)(i) 24-hour acknowledgement and seven-day resolution use a distinct counsel-approved policy, receipt basis, event evidence and tests.
 - [ ] The 36-hour first proviso is enabled only for requests to remove information/links relating to Rule 3(1)(b), with sub-clause (i), (iv) and (xi) exclusions enforced and tested.
 - [ ] Rule 3(2)(b) two-hour remove/disable-access handling is enabled only for its specified individual private-area/nudity/sexual-act/impersonation content and individual/on-behalf complaint conditions; this is tracked as an action, not falsely marked as full grievance resolution.
+- [ ] Rule 3(1)(d) qualifying court orders/reasoned authorised Government or agency intimations have a validated three-hour remove/disable-access path measured from the legally relevant actual-knowledge event.
+- [ ] Rule 3(1)(g) removed/disabled information and associated records are preserved for at least 180 days in the specified cases, or longer where a court/lawfully authorised Government agency requires it; deletion and restore tests prove the hold cannot be bypassed.
+- [ ] Rule 3A Grievance Appellate Committee appeal intake, filing evidence, order receipt, compliance action and upload/report are implemented where applicable; unresolved/no-communication filing trigger is counsel-approved.
 - [ ] Urgent intake, escalation, evidence preservation, victim-safe communication and moderation authority are exercised; 24/7 coverage is provided where required by the actual channel and approved operating model.
 - [ ] IT Rules acknowledgement/resolution/action clocks remain distinct from Consumer E-Commerce Rule 4/Rule 6 clocks, internal support SLAs and general content-moderation targets.
 - [ ] Rule-specific route/permission, abuse safeguards, exact content classifications, dispatch/action evidence, alerting, retention and restore tests pass.
