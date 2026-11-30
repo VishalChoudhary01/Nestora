@@ -189,8 +189,10 @@ The following catalogue is a proposed minimum. Feature-specific codes may be add
 | SESSION_EXPIRED | 401 | Session expired |
 | SESSION_REVOKED | 401 | Session revoked |
 | ACCOUNT_RESTRICTED | 403 | Account is not eligible for the requested operation |
-| PERMISSION_DENIED | 403 | Principal lacks required permission |
-| RESOURCE_NOT_FOUND | 404 | Resource is unavailable to this caller |
+| PERMISSION_DENIED | 403 | Principal lacks required permission where disclosure is safe |
+| ACCOUNT_RESTRICTED | 403 | Account is not eligible for the requested operation |
+| STEP_UP_REQUIRED | 403 | Action-bound additional authentication is required or stale |
+| RESOURCE_NOT_FOUND | 404 | Resource is missing or intentionally concealed from this caller |
 | METHOD_NOT_ALLOWED | 405 | Route does not support the method |
 | VALIDATION_ERROR | 422 | Input failed declared validation |
 | INVALID_STATE_TRANSITION | 409 | Requested transition is not allowed from current state |
@@ -198,6 +200,8 @@ The following catalogue is a proposed minimum. Feature-specific codes may be add
 | DUPLICATE_OPERATION | 409 | Same logical operation already exists or has completed |
 | IDEMPOTENCY_KEY_REUSED | 409 | Same key supplied with a different request fingerprint |
 | OPERATION_IN_PROGRESS | 409 | Matching operation is still being processed; return status reference where defined |
+| APPROVAL_REQUIRED | 409 | Independent approval is required before the protected command may execute |
+| APPROVAL_INVALID | 409 | Approval expired, rejected, revoked, consumed, or does not match the command payload |
 | VERSION_CONFLICT | 412 | Expected resource version is stale |
 | PRECONDITION_REQUIRED | 428 | Required version/conditional header is missing |
 | RATE_LIMITED | 429 | Request throttled |
@@ -288,12 +292,20 @@ export type AppErrorCode =
   | "VALIDATION_ERROR"
   | "AUTHENTICATION_REQUIRED"
   | "SESSION_EXPIRED"
+  | "SESSION_REVOKED"
+  | "ACCOUNT_RESTRICTED"
   | "PERMISSION_DENIED"
+  | "STEP_UP_REQUIRED"
   | "RESOURCE_NOT_FOUND"
   | "INVALID_STATE_TRANSITION"
   | "RESOURCE_CONFLICT"
+  | "DUPLICATE_OPERATION"
   | "IDEMPOTENCY_KEY_REUSED"
+  | "OPERATION_IN_PROGRESS"
+  | "APPROVAL_REQUIRED"
+  | "APPROVAL_INVALID"
   | "VERSION_CONFLICT"
+  | "PRECONDITION_REQUIRED"
   | "RATE_LIMITED"
   | "DEPENDENCY_UNAVAILABLE"
   | "UPSTREAM_TIMEOUT"
@@ -382,6 +394,18 @@ Internal security telemetry may record the denied policy/result with restricted 
 ### 10.3 Revocation and stale UI
 
 A frontend permission cache can be stale. A server 403/404 takes precedence over cached navigation visibility. Revalidate capabilities where appropriate, clear affected scoped caches after membership/role changes, and never keep rendering data returned under a revoked context.
+
+### 10.4 Step-up, approval and concealed resource outcomes
+
+- Use `STEP_UP_REQUIRED` (403) when a permission is present but the action requires fresh, action-bound authentication assurance. This is not a missing-role error and must not disclose the required factor or internal risk policy.
+- Use `APPROVAL_REQUIRED` (409) when an authorized requester may initiate an action but an independent approval is still required before execution.
+- Use `APPROVAL_INVALID` (409) when an approval is expired, rejected, revoked, consumed, or bound to a different resource/payload/policy version.
+- Use `PERMISSION_DENIED` (403) only when authorization denial can safely be disclosed.
+- Use `RESOURCE_NOT_FOUND` (404) for missing or concealed resources. For a protected resource class, nonexistent and out-of-scope IDs must have equivalent public response semantics.
+- Keep internal reasons such as wrong organization, unassigned property, tenant relationship mismatch, expired support grant and wrong security plane out of public details.
+- A 401 is reserved for missing, invalid, expired or revoked authentication. Do not use it for a permission, property assignment, step-up or approval failure.
+
+The detailed wire examples, client recovery behavior and resource-family concealment rules are in `API-CONTRACTS.md` Sections 30–39. This file remains the owner of the shared code/status taxonomy.
 
 ## 11. Domain errors and conflict semantics
 
