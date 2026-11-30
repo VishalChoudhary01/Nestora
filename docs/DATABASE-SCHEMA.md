@@ -396,7 +396,7 @@ Constraints:
 
 ### payments
 
-id UUID PK; organization_id; payment_attempt_id UUID NULL; payer_tenant_profile_id UUID NULL; amount NUMERIC(19,4); currency CHAR(3); method payment_method; source payment_source; provider VARCHAR(40) NULL; provider_payment_id VARCHAR(160) NULL; status payment_status; received_at TIMESTAMPTZ NULL; recorded_by_member_id UUID NULL; confirmed_by_member_id UUID NULL; external_reference VARCHAR(180) NULL; timestamps.
+id UUID PK; organization_id; payment_attempt_id UUID NULL; payer_tenant_profile_id UUID NULL; amount NUMERIC(19,4); currency CHAR(3); method payment_method; source payment_source; provider VARCHAR(40) NULL; provider_payment_id VARCHAR(160) NULL; status payment_status; received_at TIMESTAMPTZ NULL; recorded_by_member_id UUID NULL; confirmed_by_member_id UUID NULL; offline_payment_submission_id UUID NULL UNIQUE; external_reference VARCHAR(180) NULL; timestamps.
 
 - Verified online provider evidence is required for online confirmation.
 - Authorized manual confirmation is required for offline collection.
@@ -1166,7 +1166,7 @@ Columns: `id`; `organization_id`; `payment_attempt_id`; `invoice_id`; `intended_
 
 ### `payments`
 
-Columns: `id`; `organization_id`; `payment_attempt_id UUID NULL`; `payer_tenant_profile_id UUID NULL`; `amount NUMERIC(19,4)`; `currency CHAR(3)`; `method payment_method`; `source payment_source`; `provider VARCHAR(40) NULL`; `provider_account_key VARCHAR(100) NULL`; `provider_payment_id VARCHAR(160) NULL`; `status payment_status`; `received_at TIMESTAMPTZ(3) NULL`; `recorded_by_member_id UUID NULL`; `confirmed_by_member_id UUID NULL`; `external_reference VARCHAR(180) NULL`; timestamps. One canonical confirmed collection per provider-account/payment identity. Settlement is separate. All changes after confirmation use reversal/adjustment facts.
+Columns: `id`; `organization_id`; `payment_attempt_id UUID NULL`; `payer_tenant_profile_id UUID NULL`; `amount NUMERIC(19,4)`; `currency CHAR(3)`; `method payment_method`; `source payment_source`; `provider VARCHAR(40) NULL`; `provider_account_key VARCHAR(100) NULL`; `provider_payment_id VARCHAR(160) NULL`; `status payment_status`; `received_at TIMESTAMPTZ(3) NULL`; `recorded_by_member_id UUID NULL`; `confirmed_by_member_id UUID NULL`; `offline_payment_submission_id UUID NULL UNIQUE` (FK to `offline_payment_submissions`, same organization); `external_reference VARCHAR(180) NULL`; timestamps. One canonical confirmed collection per provider-account/payment identity. Settlement is separate. All changes after confirmation use reversal/adjustment facts.
 
 ### `payment_allocations`
 
@@ -1360,7 +1360,7 @@ The enum catalogue in Section 4 is the proposed persisted vocabulary. These sepa
 | Online payment attempt | `payment_attempt_status` | Exact canonical values are listed in Section 4; attempt does not prove collection |
 | Confirmed collection | `payment_status` | `confirmed`, `reversed`, `disputed`; no pending state |
 | Offline submission | `offline_submission_status` | `pending_confirmation`, `confirmed`, `rejected`, `cancelled`; ADR-020 Option B |
-| Offline confirmation | `offline_confirmation_status` | Used only if separate confirmation aggregate is selected; never maintain two contradictory mutable truths |
+| Offline confirmation | `offline_confirmation_status` | Removed by ADR-020; pending status belongs to `offline_submission_status` |
 | Gateway settlement | `settlement_status` | Pending/partial/settled/exception; not payment capture |
 | Refund lifecycle | `refund_status` | Includes `outcome_unknown` and `review_required`; unknown remains reserved until authoritative resolution |
 | Deposit position | `deposit_status` or reconciled projection | Immutable deposit transactions are balance source; status alone cannot authorize deduction/refund |
@@ -1419,7 +1419,7 @@ Every enum type declared in Section 4 must be used only for the column/decision 
 | `payment_method` | collection method classification | FINANCIAL-DOMAIN §9–11 |
 | `payment_source` | collection source classification | FINANCIAL-DOMAIN §9–11 |
 | `payment_status` | confirmed collection record | STATE-MACHINES §7.4 |
-| `offline_confirmation_status` | optional separate offline confirmation aggregate (decision-gated) | STATE-MACHINES §7.5 |
+| `offline_submission_status` | pending offline submission aggregate | STATE-MACHINES §7.5 |
 | `refund_status` | refund operation | STATE-MACHINES §7.6 |
 | `settlement_status` | gateway settlement record | STATE-MACHINES §7.4 |
 | `deposit_status` | security-deposit position projection | STATE-MACHINES §7.7 |
