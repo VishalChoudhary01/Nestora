@@ -1296,7 +1296,55 @@ These are later-phase tables. Keep them logically and financially separate from 
 
 **Subscription schema refinement required before migration generation:** this first-pass list is not sufficient to preserve grandfathered commercial terms. Add an immutable `subscription_plan_versions` identity and bind `plan_entitlements` and `subscriptions` to the exact version (or an immutable equivalent snapshot). Add subscription invoice items with immutable price/quantity/period snapshots and a unique subscription-period charge identity. Add a dedicated subscription payment-attempt identity linked to a subscription invoice; do not use an untyped polymorphic payable ID that can point to either a rent invoice or subscription invoice. Add deduplicated usage-event identity and period counters/reservations if metered quotas are approved. Add scheduled plan-change history and explicit current-subscription uniqueness only after product decisions settle those semantics. Detailed requirements are in `SAAS-SUBSCRIPTIONS.md`. This is a proposed refinement, not an applied migration.
 
-## 12.12 Canonical enum and state alignment
+## 12.12 Support case persistence model
+
+The detailed source of truth is `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md`. The tables below replace the minimal first-pass support row list in §12.11. This remains a proposed schema, not an applied migration.
+
+### Core case and conversation records
+
+- `support_tickets`: `id UUID PK`, `public_reference VARCHAR(32) UNIQUE NOT NULL`, `requester_user_id UUID NOT NULL`, `organization_id UUID NULL`, `channel_key VARCHAR(40) NOT NULL`, `category_key VARCHAR(80) NOT NULL`, `priority VARCHAR(2) NOT NULL`, `status support_ticket_status NOT NULL`, `subject VARCHAR(180) NOT NULL`, `locale VARCHAR(35) NULL`, `complaint_flag BOOLEAN NOT NULL DEFAULT false`, `statutory_review_required BOOLEAN NOT NULL DEFAULT false`, `policy_version VARCHAR(80) NULL`, `version INTEGER NOT NULL DEFAULT 1`, `received_at TIMESTAMPTZ(3) NOT NULL`, `resolved_at TIMESTAMPTZ(3) NULL`, `closed_at TIMESTAMPTZ(3) NULL`, timestamps. Requester is server-derived. Initial description is the first message, not a duplicate mutable column. `organization_id` is context only and grants no access.
+- `support_messages`: `id UUID PK`, `support_ticket_id UUID NOT NULL`, `author_type actor_type NOT NULL`, `author_user_id UUID NULL`, `author_platform_admin_grant_id UUID NULL`, `visibility support_message_visibility NOT NULL`, `body_text TEXT NOT NULL`, `template_key VARCHAR(100) NULL`, `template_version VARCHAR(40) NULL`, redaction actor/time/reason fields, `created_at TIMESTAMPTZ(3) NOT NULL`. Visibility values are exactly `customer_visible` and `internal_only`; server command selects it.
+- `support_case_events`: `id UUID PK`, `support_ticket_id UUID NOT NULL`, `sequence_no BIGINT NOT NULL`, `event_key VARCHAR(100) NOT NULL`, actor attribution, `from_status support_ticket_status NULL`, `to_status support_ticket_status NULL`, `reason_key VARCHAR(80) NULL`, `metadata JSONB NULL`, `request_id VARCHAR(120) NULL`, `correlation_id VARCHAR(120) NULL`, `occurred_at TIMESTAMPTZ(3) NOT NULL`. Append-only; unique case/sequence.
+- `support_assignments`: `id UUID PK`, `support_ticket_id UUID NOT NULL`, `queue_key VARCHAR(80) NOT NULL`, `assigned_platform_admin_grant_id UUID NULL`, `assigned_by_platform_admin_grant_id UUID NOT NULL`, `handoff_reason_key VARCHAR(80) NULL`, `accepted_at TIMESTAMPTZ(3) NULL`, `started_at TIMESTAMPTZ(3) NOT NULL`, `ended_at TIMESTAMPTZ(3) NULL`, `created_at TIMESTAMPTZ(3) NOT NULL`. One active assignment per case.
+- `support_tasks`: `id UUID PK`, `support_ticket_id UUID NOT NULL`, `task_key VARCHAR(100) NOT NULL`, `title VARCHAR(180) NOT NULL`, `status VARCHAR(24) NOT NULL`, queue/assignee, `due_at TIMESTAMPTZ(3) NULL`, completion fields, creator grant, timestamps and version. Internal only.
+- `support_case_evidence` (conditional): `id UUID PK`, `support_ticket_id UUID NOT NULL`, `support_message_id UUID NULL`, `storage_key TEXT NOT NULL`, `object_version_id VARCHAR(180) NULL`, filename/type/size/checksum, `classification VARCHAR(40) NOT NULL` fixed to `PLATFORM_RESTRICTED`, `scan_status VARCHAR(24) NOT NULL`, `source_key VARCHAR(40) NOT NULL`, uploader actor, retention policy/until, quarantine/deletion timestamps and creation time. Attachments remain disabled until upload/security approval.
+
+### Typed support links
+
+Do not use an unconstrained `resource_type + resource_id` pointer. Use typed tables with `id`, `support_ticket_id`, non-null `organization_id`, typed target UUID, `relation_key VARCHAR(60)`, linking actor and timestamp, unique case/target, composite FK to `support_tickets(organization_id,id)` and exact target `(organization_id,id)`:
+- `support_case_listing_links → listings`;
+- `support_case_application_links → rental_applications`;
+- `support_case_tenancy_links → tenancies`;
+- `support_case_invoice_links → invoices`;
+- `support_case_payment_links → payments`;
+- `support_case_maintenance_links → maintenance_requests`;
+- `support_case_subscription_links → subscriptions/subscription_invoices` with domain-specific constraints.
+A link is context, never authorization. Validate the requester's relationship before creation and require a separate support grant to open private linked data.
+
+### Separate clocks and statutory register
+
+- `support_sla_instances`: one versioned internal target per case/target key, clock kind `internal_service`, policy version, elapsed/business-time basis, timezone where needed, start/due/met/breach timestamps and state.
+- `support_sla_events`: append-only start/pause/resume/met/breach/cancel events for internal clocks.
+- `support_statutory_grievances` (conditional after Legal approval): case, legal entity/jurisdiction/regime/instrument version, applicability decision, designated officer reference, immutable receipt instant, acknowledgement/redress due instants, response/disposition timestamps and calendar policy version.
+- `support_statutory_clock_events` (conditional): append-only receipt, classification, calculation, acknowledgement, response, disposition and corrected-calculation evidence.
+
+Statutory clocks are never copied from or paused by internal SLA records. No statutory table/clock is enabled without a dated counsel applicability decision.
+
+### Existing support access grants
+
+Keep `support_access_grants` as the single governance-owned grant model from ADMIN-GOVERNANCE.md. Do not create a duplicate grant table. Every use rechecks case assignment, platform permission, scope, approver, start, expiry and revocation.
+
+### Proposed support enum/controlled values
+
+Add to the canonical enum/controlled vocabulary catalogue only after API/state-machine review:
+- `support_message_visibility`: `customer_visible`, `internal_only`.
+- `support_ticket_status`: retain the exact lifecycle values in §8.6; do not invent aliases.
+- `support_sla_state`: `running`, `paused`, `met`, `breached`, `cancelled`.
+- `support_evidence_scan_status`: `pending_scan`, `clean`, `rejected`, `scan_error`, `quarantined`.
+- `support_task_status`: `open`, `in_progress`, `waiting`, `completed`, `cancelled`.
+- Channel, category, event, relation, source and reason keys remain controlled strings with an owning catalogue; do not create an enum for unapproved intake providers.
+
+## 12.13 Canonical enum and state alignment
 
 The enum catalogue in Section 4 is the proposed persisted vocabulary. These separations are mandatory:
 
@@ -1400,7 +1448,7 @@ Every enum type declared in Section 4 must be used only for the column/decision 
 
 Do not add `partially_paid` or `overdue` to the immutable invoice document enum. Do not equate payment-attempt `succeeded` with gateway settlement `settled`. Provider capture and bank settlement are separate facts.
 
-## 12.13 Required relationship and index matrix
+## 12.14 Required relationship and index matrix
 
 The following is the minimum relationship/index baseline; the exact SQL is owned by `DATABASE-CONSTRAINTS.md`.
 
@@ -1439,7 +1487,7 @@ The following is the minimum relationship/index baseline; the exact SQL is owned
 
 Always index FK columns used in joins/authorization queries. Add composite indexes beginning with `organization_id` for common organization-scoped access paths. Do not add indexes speculatively to every column; verify representative plans and write amplification.
 
-## 12.14 Schema generation and release workflow
+## 12.15 Schema generation and release workflow
 
 1. Resolve the product decisions that affect columns, uniqueness, and date/currency semantics.
 2. Update ERD and this logical schema together.
@@ -1455,7 +1503,7 @@ Always index FK columns used in joins/authorization queries. Add composite index
 
 **Repository baseline note (verified on this documentation branch):** The root `package.json` lists Next.js, React, Tailwind, ESLint, and TypeScript dependencies, but no Prisma dependency. Fetching `prisma/schema.prisma` returned not found. Therefore this specification is not backed by an existing Prisma schema in that path, and no generated Prisma models/migrations are claimed by this documentation update. Recheck the implementation branch before introducing the ORM.
 
-## 12.15 Decisions that must remain open until approved
+## 12.16 Decisions that must remain open until approved
 
 | Decision | Affected design | Safe interim approach |
 |---|---|---|
@@ -1477,7 +1525,7 @@ Always index FK columns used in joins/authorization queries. Add composite index
 | Support elevation | support grants | No broad or implicit support access |
 | Retention/erasure | personal documents, audit, financials | Follow DATA-LIFECYCLE and legal review; do not guess statutory durations |
 
-## 12.16 Schema acceptance checklist — expanded
+## 12.17 Schema acceptance checklist — expanded
 
 - [ ] Every model has a clear owning domain and lifecycle.
 - [ ] Every persisted field has SQL type, nullability, default, normalization, and meaning.
