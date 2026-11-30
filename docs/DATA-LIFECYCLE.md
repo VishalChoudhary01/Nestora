@@ -4,7 +4,7 @@
 **Product:** Nestora — India-first rental property management SaaS with an integrated rental marketplace  
 **Architecture:** TypeScript strict · Next.js App Router · modular monolith · PostgreSQL/Prisma · Redis-backed workers · private S3-compatible storage  
 **Default market settings:** India · INR · Asia/Kolkata  
-**Related specifications:** PRD, BUSINESS-RULES, STATE-MACHINES, DATABASE-SCHEMA, DATABASE-CONSTRAINTS, DATABASE-MIGRATIONS, AUTHENTICATION, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, ADMIN-GOVERNANCE, SECURITY, AUDIT-LOGGING, FILE-STORAGE, NOTIFICATIONS, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, DEPLOYMENT, BACKUP-AND-DISASTER-RECOVERY, INCIDENT-RUNBOOKS
+**Related specifications:** PRD, BUSINESS-RULES, STATE-MACHINES, DATABASE-SCHEMA, DATABASE-CONSTRAINTS, DATABASE-MIGRATIONS, AUTHENTICATION, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, ADMIN-GOVERNANCE, SECURITY, AUDIT-LOGGING, FILE-STORAGE, NOTIFICATIONS, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, DEPLOYMENT, BACKUP-AND-DISASTER-RECOVERY, INCIDENT-RUNBOOKS, LOCALIZATION-AND-I18N
 
 > This document defines the lifecycle architecture to implement. It is not a legal opinion, approved retention schedule, or evidence that deletion/anonymization jobs are deployed. Retention periods, lawful processing purposes, statutory timelines, cross-border transfers, and legal-hold rules must be approved by qualified counsel and the responsible privacy owner before production.
 
@@ -30,7 +30,7 @@ The goal is not to delete everything immediately when an account closes, nor to 
 ## 2. Scope and terminology
 
 ### In scope
-- Personal data and account/profile information.
+- Personal data and account/profile information. Locale/language preferences are user preference data and must be covered by access, correction, retention and erasure workflows.
 - Organization, property, applicant, tenant and tenancy information.
 - Rental agreements, identity documents and other uploaded files.
 - Invoices, payments, refunds, security deposits, expenses and ledger records.
