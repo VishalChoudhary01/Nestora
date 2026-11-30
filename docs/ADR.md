@@ -28,6 +28,7 @@ This document is the decision source of truth. Each ADR records the context, dec
 | Shared client state | Local React state first; Redux Toolkit only for justified cross-feature state |
 | Jobs | Redis-backed durable queue + separately deployed TypeScript worker |
 | Payments | Online and offline; Razorpay initially behind a provider adapter |
+| Offline persistence | Separate `offline_payment_submissions`; create confirmed `payments` only after authorized confirmation (ADR-020) |
 | File storage | Private S3-compatible object storage |
 | Initial platform | Responsive web / PWA |
 | Future platform | Expo / React Native using the same API |
