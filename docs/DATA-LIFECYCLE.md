@@ -957,3 +957,53 @@ Where documents conflict, update the canonical owning document and record the de
 ---
 
 **Implementation rule:** Every data item must have a documented purpose, owner, access policy, retention trigger and verified end-of-life path. Account closure is not a database cascade, and retention is not permission to keep data forever.
+
+
+---
+
+## 31. Support case, message, task and evidence lifecycle
+
+The canonical support persistence contract is `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md`. Support records must have category-specific retention triggers; case closure is not an automatic deletion command.
+
+### 31.1 Record categories
+
+| Record | Lifecycle trigger | Required disposition |
+|---|---|---|
+| Case metadata/public reference | Case closure plus approved schedule | Retain minimum case identity/history, then delete or anonymize where lawful |
+| Customer-visible messages | Case closure plus approved schedule | Minimize content; redact/delete eligible body while preserving lawful event evidence |
+| Internal notes | Case closure plus approved schedule | Restricted access; minimize and dispose under separate internal-note policy |
+| Case events | Event creation | Append-only for approved retention period; no ordinary mutation |
+| Assignment/task history | Handoff/completion and approved schedule | Preserve attribution and outcome; do not rewrite history |
+| Evidence bytes | Purpose completion/retention trigger | Delete from private object storage when no hold/duty applies |
+| Evidence metadata/checksum | Evidence disposition | Retain minimum tombstone/proof where approved |
+| Internal SLA events | Clock completion and approved schedule | Preserve policy version and calculation evidence |
+| Statutory grievance records | Legal disposition and approved schedule | Preserve only where applicability and legal retention are confirmed |
+| Support access grants/read events | Grant expiry/revocation and approved schedule | Preserve who accessed what scope, when and under which grant |
+
+### 31.2 Holds and deletion
+
+- A support case may trigger a scoped security, complaint, dispute, legal or regulatory hold; the case itself is not automatically a legal hold.
+- Hold records identify matter/case, exact record/object scope, legal basis, approver, owner, start, review date and release authority.
+- Deletion workers check active holds immediately before object deletion and metadata disposition.
+- A hold on one evidence object does not freeze every record belonging to the requester or organization.
+- Account erasure/anonymization must not cascade-delete a case, event or financial reference that must lawfully be preserved.
+- Where content must be removed but event attribution retained, use an approved redaction/anonymization procedure and preserve a minimal non-content event.
+- Object deletion, metadata tombstone, vendor acknowledgement and backup tombstone replay must be correlated and retryable.
+- Do not invent fixed retention durations in code or documentation. Counsel and Privacy must approve the schedule by record category and applicable legal entity/role.
+
+### 31.3 Access and data subject requests
+
+- Requester export uses the requester-safe projection; it excludes internal notes, staff grant data, other users' information and internal legal analysis.
+- A privacy request is not fulfilled by exporting raw support tables or unrestricted evidence buckets.
+- Support Agent cannot bypass the privacy request workflow with a direct database export.
+- Legal hold, financial obligation, third-party rights and statutory duties are assessed per record; preserve only the minimum necessary evidence.
+- Evidence download is case-scoped and audited; signed URLs are not included in export manifests or notification logs.
+
+### 31.4 Restore and deletion verification
+
+- A restore must replay deletion tombstones and legal holds created after the backup point before the restored system is exposed.
+- Reconcile case/evidence metadata with object-store versions and scan state.
+- Confirm quarantined or deleted evidence is not made downloadable by restoring an older database snapshot.
+- Run requester isolation, internal-note exclusion, grant expiry and held-evidence tests after restore.
+
+**Release gate:** support attachments and any statutory grievance retention automation remain disabled until the category-specific schedule, hold registry, deletion worker and restore tests are approved and evidenced.
