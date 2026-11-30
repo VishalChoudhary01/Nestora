@@ -23,7 +23,7 @@ The audit originally found six material implementation-readiness findings and on
 | AUD-003 | P1 — feature-contract gap | Support API | Authenticated requester routes, DTOs and use cases are now specified; public channels, participants, attachments and operational approval remain gated | Partially remediated — authenticated requester contract documented; product/security approval and tests pending |
 | AUD-004 | P1 — persistence gap | Support data | Detailed support data model, schema/constraint alignment, retention, storage and audit contracts are now documented; approvals and migration evidence remain | Partially remediated — design authored and reconciled; approvals/implementation pending |
 | AUD-005 | P1 — legal-operations gate | Grievances | A detailed effective-dated statutory grievance control model now binds conditional 48-hour acknowledgement / one-calendar-month redressal to evidence, receipt, officer, escalation and 2027 amendment cutover | Partially remediated — design and cross-document controls documented; counsel decision and implementation remain |
-| AUD-006 | P1 — M7 decision blocker | Offline payments | The canonical storage choice between two offline-confirmation models remains unresolved across the schema/state/business rules | Open; explicitly approval-gated |
+| AUD-006 | P1 — M7 decision blocker | Offline payments | Canonical persistence choice between two offline-confirmation models | Resolved at specification level by ADR-020 Option B; implementation/policy open |
 | AUD-007 | P2 — documentation hygiene | Roadmap / README | A completed support document remains named as the next authoring task; duplicate progress entries and a duplicate README link remain | Partially remediated in audit update |
 
 **Positive control:** a literal permission-key comparison found **131 unique permission keys** referenced by `API-ROUTES.md` and **131 unique keys** in `ROLE-PERMISSIONS-MATRIX.md`, with no set differences. That check does not replace runtime authorization tests.
@@ -254,41 +254,46 @@ The 2026 Amendment, G.S.R. 789(E), dated 9 September 2026, commences **1 January
 
 **Current disposition:** AUD-005 is partially remediated at the specification and cross-document level. It remains open until counsel signs applicability and the operational/technical controls are implemented and evidenced. No Nestora legal coverage, officer appointment, NCH partnership, production monitoring or compliance is claimed.
 
-### AUD-006 — Offline payment persistence alternatives remain unselected
+### AUD-006 — Offline payment persistence alternatives
 
-<badge color="warning">P1 — M7 implementation blocker</badge>
+<badge color="success">Decision resolved — policy and implementation remain gated</badge>
 
-**Sources**
+**Sources reconciled**
+- `ADR.md` — ADR-020 selects Option B.
+- `OFFLINE-PAYMENT-CONFIRMATION-AND-RECONCILIATION.md` — canonical 23-section decision/implementation contract.
+- `BUSINESS-RULES.md` §31.11; `STATE-MACHINES.md` §7.5.
+- `DATABASE-SCHEMA.md` §§4, 12.8 and 12.13; `DATABASE-CONSTRAINTS.md` §15.1.
+- `PAYMENT-FLOWS.md` §7; `FINANCIAL-DOMAIN.md` §11.
+- `PAYMENT-OPERATIONS-AND-FINANCE-RUNBOOK.md` §15.1.
+- `API-ROUTES.md`, `API-CONTRACTS.md`, `API-BUSINESS-LOGIC.md`.
+- `ROLE-PERMISSIONS-MATRIX.md`, `AUTHORIZATION.md`, `AUDIT-LOGGING.md`.
 
-- `BUSINESS-RULES.md` §31.11.
-- `STATE-MACHINES.md` §7.5.
-- `DATABASE-SCHEMA.md` §§4 and 12.8.
-- `PAYMENT-FLOWS.md` §7.3.
-- `IMPLEMENTATION-ROADMAP.md` M7 and decision index.
+**Decision**
 
-**Evidence**
+Select **Option B**: a pending claim is stored in `offline_payment_submissions`, never in `payments`. Only authorized confirmation creates one canonical confirmed `payments` row linked by unique `offline_payment_submission_id`. The legacy `payment_status.pending_confirmation`, `offline_confirmation_status` and `offline_payment_confirmations` alternatives are removed from the target schema.
 
-The documents consistently describe two mutually exclusive storage designs:
+**Remediation documented**
 
-- **Option A:** create a `payments` row in `pending_confirmation` and associate an `offline_payment_confirmations` record; or
-- **Option B:** create a separate pending confirmation intent, then create the confirmed `payments` collection only after approval.
+1. Added ADR-020 and a dedicated offline payment confirmation/reconciliation specification.
+2. Replaced the open A/B persistence choice in Business Rules and State Machines.
+3. Updated payment schema and enum ownership to the separate submission aggregate.
+4. Added PostgreSQL integrity, actor, same-organization, uniqueness and concurrency requirements.
+5. Updated the offline sequence/confirmation policy and Financial Domain semantics.
+6. Added route/DTO/use-case contracts, maker-checker permission boundaries and audit events.
+7. Added method-specific cash/bank/UPI evidence, daily reconciliation, exception and release controls.
+8. Updated M7 roadmap dependencies and README index.
 
-The schema catalogue conditionally lists both `payment_status.pending_confirmation` and `offline_confirmation_status`, and the schema describes the confirmation table conditionally. Business Rules explicitly says to select exactly one mapping before Prisma generation. The State Machine likewise says not to maintain two independently mutable pending/confirmed states.
+**Remaining blockers — do not mark production-ready**
 
-**Why it matters**
+- Product/Finance/Security must ratify submitter roles, confirmer roles, Primary Owner self-confirm exception, second-approval thresholds and step-up rules.
+- Finance must approve cash custody/receipt numbering, receiving-account registration, bank/UPI evidence, duplicate-reference override, backdating, unapplied-funds/overpayment, partial allocation and deposit posting.
+- Implement Prisma schema/migrations, API handlers, permissions, worker/outbox, receipt and reconciliation reports.
+- Dry-run historical migration/backfill and verify no duplicate/lost financial facts.
+- Pass PostgreSQL concurrency, maker-checker, evidence, idempotency, journal, reversal and restore tests.
 
-This is not a contradiction: the documents correctly preserve an open decision. It is, however, a hard implementation dependency. Generating tables, enum values, API payloads or UI flows before selecting one could create two competing sources of truth.
+**Accountable owners:** Product / Finance / Security / Backend / Database.
 
-**Required remediation**
-
-1. Product and Finance choose Option A or B and define which roles may record, confirm, reject and reverse offline receipts.
-2. Approve maker-checker thresholds, accepted evidence, cash/UPI/bank verification and receipt semantics.
-3. Record the choice in an ADR/decision record with rationale and migration consequences.
-4. Update schema, enum catalogue, state machine, constraints, API routes/use cases and payment tests to show only the selected model.
-5. Add concurrency and negative tests proving pending/unverified entries cannot allocate, settle invoices or post confirmed collection journals.
-
-**Accountable owners:** Product / Finance, with Backend / Database and Security.  
-**Closure evidence:** accepted decision ID/ADR, synchronized specifications and two-connection integration tests.
+**Current disposition:** Persistence alternative is resolved at the documentation level. AUD-006 remains **partially open** until policy ratification, migration/code/tests and release evidence are complete. No runtime feature is claimed.
 
 ### AUD-007 — Documentation index contains stale and duplicated authoring history
 
@@ -329,7 +334,7 @@ Stale “next task” pointers and duplicated progress entries can send future c
 | Refund state values | **PASS** | Schema catalogue and State Machines §7.6 align, including `outcome_unknown` and `review_required` |
 | Support ticket states | **PASS** | Schema `support_ticket_status` and State Machines §8.6 align |
 | Payment attempt vs confirmed payment vs settlement | **PASS** | Distinct concepts are consistently reinforced; settlement's missing enum type is separately reported as AUD-001 |
-| Offline confirmation storage model | **DECISION OPEN** | Option A/B are consistently described as mutually exclusive; no choice has been approved |
+| Offline confirmation storage model | **RESOLVED IN SPEC** | ADR-020 Option B; separate submission aggregate; code/migration not verified |
 | Tenancy date interval/occupancy blocking states | **DECISION OPEN** | Business Rules and Database Constraints label interval/predicate examples as approval-gated; illustrative SQL must not be treated as approved |
 | RBI PA/marketplace classification | **LEGAL GATE OPEN** | Legal/Payment Integration documents identify the issue; the operational live-payment checklist needs explicit Legal sign-off (AUD-002) |
 
@@ -341,7 +346,7 @@ Recommended order:
 
 1. **Close AUD-002 before any live rent, deposit or merchant collection.** Add Legal approval to the production activation gate and require written classification evidence.
 2. **Close AUD-001 before database/Prisma generation.** Produce the complete custom type inventory and align enums with state machines.
-3. **Resolve AUD-006 before M7 persistence/API implementation.** Choose one offline confirmation model and propagate it to every source-of-truth document.
+3. **Complete AUD-006 before M7 offline-payment launch.** ADR-020 resolves persistence to Option B; ratify evidence/roles/thresholds, implement migration/API and pass PostgreSQL tests.
 4. **Close AUD-003 and AUD-004 before enabling the support feature.** Approve customer-facing routes, permission keys and durable case/evidence persistence.
 5. **Close AUD-005 before enabling a covered e-commerce/consumer workflow.** Obtain counsel's applicability decision and encode the statutory clock only where it applies.
 6. Clean remaining roadmap/index duplication under AUD-007.
@@ -357,7 +362,7 @@ Do not resolve a finding by adding a note to only one document. Changes affectin
 | AUD-003 | Product / Backend API / Security | Approved channels, requester model, DTOs and authorization tests | PARTIAL — authenticated requester contract documented; approvals/tests pending |
 | AUD-004 | Backend / Database / Privacy | Approved case/event/evidence model, migration and tests | PARTIAL — model and cross-document contracts documented; approval/implementation pending |
 | AUD-005 | Legal / Grievance owner / Support | Applicability opinion, appointed officer, effective-dated statutory policy, evidence and tests | PARTIAL — design documented; counsel and implementation pending |
-| AUD-006 | Product / Finance / Backend | Offline evidence and maker-checker policy | OPEN — M7 blocker |
+| AUD-006 | Product / Finance / Backend | Offline evidence and maker-checker policy, implementation and tests | PARTIAL — persistence decision documented; policy/code pending |
 | AUD-007 | Documentation maintainer | Roadmap/index cleanup | PARTIAL |
 
 A finding is closed only when its remediation is merged to the target branch and supporting decision/test/release evidence is linked. Updating this register alone does not close an item.
