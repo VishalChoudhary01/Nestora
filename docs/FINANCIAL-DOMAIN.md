@@ -1120,6 +1120,8 @@ The PRD leaves final plan names, prices, quotas, commission and monetization und
 
 **Decision required:** plan catalog, prices/currency, billing cadence, trials, quotas, proration, usage measurement, grace, cancellation, suspension, refund and tax treatment.
 
+The detailed subscription product, entitlement, checkout, renewal, refund, platform accounting and release contract is maintained in [SAAS-SUBSCRIPTIONS.md](SAAS-SUBSCRIPTIONS.md). This document remains authoritative for the overall financial domain, monetary invariants, journal policy and accounting decision gates.
+
 ---
 
 ## 26. Product, finance and accounting decision register
