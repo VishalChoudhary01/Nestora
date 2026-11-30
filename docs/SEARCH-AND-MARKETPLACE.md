@@ -752,7 +752,7 @@ Rules:
 - never use analytics as source of application/payment/tenancy truth;
 - owner sees only their authorized listing/property aggregates;
 - small sample suppression or aggregation may be required to avoid identifying applicants;
-- consent/purpose and retention follow DATA-LIFECYCLE.md and future PRODUCT-ANALYTICS-EVENTS.md.
+- event names, schema/version, collection rules, purpose/consent, deduplication, bot/internal traffic filtering, retention and deletion follow PRODUCT-ANALYTICS-EVENTS.md and DATA-LIFECYCLE.md.
 
 ## 21. Database and index guidance
 
