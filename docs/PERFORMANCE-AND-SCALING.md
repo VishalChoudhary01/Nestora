@@ -8,7 +8,7 @@
 **Async processing:** PostgreSQL inbox/outbox + Redis-backed queue + separate TypeScript worker  
 **Storage:** Private S3-compatible object storage; public listing media is a separately approved derivative  
 **Initial market:** India · INR · Asia/Kolkata  
-**Related specifications:** PRD, ARCHITECTURE, FRONTEND-ARCHITECTURE, FRONTEND-STATE-MANAGEMENT, FOLDER-STRUCTURE, UI-ROUTES-AND-NAVIGATION, API-ROUTES, API-BUSINESS-LOGIC, DATABASE-SCHEMA, DATABASE-CONSTRAINTS, DATABASE-MIGRATIONS, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, FILE-STORAGE, NOTIFICATIONS, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, FINANCIAL-DOMAIN, SECURITY, OBSERVABILITY, TESTING, DEPLOYMENT
+**Related specifications:** PRD, ARCHITECTURE, FRONTEND-ARCHITECTURE, FRONTEND-STATE-MANAGEMENT, FOLDER-STRUCTURE, UI-ROUTES-AND-NAVIGATION, API-ROUTES, API-BUSINESS-LOGIC, DATABASE-SCHEMA, DATABASE-CONSTRAINTS, DATABASE-MIGRATIONS, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, FILE-STORAGE, NOTIFICATIONS, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, FINANCIAL-DOMAIN, SECURITY, OBSERVABILITY, TESTING, DEPLOYMENT, REPORTING-AND-ANALYTICS.md
 
 > This document defines the performance architecture to implement and measure. It does not claim that a particular throughput, latency, tenant capacity, database plan or SLO has already been achieved. Proposed budgets are initial engineering targets, not customer-facing guarantees. Validate them using representative production-like data, device profiles, network conditions and provider limits.
 
