@@ -260,10 +260,14 @@ The Consumer Protection (E-Commerce) Rules, 2020 apply to covered goods/services
 
 ### 10.3 Grievance operation
 
-The E-Commerce Rules text contains a grievance-officer mechanism and specifies acknowledgment of consumer complaints within 48 hours and redressal within one month for covered entities. Counsel must confirm applicability and the current text for each Nestora entity/model. If applicable, implement these as operational workflows, not merely a published email address.
+For covered e-commerce entities, Rule 4(4)–(5) of the Consumer Protection (E-Commerce) Rules, 2020 requires an adequate grievance mechanism, a grievance officer and acknowledgment within 48 hours and redressal within one month from receipt. Applicability to each Nestora legal entity, rental activity, supplier and complaint requires qualified Indian counsel. The Consumer Protection (E-Commerce) (Amendment) Rules, 2026 (G.S.R. 789(E), 9 September 2026) commence on **1 January 2027**: amended Rule 4(5) additionally requires the officer to provide the complainant a copy of the complaint as recorded by the officer; amended Rule 4(7) makes National Consumer Helpline convergence partnership mandatory for covered e-commerce entities. Until 31 December 2026 the original Rule 4(7) best-efforts wording remains the applicable text, subject to any further amendment. Do not activate future-effective controls early or miss the commencement cutover. See `STATUTORY-GRIEVANCE-AND-REGULATORY-DEADLINE-CONTROLS.md` for effective-date, receipt, clock, evidence, escalation and release controls. This is a conditional obligation, not a conclusion that Nestora is covered.
 
 Required evidence:
-- public grievance officer details and designated owner;
+- dated applicability opinion by legal entity, service/activity, supplier and consumer category;
+- public grievance officer details, formal appointment, deputy/continuity owner and designated owner;
+- authoritative receipt timestamp, channel basis, immutable original complaint and applicable instrument/policy version;
+- 48-hour acknowledgement and one-calendar-month redressal deadline evidence, only where covered;
+- from 1 January 2027, copy of complaint as recorded by officer and NCH partnership/convergence evidence where covered;
 - ticket timestamp, acknowledgment, issue category and assigned investigator;
 - supplier/owner response and evidence;
 - consumer communication, decision, refund/cancellation action where applicable;
@@ -793,7 +797,10 @@ The following sources were used for issue-spotting as at 30 November 2026. Use t
 | IT Rules 2025 amendment | G.S.R. 775(E), 22 October 2025: https://egazette.gov.in/WriteReadData/2025/267089.pdf | Amended Rule 3 process |
 | IT Rules 2026 amendment | G.S.R. 120(E), 10 February 2026: https://egazette.gov.in/WriteReadData/2026/269993.pdf | Current amendment text |
 | Consumer e-commerce | Consumer Protection (E-Commerce) Rules, 2020: https://consumeraffairs.nic.in/sites/default/files/E%20commerce%20rules.pdf | Scope, marketplace duties and grievance |
-| E-commerce amendment | G.S.R. 328(E), 17 May 2021: https://consumeraffairs.nic.in/sites/default/files/Consumer%20Protection%20%28E-Commerce%29%20%28Amendment%29%20Rules%2C%202021.pdf | Nodal/senior designated officer changes |
+| E-commerce Rules 2020 | G.S.R. 462(E), 23 July 2020: https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf | Original Rule 4 grievance mechanism, 48-hour acknowledgement, one-month redressal, marketplace ticket and seller requirements |
+| E-commerce amendment 2021 | G.S.R. 328(E), 17 May 2021: https://consumeraffairs.nic.in/sites/default/files/Consumer%20Protection%20%28E-Commerce%29%20%28Amendment%29%20Rules%2C%202021.pdf | 2021 amendment chain; review consolidated text |
+| E-commerce amendment 2026 | G.S.R. 789(E), 9 September 2026: https://egazette.gov.in/WriteReadData/2026/276125.pdf?v=20261117060048 | Commences 1 January 2027; recorded-complaint copy, revised disclosures and mandatory NCH convergence |
+| E-commerce amendment announcement | PIB, 10 September 2026: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2308759&lang=2&reg=48 | Department announcement; Gazette controls legal text |
 | Dark patterns | CCPA Guidelines, 30 November 2023: https://consumeraffairs.nic.in/sites/default/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns%2C%202023.pdf | Deceptive UX and consumer autonomy |
 | Payment aggregators | RBI PA Master Direction, updated 11 November 2026: https://rbi.org.in/SCRIPTS/BS_ViewMasDirections.aspx?id=12896 | PA/marketplace boundary, KYC, escrow, refunds and security |
 | Payment-system data | RBI Storage of Payment System Data circular, 6 April 2018: https://www.rbi.org.in/scripts/PublicationsView.aspx?Id=20315 | Applicability and India-only storage |
