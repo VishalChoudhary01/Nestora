@@ -784,7 +784,20 @@ The primary owner must be exactly one active organization member with a non-revo
 
 The tenancy exclusion constraint is gated by the unresolved half-open/inclusive date decision and occupancy states in `STATE-MACHINES.md`. Use a PostgreSQL `daterange` exclusion only after the exact interval convention and reserving statuses are approved. Do not silently decide whether notice-period/suspended/future-confirmed tenancies reserve a unit.
 
-## 21.9 Migration verification checklist
+## 21.9 Enum and controlled-vocabulary integrity
+
+- Every PostgreSQL enum column must reference a type defined in DATABASE-SCHEMA.md §4.
+- Every enum value must have one canonical owner and a state/classification contract in STATE-MACHINES.md or the owning domain document.
+- No column may reference an undefined custom type. Do not infer a type from a suffix such as `_status`; inspect its owning lifecycle.
+- Reused generic `record_status` is limited to simple active/archive semantics; do not use it for business workflows.
+- Controlled strings such as `signer_type`, `proration_method`, `adjustment_type`, `document_type`, source/reference types, provider keys and event keys require an owning allow-list/catalogue before accepting writes.
+- Provider raw status strings are normalized by the adapter; never add provider-specific raw values directly to domain enums.
+- Enum additions/renames/removals require an expand-and-contract migration plan and compatibility review for deployed application versions.
+- Removing or renaming an enum value is not a routine cleanup: inventory persisted rows, readers, events, jobs, backups and rollback behavior first.
+- Tests must cover valid values, invalid values, transition guards and backward-compatible migration behavior.
+- Keep optional or decision-gated enum types out of generated migrations until their owning feature decision is approved.
+
+## 21.10 Migration verification checklist
 
 - [ ] Schema column names and enum labels match the current `DATABASE-SCHEMA.md`.
 - [ ] No duplicate unique index is created when a unique constraint already supplies the index.
