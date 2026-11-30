@@ -481,6 +481,26 @@ For each product/business model and jurisdiction, Legal must determine:
 
 LEGAL-AND-COMPLIANCE-CHECKLIST.md is the issue-spotting register. It does not replace current advice from qualified Indian counsel. No numerical statutory response period is asserted in this runbook.
 
+### 23.2 Consumer Protection (E-Commerce) Rules — conditional operational clock
+
+For a covered e-commerce entity, the original Rule 4(4)–(5) of the Consumer Protection (E-Commerce) Rules, 2020 requires a grievance officer, acknowledgement within 48 hours and redressal within one month from receipt. Do not apply these periods to every Nestora ticket: Legal must issue a written applicability decision for each relevant legal entity, activity, supplier/marketplace role, consumer and complaint category.
+
+**Effective-date change:** the Consumer Protection (E-Commerce) (Amendment) Rules, 2026, G.S.R. 789(E) dated 9 September 2026, commence on **1 January 2027**. From that date, amended Rule 4(5) additionally requires the officer to provide the complainant a copy of the complaint as recorded by the officer; amended Rule 4(7) makes National Consumer Helpline convergence partnership mandatory for covered e-commerce entities. Until then, the original Rule 4(7) best-efforts wording applies. See `STATUTORY-GRIEVANCE-AND-REGULATORY-DEADLINE-CONTROLS.md`.
+
+For each potentially covered complaint:
+- preserve source receipt time, authoritative entity receipt time and system ingestion time separately;
+- route `under_review` cases to Legal immediately; do not silently treat them as not applicable;
+- calculate the 48-hour and one-calendar-month deadlines only from the approved, versioned legal policy and receipt trigger;
+- keep original complaint and officer-recorded complaint snapshot immutable and distinct;
+- record acknowledgement, recorded-copy delivery (from 1 January 2027 where applicable), redressal decision/action and final response evidence;
+- do not pause/reset statutory clocks for assignment, handoff, customer/supplier waiting, provider delay, payment investigation or ordinary ticket closure;
+- keep internal warning targets in the internal SLA domain; never label them statutory;
+- keep statutory grievance lifecycle open independently of generic support ticket lifecycle.
+
+The officer must be formally appointed by the covered legal entity. A Support Agent or Super Admin is not automatically the statutory officer. NCH partnership/integration, public disclosure, external complaint ingestion and seller-side workflows remain gated by Legal, Security, Privacy and Operations approvals.
+
+**No numeric statutory period is asserted for another legal regime by this subsection.** Intermediary, privacy, payment, telecom, property, employment and regulator processes require separate legal classification and policy. No Nestora coverage or compliance is claimed by this documentation.
+
 ## 24. Account security and suspected compromise
 
 For a suspected account takeover or credential/session exposure:
