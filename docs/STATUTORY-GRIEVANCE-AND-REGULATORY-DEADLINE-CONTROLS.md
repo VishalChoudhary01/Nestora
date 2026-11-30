@@ -581,11 +581,13 @@ Every report states effective date, policy version, time zone, as-of time, data 
 - source timestamp and entity receipt timestamp remain separately preserved;
 - 48-hour calculation is tested at exact boundary and just before/after;
 - intermediary 24-hour acknowledgement and seven-day resolution are tested independently;
+- Rule 3(2)(a)(ii) authority orders/notices/directions are received and acknowledged with source, recipient and actor evidence; no statutory numeric due time is fabricated;
 - the specified 36-hour Rule 3(1)(b) removal subset is tested for inclusion and every statutory exclusion;
 - the two-hour Rule 3(2)(b) path is tested for each enumerated category, receipt basis and complainant/on-behalf condition, and does not mark the entire grievance resolved;
 - a qualifying court order or authorised Government/agency intimation starts a separate three-hour Rule 3(1)(d) removal path only after written delegation, officer rank, police-DIG rule where applicable, statutory particulars and exact content location are verified;
 - a Rule 3(1)(g) preservation duty creates a 180-day evidence hold for the specified removal circumstances, with longer lawful holds supported;
-- Rule 3A appeal eligibility, filing window and Committee outcome/compliance are tracked without resetting the underlying grievance clock;
+- Rule 3A appeal eligibility, the 30-day filing period from Grievance Officer communication and Committee outcome/compliance are tracked without resetting the underlying grievance clock; the no-communication case follows counsel-approved policy;
+- Rule 3A(6) appeal intake, evidence, hearing/process and decision are conducted digitally through the configured online dispute resolution mechanism;
 - one-calendar-month calculation is tested across short/long months, month-end, leap year, timezone conversion and approved boundary rule;
 - a complaint received via an external NCH/authority channel follows the approved receipt rule;
 - daylight/timezone/library updates do not silently rewrite stored due instants.
@@ -598,7 +600,8 @@ Every report states effective date, policy version, time zone, as-of time, data 
 - Rule 3(1)(d) order response is separately evidenced and met within three hours of the validated actual-knowledge event; written intimations must pass written-delegation/rank, police-DIG and required-content checks;
 - Rule 3(1)(g) preservation is applied for 180 days to the specified removed information/associated records or longer where lawfully required;
 - Rule 3A appeals are filed/processed through the fully digital mechanism; communication-based 30-day filing and any unresolved/no-communication trigger are correctly handled;
-- Rule 3A appeal and Committee-order compliance facts are recorded without overwriting the original grievance outcome;
+- Rule 3A appeal and Committee-order compliance facts are recorded without overwriting the original grievance outcome; the appeal's filing-to-decision path is digital;
+- Rule 3(2)(a)(ii) receipt/acknowledgement is logged separately from any three-hour Rule 3(1)(d) takedown action;
 - from 1 January 2027, applicable amended Rule 4(5) workflow requires a recorded complaint copy and stores hash/dispatch evidence;
 - support response, supplier contact, ticket closure or refund initiation alone cannot mark redressed;
 - statutory clock does not pause when customer/supplier/provider is awaited;
