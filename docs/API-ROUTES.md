@@ -548,7 +548,12 @@ All routes require active platform role grants and platform-specific permissions
 | POST | /platform/listings/{listingId}/moderation-actions | platform.moderation.act | Pause/hide/restrict listing with reason/scope/expiry |
 | POST | /platform/moderation-actions/{actionId}/resolve | platform.moderation.resolve | Resolve moderation action |
 | GET | /platform/support-tickets | platform.support.read | List assigned/authorized cases |
-| GET | /platform/support-tickets/{ticketId} | platform.support.read | Read case |
+| GET | /platform/support-tickets/{ticketId} | platform.support.read | Read case and its customer-visible messages; internal notes are returned only in an explicitly staff-scoped projection |
+| GET | /platform/support-tickets/{ticketId}/messages | platform.support.read | Read customer-visible conversation for an assigned/authorized case |
+| POST | /platform/support-tickets/{ticketId}/messages | platform.support.reply | Send a customer-visible reply; assignment and case state are rechecked |
+| POST | /platform/support-tickets/{ticketId}/internal-notes | platform.support.note | Add an internal-only note; never included in customer DTOs |
+| POST | /platform/support-tickets/{ticketId}/resolve | platform.support.resolve | Resolve case with outcome and source-record references; does not close linked specialist workflows |
+| POST | /platform/support-tickets/{ticketId}/reopen | platform.support.reopen | Reopen a resolved case under approved policy |
 | POST | /platform/support-tickets/{ticketId}/assign | platform.support.assign | Assign case |
 | POST | /platform/support-tickets/{ticketId}/access-requests | platform.support.access_request | Request narrow, time-bound support access if enabled |
 | POST | /platform/support-access-grants/{grantId}/revoke | platform.support.access_revoke | Revoke support access |
@@ -558,6 +563,23 @@ All routes require active platform role grants and platform-specific permissions
 | PATCH | /platform/subscription-plans/{planId} | platform.subscription.manage | Update future plan configuration; preserve subscribed historical price/terms |
 | GET | /platform/subscriptions | platform.subscription.read | Search organization subscriptions |
 | POST | /platform/subscriptions/{subscriptionId}/adjust | platform.subscription.adjust | Audited support/finance adjustment under policy |
+
+### 16.1 Authenticated customer support self-service — separate /me security boundary
+
+These routes do **not** require a platform grant or organization staff permission. They require an active authenticated user session and enforce requester ownership on every query. The case requester is derived from the session; a client-supplied requester/user ID is ignored/rejected.
+
+| Method | Route | Permission / scope | Purpose / rules |
+|---|---|---|---|
+| GET | /me/support-cases | Authenticated user; requester-owned | List only cases where requester_user_id is the current user; stable pagination; no internal queue/assignee or statutory-only metadata |
+| POST | /me/support-cases | Authenticated user; requester-owned | Create one support case; server derives requester, initial priority and status; Idempotency-Key required |
+| GET | /me/support-cases/{caseId} | Authenticated user; requester-owned | Read own case summary and safe customer-visible fields |
+| GET | /me/support-cases/{caseId}/messages | Authenticated user; requester-owned | Read only customer-visible messages; internal notes and staff-only evidence are never serialized |
+| POST | /me/support-cases/{caseId}/messages | Authenticated user; requester-owned | Add a customer-visible reply; Idempotency-Key required; server controls status transition |
+| POST | /me/support-cases/{caseId}/reopen | Authenticated user; requester-owned | Request reopen only from `resolved` and only within approved reopen policy; `closed` is terminal for customer actions |
+
+Request context may include an organization/resource selector to help route the case. It is not authority: the server must verify current membership or verified tenant/applicant relationship and the exact referenced resource before persisting a link. A case remains visible only to its requester in this initial contract; organization-wide sharing, proxy/representative access and additional participants require an approved participant model (CS-DEC-014) and corresponding schema/API changes.
+
+**Not included in this contract:** anonymous/public contact submission, email ingestion, phone/callback intake, guest applicant case access, public grievance registration, customer attachments, and customer access to linked business records. These remain disabled/unavailable until channel/legal decisions are approved and the support persistence/evidence model in AUD-004 is complete. Do not add an unversioned public route or accept uploads directly to a case.
 
 A Platform Admin cannot promote themselves to Super Admin. Support access is disabled by default until the separate governance specification approves the exact model. Do not expose a generic impersonate endpoint.
 
@@ -647,7 +669,7 @@ Platform permission families:
 - platform.admin_grant.read, platform.admin_grant.create, platform.admin_grant.manage
 - platform.permission.read
 - platform.moderation.read, platform.moderation.act, platform.moderation.resolve
-- platform.support.read, platform.support.assign, platform.support.access_request, platform.support.access_revoke
+- platform.support.read, platform.support.assign, platform.support.reply, platform.support.note, platform.support.resolve, platform.support.reopen, platform.support.access_request, platform.support.access_revoke
 - platform.audit.read
 - platform.subscription.read, platform.subscription.manage, platform.subscription.adjust
 
@@ -849,7 +871,7 @@ Before an endpoint is considered complete:
 8. Online payment enabled at initial launch or after manual collection MVP.
 9. Offline payment confirmation policy and role thresholds.
 10. Refund approval thresholds and partial refund rules.
-11. Support access/impersonation policy.
+11. Support access/impersonation policy; authenticated customer support intake and participant visibility; approved public/email/phone channels; reopen window; message retention and attachment/evidence enablement.
 12. Exact platform and organization role-to-permission mapping.
 13. Subscription plan and entitlement policy.
 14. Retention periods for tenant documents, audit records, and exports.
