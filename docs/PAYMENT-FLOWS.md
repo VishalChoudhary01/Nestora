@@ -369,13 +369,13 @@ sequenceDiagram
   UI->>API: Tenant/invoice, amount, method, date, reference
   API->>Auth: Check finance permission and property scope
   Auth-->>API: Authorized
-  API->>DB: Validate invoice balance and persist pending intent
-  DB-->>API: Pending confirmation record
+  API->>DB: Validate scope and persist offline_payment_submission
+  DB-->>API: Pending submission (no payment row)
   API-->>UI: Awaiting confirmation
   Finance->>API: Confirm or reject
   API->>Auth: Verify confirmer and maker-checker policy
   Auth-->>API: Authorized decision
-  API->>DB: Confirm receipt + allocation + journal + audit/outbox
+  API->>DB: Create confirmed payment + approved allocations + journal + audit/outbox; mark submission confirmed
   DB-->>API: Committed result
   API-->>UI: Confirmed or rejected
 ~~~
@@ -403,13 +403,11 @@ Server must:
 - detect same idempotency identity and duplicate external-reference warning;
 - record the submitter and intended confirmer.
 
-### 7.3 Confirmation policy is a blocker
+### 7.3 Canonical persistence and confirmation policy
 
-The state-machine document leaves two options:
-- immediate owner/authorized staff confirmation; or
-- pending record followed by a separate authorized confirmer, possibly threshold-based.
+ADR-020 selects **Option B**: the initial write creates an `offline_payment_submissions` row in `pending_confirmation`; it does not create a `payments` row. The confirm command creates exactly one canonical confirmed payment and approved financial effects. Do not use `payment_status.pending_confirmation` or `offline_payment_confirmations`.
 
-Do not implement both with independent states. Before launch, Finance/Product must approve allowed roles, confirmation thresholds, segregation of duties, evidence by payment method and correction policy.
+Default maker-checker denies submitter self-confirmation. Primary Owner self-confirm is disabled unless explicitly approved with step-up verification and audit. Exact roles, amount thresholds, second approval, evidence rules, cash custody and unapplied-funds treatment remain Product/Finance decisions. See `OFFLINE-PAYMENT-CONFIRMATION-AND-RECONCILIATION.md`.
 
 Until confirmed:
 - no canonical confirmed payment effect;
@@ -417,7 +415,7 @@ Until confirmed:
 - no collection journal;
 - no receipt claiming payment received.
 
-After confirmation, create/confirm the payment, allocations, ledger and audit/outbox records in one transaction. A rejection remains auditable and has no confirmed collection effect.
+After confirmation, create the canonical payment, approved allocations, ledger, audit/outbox records and submission transition in one transaction. A rejection remains auditable and has no confirmed collection effect.
 
 ### 7.4 Corrections
 
