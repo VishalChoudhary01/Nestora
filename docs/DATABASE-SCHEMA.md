@@ -1116,7 +1116,7 @@ Columns: `id`; `organization_id`; `tenancy_id`; `tenant_profile_id`; `occupant_r
 
 ### `agreement_signatures`
 
-Columns: `id`; `organization_id`; `agreement_version_id`; `signer_type signer_type`; `signer_user_id UUID NULL`; `signer_tenant_profile_id UUID NULL`; `signer_name_snapshot VARCHAR(180)`; `status signature_status`; `provider_reference VARCHAR(180) NULL`; `signed_at TIMESTAMPTZ(3) NULL`; `evidence_storage_key TEXT NULL`; `evidence_checksum_sha256 CHAR(64) NULL`; `created_at`. Do not store private signing secrets or unnecessary biometric/identity payload.
+Columns: `id`; `organization_id`; `agreement_version_id`; `signer_type VARCHAR(60)`; `signer_user_id UUID NULL`; `signer_tenant_profile_id UUID NULL`; `signer_name_snapshot VARCHAR(180)`; `status signature_status`; `provider_reference VARCHAR(180) NULL`; `signed_at TIMESTAMPTZ(3) NULL`; `evidence_storage_key TEXT NULL`; `evidence_checksum_sha256 CHAR(64) NULL`; `created_at`. Do not store private signing secrets or unnecessary biometric/identity payload.
 
 ### `tenancy_status_history`
 
@@ -1130,7 +1130,7 @@ Columns: `id`; `organization_id`; `tenancy_id`; `status rent_schedule_status`; `
 
 ### `rent_schedule_versions`
 
-Columns: `id`; `organization_id`; `rent_schedule_id`; `version INTEGER`; `base_rent NUMERIC(19,4)`; `billing_frequency billing_frequency`; `billing_day SMALLINT`; `due_day SMALLINT`; `grace_period_days SMALLINT DEFAULT 0`; `effective_from DATE`; `effective_to DATE NULL`; `proration_method proration_method NULL`; `created_by_member_id`; `created_at`. Unique schedule/version. Check positive rent/nonnegative grace/day ranges. Effective ranges cannot overlap. The final relationship to recurring line items must be approved.
+Columns: `id`; `organization_id`; `rent_schedule_id`; `version INTEGER`; `base_rent NUMERIC(19,4)`; `billing_frequency billing_frequency`; `billing_day SMALLINT`; `due_day SMALLINT`; `grace_period_days SMALLINT DEFAULT 0`; `effective_from DATE`; `effective_to DATE NULL`; `proration_method VARCHAR(40) NULL`; `created_by_member_id`; `created_at`. Unique schedule/version. Check positive rent/nonnegative grace/day ranges. Effective ranges cannot overlap. The final relationship to recurring line items must be approved.
 
 ### `rent_schedule_items` (recommended for recurring charges beyond base rent)
 
@@ -1206,7 +1206,7 @@ Columns: `id`; `organization_id`; `source_type VARCHAR(60)`; `source_id UUID`; `
 
 ### `accounts`
 
-Columns: `id`; `organization_id`; `account_code VARCHAR(40)`; `name VARCHAR(160)`; `account_type account_type`; `currency CHAR(3) NULL`; `is_system BOOLEAN DEFAULT false`; `status account_status`; timestamps. Unique organization/account_code. Chart-of-accounts templates and who can create accounts require accounting policy.
+Columns: `id`; `organization_id`; `account_code VARCHAR(40)`; `name VARCHAR(160)`; `account_type account_type`; `currency CHAR(3) NULL`; `is_system BOOLEAN DEFAULT false`; `status record_status`; timestamps. Unique organization/account_code. Chart-of-accounts templates and who can create accounts require accounting policy.
 
 ### `ledger_transactions`
 
