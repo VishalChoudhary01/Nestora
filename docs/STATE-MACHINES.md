@@ -922,6 +922,8 @@ Suggested subscription states: `trialing`, `active`, `past_due`, `grace_period`,
 
 **Decision required:** Trial availability, grace duration, retry schedule, read-only mode, cancellation timing, downgrade effective date, quotas.
 
+Subscription plan, entitlement, billing-period, payment, refund, scheduled plan-change and usage states are independent dimensions. Do not add these as subscription lifecycle states. See `SAAS-SUBSCRIPTIONS.md` for the detailed behavior contract; any new persisted transition must be reconciled here before implementation.
+
 ## 8.6 Support ticket lifecycle
 
 Suggested states: `open`, `triaged`, `in_progress`, `waiting_for_user`, `resolved`, `closed`, `reopened`.
@@ -1103,6 +1105,7 @@ This document is implementation-ready when:
 - [Role and Permissions Matrix](ROLE-PERMISSIONS-MATRIX.md)
 - [Authorization](AUTHORIZATION.md)
 - [Financial Domain](FINANCIAL-DOMAIN.md)
+- [SaaS Subscriptions, Plans and Entitlements](SAAS-SUBSCRIPTIONS.md)
 - [Payment Flows](PAYMENT-FLOWS.md)
 - [Payment Integration](PAYMENT-INTEGRATION.md)
 - [Payment Resilience and Recovery](PAYMENT-RESILIENCE-AND-RECOVERY.md)
