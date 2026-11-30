@@ -24,7 +24,7 @@ The audit originally found six material implementation-readiness findings and on
 | AUD-004 | P1 — persistence gap | Support data | Detailed support data model, schema/constraint alignment, retention, storage and audit contracts are now documented; approvals and migration evidence remain | Partially remediated — design authored and reconciled; approvals/implementation pending |
 | AUD-005 | P1 — legal-operations gate | Grievances | A detailed effective-dated statutory grievance control model now binds conditional 48-hour acknowledgement / one-calendar-month redressal to evidence, receipt, officer, escalation and 2027 amendment cutover | Partially remediated — design and cross-document controls documented; counsel decision and implementation remain |
 | AUD-006 | P1 — M7 decision blocker | Offline payments | Canonical persistence choice between two offline-confirmation models | Resolved at specification level by ADR-020 Option B; implementation/policy open |
-| AUD-007 | P2 — documentation hygiene | Roadmap / README | A completed support document remains named as the next authoring task; duplicate progress entries and a duplicate README link remain | Partially remediated in audit update |
+| AUD-007 | P2 — documentation hygiene | Roadmap / README | Roadmap inventory, progress history and index consistency | Cleanup applied on `docs/architecture-baseline`; target-branch merge/review pending |
 
 **Positive control:** a literal permission-key comparison found **131 unique permission keys** referenced by `API-ROUTES.md` and **131 unique keys** in `ROLE-PERMISSIONS-MATRIX.md`, with no set differences. That check does not replace runtime authorization tests.
 
@@ -295,35 +295,38 @@ Select **Option B**: a pending claim is stored in `offline_payment_submissions`,
 
 **Current disposition:** Persistence alternative is resolved at the documentation level. AUD-006 remains **partially open** until policy ratification, migration/code/tests and release evidence are complete. No runtime feature is claimed.
 
-### AUD-007 — Documentation index contains stale and duplicated authoring history
+### AUD-007 — Documentation inventory and authoring history needed reconciliation
 
-<badge color="info">P2 — documentation hygiene</badge>
+<badge color="success">Remediation applied on documentation branch — merge evidence pending</badge>
 
-**Sources**
+**Files checked**
+- `docs/DOCUMENTATION-ROADMAP.md`
+- `README.md`
+- The live `docs/` directory on `docs/architecture-baseline`
 
-- `DOCUMENTATION-ROADMAP.md` earlier “Next recommended authoring task” block and later support-runbook progress section.
-- `DOCUMENTATION-ROADMAP.md` repeated legal and mobile progress headings.
-- `README.md` Product and delivery list.
+**Verified baseline**
+- The `docs/` directory contains 68 Markdown files.
+- README contains 68 document links: every current file is indexed exactly once; no missing paths, stale paths or duplicate links were found.
+- The roadmap inventory previously contained duplicate rows for 11 files and omitted several newly added specifications. It was not a reliable complete inventory.
+- The roadmap contained duplicate legal-checklist and mobile-architecture progress headings, stale “next task” references, and an authoring sequence that described already completed documentation as future work.
 
-**Evidence**
+**Remediation applied**
+1. Rebuilt the roadmap inventory from the live repository tree: 68 files, each listed once.
+2. Replaced the stale P0/P1 authoring backlog with an implementation-readiness register tied to AUD-001 through AUD-006.
+3. Consolidated duplicate legal and mobile progress sections while preserving the distinct evidence.
+4. Reclassified old “next documentation” recommendations as completed historical work.
+5. Replaced the outdated authoring order with explicit document ownership and a pointer to the single implementation plan, `IMPLEMENTATION-ROADMAP.md`.
+6. Added one current next-action section prioritizing the remaining approval and implementation gates.
+7. Re-verified README links against the repository tree: 68/68 exact matches, no duplicates.
 
-- The roadmap still says the next task is to author `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md`, although that document is already present in the inventory and has a completed progress section later in the file.
-- The legal checklist progress and mobile architecture progress subsections appear twice.
-- The README contains two adjacent Git and branch protection entries pointing to the same document.
+**Remaining closure evidence**
+- Review and merge the roadmap cleanup to the agreed target branch.
+- Re-run the inventory and README link check on that target branch after merge.
 
-**Why it matters**
+**Accountable owner:** Documentation maintainer / repository owner.
 
-Stale “next task” pointers and duplicated progress entries can send future contributors or agents back to completed work and make the current backlog ambiguous.
+**Current disposition:** The cleanup is applied and verified on `docs/architecture-baseline`; AUD-007 remains open only for target-branch merge/review evidence. No README change was necessary because its current index already passed the 68-file check.
 
-**Remediation**
-
-- Replace the stale recommendation with a clearly marked completed-history note.
-- Consolidate duplicated progress entries while preserving unique evidence.
-- Keep one README link per document.
-- Use one current “next action” section at the end of the roadmap; historical authoring notes should not also be presented as active recommendations.
-
-**Accountable owners:** Documentation maintainer / repository owner.  
-**Closure evidence:** one current next action, no duplicate headings or links, and an index inventory that matches repository files.
 
 ## 4. Checks that passed or remain intentionally gated
 
@@ -349,7 +352,7 @@ Recommended order:
 3. **Complete AUD-006 before M7 offline-payment launch.** ADR-020 resolves persistence to Option B; ratify evidence/roles/thresholds, implement migration/API and pass PostgreSQL tests.
 4. **Close AUD-003 and AUD-004 before enabling the support feature.** Approve customer-facing routes, permission keys and durable case/evidence persistence.
 5. **Close AUD-005 before enabling a covered e-commerce/consumer workflow.** Obtain counsel's applicability decision and encode the statutory clock only where it applies.
-6. Clean remaining roadmap/index duplication under AUD-007.
+6. Merge and review the AUD-007 roadmap cleanup; the README index already matches the current docs tree.
 
 Do not resolve a finding by adding a note to only one document. Changes affecting state, schema, permissions or release gates must update the owning source-of-truth documents together and add regression tests.
 
@@ -363,7 +366,7 @@ Do not resolve a finding by adding a note to only one document. Changes affectin
 | AUD-004 | Backend / Database / Privacy | Approved case/event/evidence model, migration and tests | PARTIAL — model and cross-document contracts documented; approval/implementation pending |
 | AUD-005 | Legal / Grievance owner / Support | Applicability opinion, appointed officer, effective-dated statutory policy, evidence and tests | PARTIAL — design documented; counsel and implementation pending |
 | AUD-006 | Product / Finance / Backend | Offline evidence and maker-checker policy, implementation and tests | PARTIAL — persistence decision documented; policy/code pending |
-| AUD-007 | Documentation maintainer | Roadmap/index cleanup | PARTIAL |
+| AUD-007 | Documentation maintainer | Merge/review of verified roadmap cleanup | PARTIAL — branch cleanup applied; target-branch evidence pending |
 
 A finding is closed only when its remediation is merged to the target branch and supporting decision/test/release evidence is linked. Updating this register alone does not close an item.
 
