@@ -626,4 +626,4 @@ Documentation authoring is not the current bottleneck. Follow the prioritized fi
 
 In parallel, prepare AUD-001's final Prisma type inventory. Then complete AUD-006's Product/Finance/Security policy and Option B implementation before M7, AUD-003/AUD-004 before support launch, and AUD-005 before any legally covered grievance workflow.
 
-AUD-007 cleanup has been applied and re-fetched on `docs/architecture-baseline`; merge/review evidence remains before the audit can be marked closed. No code, migration, legal approval or production process is claimed as implemented.
+AUD-007 inventory and README checks pass on `docs/architecture-baseline` (68/68 each, after URL-decoding paths), and the focused PR review evidence is recorded in `DOCUMENTATION-CONSISTENCY-AUDIT.md`. Independent maintainer review, merge to `main`, and post-merge target-branch verification remain before closure. No code, migration, legal approval or production process is claimed as implemented.
