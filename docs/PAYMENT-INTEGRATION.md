@@ -14,7 +14,11 @@ This document defines how Nestora integrates with an external payment provider f
 
 This document does **not** claim that a gateway account, credentials, webhook endpoint, or payment integration has already been configured.
 
-**Regulatory release gate:** Before enabling rent, deposit or other merchant collection, obtain a written legal classification of Nestora's marketplace, merchant-of-record, payment-provider and fund-flow roles against the current RBI PA Direction. Do not infer that a provider SDK or gateway contract authorizes Nestora to aggregate or settle third-party funds. See `LEGAL-AND-COMPLIANCE-CHECKLIST.md`.
+**Regulatory and legal activation hard gate:** This document specifies a technical provider integration; it does not determine whether Nestora or a group/contracting entity may lawfully collect, aggregate, hold, route, split or settle funds for property owners or other merchants. Before enabling any live rent, security-deposit, fee, payout or other third-party merchant collection, obtain a dated written classification from qualified Indian counsel for the exact legal entity, product activity, contracts, provider role and end-to-end funds flow. The review must address the current RBI Payment Aggregator Direction, including the PA marketplace-business restriction, and must state the approved merchant-of-record, merchant-onboarding, settlement-beneficiary, custody/control and refund model. A gateway SDK, provider contract, sandbox success or provider onboarding alone is not legal approval.
+
+Live enablement requires one release-specific approval packet with Legal, Finance, Security, Engineering and Product sign-offs and the evidence defined in `PRODUCTION-READINESS-CHECKLIST.md` §12.3. The packet must reference counsel's written opinion and the applicable `LEGAL-AND-COMPLIANCE-CHECKLIST.md` decisions (including LEG-DEC-004 through LEG-DEC-007 and LEG-DEC-017 where applicable). The live feature flag/configuration must remain disabled unless that packet is approved for the exact flow, entity, provider account and environment. If the legal classification, merchant model or marketplace separation is unresolved, the affected live flow is NO-GO.
+
+Offline cash/bank/direct-UPI recording is not automatically equivalent to online payment aggregation: before enabling it, counsel/Finance must confirm that Nestora is only recording an owner-confirmed receipt and does not receive, control, pool, route or settle the funds (or approve the different applicable model). Nestora SaaS subscription receipts for its own supply must remain separately identified from owner rent/deposit funds and receive their own merchant/tax/provider review. See `LEGAL-AND-COMPLIANCE-CHECKLIST.md`.
 
 The integration must support:
 - Tenant-initiated online payment of one or more eligible rental invoices.
@@ -520,13 +524,18 @@ Use provider sandbox/test mode and deterministic fixtures. Never use production 
 9. Implement refunds and refund reconciliation.
 10. Implement settlement matching and operational review tools.
 11. Run failure-injection, concurrency, security, and end-to-end tests.
-12. Complete finance/legal/provider review before enabling live payments.
+12. Complete the dated Legal classification and written fund-flow approval, Finance reconciliation/accounting approval, Security review, Engineering verification and Product scope approval before enabling any live flow. Record approvals in the release packet; unresolved or expired review is NO-GO.
 
 Do not enable live payments until all launch gates below pass.
 
 ## 19. Production launch gates
 
-- [ ] Merchant account and actual funds-flow model approved.
+- [ ] Dated written Legal classification is approved for the exact legal entity, product activity, merchant-of-record, provider and funds flow; the opinion explicitly assesses the current RBI PA Direction and PA marketplace-business restriction.
+- [ ] LEG-DEC-004 through LEG-DEC-007 and LEG-DEC-017 (where applicable) have recorded outcomes, owners, source/version, rationale and evidence; unresolved applicability is not treated as N/A without counsel's reason.
+- [ ] Merchant account, provider contract, merchant onboarding and actual funds-flow model approved by Legal and Finance; provider onboarding alone is not sufficient.
+- [ ] Settlement beneficiary, account owner, custody/control, split/netting/fee deduction, refund authority and dispute responsibilities match the approved legal model.
+- [ ] Release-specific Legal, Finance, Security, Engineering and Product sign-offs are recorded against the exact commit, provider account, environment and enabled capability.
+- [ ] Server-side live-payment feature gate is blocked unless the approved release evidence exists; no client-controlled flag may bypass it.
 - [ ] Test/live credentials isolated and managed securely.
 - [ ] Webhook endpoint registered and signature tests pass.
 - [ ] Raw-body verification verified in deployed runtime.
@@ -544,8 +553,10 @@ Do not enable live payments until all launch gates below pass.
 
 Do not silently invent these policies during implementation:
 
-1. Confirm Razorpay account/product and whether Nestora is collecting as merchant or facilitating owner collections.
-2. Confirm the legal and contractual funds-flow model, settlement destination, and whether each owner needs a separate merchant account/sub-account arrangement.
+1. Obtain counsel's dated classification of each relevant Nestora legal entity and whether the exact activity is PA business, marketplace/e-commerce activity, agent/technology activity or another role; do not infer from product labels.
+2. Confirm Razorpay account/product and whether Nestora is merchant for its own supply or facilitating/collecting for owner merchants.
+3. Confirm the legal and contractual funds-flow model, settlement destination, who receives/controls funds, and whether each owner needs a separate merchant account/sub-account arrangement.
+4. Record how the RBI PA marketplace-business restriction is satisfied in the actual entity and activity structure, or keep the conflicting capability disabled until counsel approves a compliant alternative.
 3. Confirm whether partial online payments are enabled.
 4. Confirm whether one payment can settle multiple invoices.
 5. Confirm invoice allocation order when the tenant has multiple outstanding invoices.
