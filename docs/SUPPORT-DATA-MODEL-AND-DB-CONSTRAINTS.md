@@ -361,12 +361,13 @@ Proposed fields:
 
 - `id UUID PK`, `support_ticket_id UUID NOT NULL`;
 - `legal_entity_key VARCHAR(100) NOT NULL`, `jurisdiction_key VARCHAR(80) NOT NULL`;
+- `obligation_subject_kind VARCHAR(40) NOT NULL` (`e_commerce_entity`, `marketplace_seller`, `intermediary` or another counsel-approved subject), `obligation_rule_key VARCHAR(80) NOT NULL` and the exact obligated entity/party reference;
 - `regime_key VARCHAR(100) NOT NULL`, `instrument_reference VARCHAR(240) NOT NULL`;
 - `instrument_version_date DATE NOT NULL`, `applicability_decision_reference VARCHAR(180) NOT NULL`;
 - `applicability_status VARCHAR(24) NOT NULL` CHECK: `under_review`, `applicable`, `not_applicable`;
 - `designated_officer_reference VARCHAR(180) NULL`;
 - `received_at TIMESTAMPTZ(3) NOT NULL`;
-- `acknowledgement_due_at TIMESTAMPTZ(3) NULL`, `redress_due_at TIMESTAMPTZ(3) NULL`;
+- `acknowledgement_due_at TIMESTAMPTZ(3) NULL`, `redress_due_at TIMESTAMPTZ(3) NULL` (summary/projection only; independent clock instances below are authoritative for each statutory period);
 - `acknowledged_at TIMESTAMPTZ(3) NULL`, `response_sent_at TIMESTAMPTZ(3) NULL`, `disposed_at TIMESTAMPTZ(3) NULL`;
 - `calendar_policy_version VARCHAR(80) NOT NULL`, `reviewed_by_user_id UUID NOT NULL`, `reviewed_at TIMESTAMPTZ(3) NOT NULL`;
 - `created_at`, `updated_at`.
@@ -378,7 +379,8 @@ A case may have multiple grievance records only when separate applicable regimes
 ### 15.1 Additional statutory register fields and effective-date evidence
 
 The conditional register must additionally support, where approved:
-- `service_scope_key`, `supplier_role_key`, `consumer_scope_key` and counsel-defined applicability scope;
+- `service_scope_key`, `supplier_role_key`, `consumer_scope_key`, `obligation_subject_kind`, `obligation_rule_key` and counsel-defined applicability/content scope;
+- `complaint_content_classification_key` and statutory inclusion/exclusion evidence where an IT Rules special clock is considered;
 - `source_channel_key`, `external_reference`, `source_received_at`, `received_at`, `ingested_at`, `recorded_by_officer_at`, `source_timezone`, `receipt_basis_key` and receipt evidence reference;
 - `legal_decision_version`, `instrument_effective_from`, `instrument_effective_to`, `policy_version`, `deadline_boundary_rule` and `calculation_code_version`;
 - `acknowledgement_policy_key`, `acknowledgement_due_at`, `acknowledged_at`, dispatch/delivery evidence;
@@ -391,11 +393,15 @@ Keep source complaint and officer-recorded copy as immutable separate snapshots.
 
 The 2026 E-Commerce Amendment (G.S.R. 789(E), 9 September 2026) commences 1 January 2027. The additional recorded-complaint copy and mandatory NCH convergence requirements must be effective-dated; do not assert they are already operative on 30 November 2026.
 
-## 16. `support_statutory_clock_events` — statutory clock evidence
+## 16. `support_statutory_clock_instances` and `support_statutory_clock_events` — independent statutory clocks
 
-Proposed fields: `id`, `support_statutory_grievance_id`, `event_key`, `event_at`, `actor_user_id`, `legal_reason_reference`, `source_reference`, `policy_version`, `recorded_at`.
+One statutory obligation record may require multiple independent clocks (for example, intermediary 24-hour acknowledgement, seven-day resolution and a separately eligible 36-hour or two-hour content action). Do not force these into one `redress_due_at` value or reuse an internal support SLA record.
 
-Events include grievance receipt, legal classification, due-date calculation, acknowledgement sent, substantive response sent, disposition, and any counsel-approved deadline correction. Original receipt and original calculated due dates remain preserved. If legal advice or an authoritative instrument changes a deadline, append a new calculation event with the prior value and evidence; do not overwrite historical due dates.
+Proposed `support_statutory_clock_instances` fields: `id UUID PK`, `support_statutory_grievance_id UUID NOT NULL`, `clock_kind VARCHAR(60) NOT NULL`, `trigger_event_key VARCHAR(80) NOT NULL`, `triggered_at TIMESTAMPTZ(3) NOT NULL`, `due_at TIMESTAMPTZ(3) NOT NULL`, `policy_version VARCHAR(80) NOT NULL`, `calculation_code_version VARCHAR(80) NOT NULL`, `timezone_key VARCHAR(80) NULL`, `boundary_rule_key VARCHAR(80) NOT NULL`, `completed_at TIMESTAMPTZ(3) NULL`, `completion_event_key VARCHAR(80) NULL`, `completion_evidence_ref TEXT NULL`, `status VARCHAR(24) NOT NULL`, timestamps. Clock kinds are controlled by the approved policy, for example `acknowledgement`, `resolution`, `specified_content_removal_36h` or `individual_content_action_2h`.
+
+Proposed `support_statutory_clock_events` fields: `id`, `support_statutory_grievance_id`, `support_statutory_clock_instance_id UUID NULL`, `event_key`, `event_at`, `actor_user_id`, `legal_reason_reference`, `source_reference`, `policy_version`, `recorded_at`. Events include receipt by each obligated party, applicability, each distinct clock start/calculation, acknowledgement, resolution, recorded-copy dispatch, 36-hour removal completion, two-hour remove/disable action, disposition and counsel-approved correction. Original receipt and each original due instant remain preserved; corrections append a new calculation event with the legal reason and evidence.
+
+Required relationship/integrity: `support_statutory_clock_instances.support_statutory_grievance_id → support_statutory_grievances.id`; event-to-clock FK must prove the clock belongs to the same grievance. A clock instance is immutable in its trigger, due instant, policy and calculation version after creation; a legal correction creates a superseding instance/event with a reference to the prior calculation. A 36-hour or two-hour instance cannot be created unless the approved content classification and statutory inclusion/exclusion evidence are present.
 
 ## 17. `support_access_grants` relationship
 
