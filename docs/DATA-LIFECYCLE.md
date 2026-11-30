@@ -734,7 +734,7 @@ Every category should have a lineage map from source-of-truth record to copies/d
 - CDN/public media cache;
 - search indexes and marketplace feeds;
 - in-app notification payloads and email/SMS provider content;
-- analytics events, warehouses and dashboards;
+- versioned product analytics events, identity-linkage records, warehouses and dashboards;
 - report exports and temporary download links;
 - support tooling and vendor systems;
 - backups, snapshots and disaster-recovery regions.
