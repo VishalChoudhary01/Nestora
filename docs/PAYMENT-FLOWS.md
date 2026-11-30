@@ -1,5 +1,7 @@
 # Payment Flows
 
+**Financial source of truth:** `FINANCIAL-DOMAIN.md` owns invoice balance, allocation, refund, deposit, expense and ledger rules. This file owns end-to-end payment interaction sequences; provider transport and recovery details remain in `PAYMENT-INTEGRATION.md` and `PAYMENT-RESILIENCE-AND-RECOVERY.md`.
+
 ## Offline payment
 1. Authorized owner/manager selects tenant, tenancy, invoice(s), amount, method, and received date.
 2. Server validates organization/property scope, invoice balance, currency, and actor permission.
