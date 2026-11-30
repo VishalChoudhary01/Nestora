@@ -389,6 +389,39 @@ If counsel concludes an entity undertakes PA business, no PA capability may go l
 - [ ] Review outsourcing, data access, incident support, settlement statements, refund authority and termination/portability.
 - [ ] Maintain payment attempts, receipts, allocations and reconciliation records without confusing them with custody or settlement authority.
 
+### 15.4 Release decision packet and capability-by-capability classification
+
+The classification must be recorded separately for each actual flow; a single generic “Nestora payments” conclusion is insufficient. At minimum create separate entries for:
+
+| Flow | Facts counsel/Finance must classify | Default engineering control until approved |
+|---|---|---|
+| Tenant rent paid online to a landlord/owner | Supplier/merchant, payer, merchant of record, provider/acquirer, settlement beneficiary, who receives/controls funds, merchant onboarding and PA/marketplace relationship | Live collection disabled |
+| Security deposit | Legal debtor/creditor, custody/account holder, segregation, refund/deduction authority, dispute handling and insolvency treatment | No Nestora custody/holding; no live collection |
+| Offline cash/bank/direct UPI recorded in Nestora | Who physically receives funds, who controls the account/cash, whether Nestora only stores an owner attestation/evidence or performs receipt/settlement activity | Record-only mode; no Nestora receipt, custody, routing or settlement |
+| Application/viewing/other tenant fee | Actual supplier, fee recipient, consideration purpose, refund terms, tax and marketplace/e-commerce role | Disabled until separately approved |
+| Landlord/owner payouts, splits, netting or fee deductions | Whether Nestora/provider can direct, pool, delay, split, net or redirect funds; settlement accounts and permitted provider product | No payout/split/netting capability |
+| Nestora SaaS subscription | Contracting/supplying entity, merchant of record, own-account payment flow, GST/invoice and provider account | Separate product and ledger; does not authorize landlord collections |
+
+For each row, the decision packet must include:
+
+1. Exact legal entity name(s), registration identifiers and group relationship; contracting party for each customer/merchant.
+2. Current product journey, contracts/terms, UI disclosures, API sequence and technical account-control description.
+3. Funds-flow diagram from payer initiation through authorization/capture, provider/acquirer processing, settlement, bank credit, refund and dispute. Label every account owner and every party with operational control.
+4. Written counsel conclusion on relevant RBI PA/PG/payment-system, marketplace/e-commerce, agency and other applicable classifications; identify the instruments and versions relied upon and unresolved assumptions.
+5. Written provider confirmation of approved product, merchant/sub-merchant model, onboarding/KYC allocation, settlement destination, refunds, chargebacks, data access and prohibited use.
+6. Finance/CA sign-off on merchant accounting, GST/ECO/TCS/section 9(5), withholding, invoice issuer, fee/tax, settlement, refund and reconciliation treatment, where applicable.
+7. Security sign-off on provider credentials, payment data, webhook, access, incident, audit and outsourcing controls.
+8. Product/Engineering sign-off that the implemented flow and disclosures match the approved facts and that the live capability is technically disabled outside the approved scope.
+9. Approval date, reviewer identity, evidence links/hash, affected release SHA, capability flag, jurisdiction, review expiry/next review and change triggers.
+
+**Approval is flow-specific and time-bounded.** Re-open it when the legal entity, provider product/contract, merchant onboarding, settlement beneficiary, account ownership, custody/control, split/netting, fees, refund path, customer journey, property/service category or applicable law changes. A change to any such fact automatically blocks the affected live capability pending review.
+
+A provider's general statement that it is “RBI authorised” does not establish that Nestora's exact marketplace/funds-flow arrangement is permitted. Obtain provider confirmation for the contracted product and exact merchant model; counsel determines Nestora's legal position. Do not treat a provider's regulatory status as a substitute for Nestora's own classification.
+
+If counsel identifies a PA business and a marketplace business in the same entity or group arrangement, do not assume that separate brands, bank accounts, subsidiaries or contracts automatically resolve the restriction. Obtain specific advice on the actual entity/control structure and any required separation before implementing the capability.
+
+If counsel determines a flow is outside PA activity, record the facts and reasoning supporting that conclusion. Continue to apply all other applicable payment, consumer, tax, privacy, security and contractual requirements; “not a PA” is not a blanket exemption.
+
 ## 16. Payment security, refunds, disputes and payment data
 
 - [ ] Confirm which party is responsible for authentication, fraud monitoring, merchant risk, dispute management, chargeback response and customer refund.
