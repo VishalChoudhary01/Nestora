@@ -453,11 +453,7 @@ Required attributes:
 
 ### 11.1 Confirmation policy
 
-Two designs remain open:
-- **Immediate confirmation:** a suitably authorized owner/staff member records and confirms in one action, with audit evidence.
-- **Separate confirmation:** one person records a pending receipt and another authorized person confirms/rejects it; this may be required above an amount/risk threshold.
-
-Do not implement both inconsistently. Product/Finance must decide allowed roles, limits, segregation-of-duties, evidence, and correction rules.
+ADR-020 fixes the persistence model: every manual collection first creates a separate `offline_payment_submissions` record; it never creates a pending `payments` row. An authorized confirmer creates the canonical `payments` row only after verification. The default maker-checker policy denies submitter self-confirmation. Primary Owner exception, confirmer roles, amount thresholds, second approval, evidence standards, cash custody and correction rules remain Product/Finance/Security decisions. No pending submission has payment, allocation, receipt or journal effect. See `OFFLINE-PAYMENT-CONFIRMATION-AND-RECONCILIATION.md`.
 
 ### 11.2 Duplicate and correction behavior
 
