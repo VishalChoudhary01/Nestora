@@ -303,35 +303,44 @@ Select **Option B**: a pending claim is stored in `offline_payment_submissions`,
 
 ### AUD-007 — Documentation inventory and authoring history needed reconciliation
 
-<badge color="success">Remediation applied on documentation branch — merge evidence pending</badge>
+<badge color="warning">Branch remediation and focused PR review complete — independent review/merge pending</badge>
 
 **Files checked**
 - `docs/DOCUMENTATION-ROADMAP.md`
 - `README.md`
 - The live `docs/` directory on `docs/architecture-baseline`
+- Pull request [#1 — docs: add Nestora architecture baseline](https://github.com/VishalChoudhary01/Nestora/pull/1)
 
-**Verified baseline**
-- The `docs/` directory contains 68 Markdown files.
-- README contains 68 document links: every current file is indexed exactly once; no missing paths, stale paths or duplicate links were found.
-- The roadmap inventory previously contained duplicate rows for 11 files and omitted several newly added specifications. It was not a reliable complete inventory.
-- The roadmap contained duplicate legal-checklist and mobile-architecture progress headings, stale “next task” references, and an authoring sequence that described already completed documentation as future work.
+**Verified branch baseline**
+- The live `docs/` directory contains **68 Markdown files**.
+- The roadmap inventory contains **68 unique relative links**; after URL-decoding the legacy filename containing spaces/em dash, there are no missing, stale or duplicate inventory entries.
+- README contains **68 unique document links**; after URL-decoding encoded paths, there are no missing, stale or duplicate links.
+- The roadmap has one legal-checklist progress heading, one native-mobile progress heading and one current next-action section. Old authoring recommendations are retained only as historical progress.
+- The previous roadmap inventory contained duplicate rows for 11 files and omitted specifications; that was corrected on this branch.
 
 **Remediation applied**
 1. Rebuilt the roadmap inventory from the live repository tree: 68 files, each listed once.
 2. Replaced the stale P0/P1 authoring backlog with an implementation-readiness register tied to AUD-001 through AUD-006.
-3. Consolidated duplicate legal and mobile progress sections while preserving the distinct evidence.
+3. Consolidated duplicate legal and mobile progress sections while preserving distinct evidence.
 4. Reclassified old “next documentation” recommendations as completed historical work.
 5. Replaced the outdated authoring order with explicit document ownership and a pointer to the single implementation plan, `IMPLEMENTATION-ROADMAP.md`.
-6. Added one current next-action section prioritizing the remaining approval and implementation gates.
-7. Re-verified README links against the repository tree: 68/68 exact matches, no duplicates.
+6. Added one current next-action section prioritizing remaining approval and implementation gates.
+7. Re-ran roadmap and README link checks against the live branch tree: **68/68 exact matches for each index, zero duplicates, zero missing paths and zero stale paths**.
+
+**Focused PR review evidence — 30 November 2026**
+- PR #1 targets `main` from `docs/architecture-baseline`; its reviewed head was `5128cbb58e9fa69810f4f6d2e8d47c32bf23fc65`.
+- GitHub reports the PR as **open**, **mergeable**, with merge state **clean**; it contains 70 changed files: 68 Markdown documents, `README.md`, and `.github/pull_request_template.md`. No application source files are part of this PR.
+- No review submissions, review comments, status contexts or CI check runs were present at the time of this check. The branch-side inventory/authoring-hygiene review is not a substitute for an independent repository-owner review or a full substantive review of every architecture/legal specification.
+- The target `main` branch still has the starter README and no `docs/` directory. Therefore post-merge target-branch verification has **not** been performed.
 
 **Remaining closure evidence**
-- Review and merge the roadmap cleanup to the agreed target branch.
-- Re-run the inventory and README link check on that target branch after merge.
+- Obtain an independent maintainer/repository-owner review and merge PR #1 to `main`.
+- Re-run the 68-file inventory and README link checks against `main` after merge, and record the resulting target commit SHA.
+- Keep AUD-007 open until both merge and target-branch verification are evidenced.
 
 **Accountable owner:** Documentation maintainer / repository owner.
 
-**Current disposition:** The cleanup is applied and verified on `docs/architecture-baseline`; AUD-007 remains open only for target-branch merge/review evidence. No README change was necessary because its current index already passed the 68-file check.
+**Current disposition:** Branch cleanup and focused AUD-007 PR review are complete. AUD-007 remains open for independent review/merge and post-merge target verification. No README change was necessary because its current branch index passes the normalized 68/68 check.
 
 
 ## 4. Checks that passed or remain intentionally gated
