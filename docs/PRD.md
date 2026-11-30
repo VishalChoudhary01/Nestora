@@ -207,7 +207,7 @@ A tenant must only see resources connected to their verified tenant identity and
 
 Purpose: support platform operations, listing moderation, support requests, abuse reports, subscription operations, and platform-level controls.
 
-Admin access must be separate from organization roles and protected by stronger authentication and audit requirements. Support access to customer data should be purpose-limited and logged.
+Admin access must be separate from organization roles and protected by stronger authentication and audit requirements. Support access to customer data should be purpose-limited and logged. Customer self-service support cases are a separate authenticated `/me` surface: users see only cases they created and customer-visible replies. Agent workspace access remains assigned-case and permission scoped; deeper customer-data access requires a separate approved grant. Anonymous intake, proxy/participant access, attachments and statutory grievance registration remain gated decisions.
 
 # 7. End-to-end product lifecycle
 
@@ -454,6 +454,8 @@ Later-phase capabilities:
 - Usage limits and feature access.
 - Subscription invoice and payment lifecycle.
 - Upgrade/downgrade and failed-payment handling.
+- Authenticated customer support cases for account, rental workflow, billing and platform-service questions; requesters can view their own case and customer-visible conversation.
+- Platform support agent triage, assignment and customer replies, with internal notes and case resolution kept separate from customer-visible messages.
 - Support tickets and platform moderation.
 - Listing reports and abuse response.
 - Admin audit trail.
