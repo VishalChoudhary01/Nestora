@@ -3,7 +3,7 @@
 **Status:** Target architecture and implementation specification  
 **Applies to:** Web application, API, background workers, tenant portal, organization workspace, and platform operations  
 **Primary market:** India; INR; Asia/Kolkata  
-**Related specifications:** PRD, AUTHENTICATION, VERIFICATION-FLOWS, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, API-BUSINESS-LOGIC, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, FILE-STORAGE, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, SECURITY, DATABASE-SCHEMA, TESTING, DEPLOYMENT
+**Related specifications:** PRD, AUTHENTICATION, VERIFICATION-FLOWS, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, API-BUSINESS-LOGIC, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, FILE-STORAGE, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, SECURITY, DATABASE-SCHEMA, TESTING, DEPLOYMENT, MOBILE-APP-ARCHITECTURE
 
 > This document specifies the intended notification system. It does not claim that providers, templates, queues, or delivery infrastructure are already implemented. Where a policy requires a product decision, it is marked **OPEN DECISION** rather than silently assumed.
 
@@ -454,7 +454,7 @@ Final table/column design belongs in DATABASE-SCHEMA.md. The conceptual model sh
 | NotificationTemplate | Stable template key, locale, channel, version and review status |
 | NotificationOutboxEvent | Durable intent to create/process notifications |
 | ProviderCallbackInbox | Deduplicated durable callback receipt |
-| PushSubscription | Future device/browser endpoint and revocation state |
+| PushSubscription | Future browser/native device endpoint, authenticated owner binding, provider token metadata, last-seen/expiry and revocation state |
 
 Data constraints:
 - stable IDs and UTC timestamps;
