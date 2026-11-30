@@ -1083,6 +1083,8 @@ Rules:
 
 **Decision required:** cash/accrual basis, owner-level reporting, fiscal year, aging buckets, tax-inclusive presentation and financial close policy.
 
+Detailed operational and accounting report definitions, date-basis metadata, as-of snapshots, export controls and metric test oracles are in [REPORTING-AND-ANALYTICS.md](REPORTING-AND-ANALYTICS.md). This document remains authoritative for the financial calculation and journal rules used by those reports. A report must call the canonical finance calculation rather than reimplement invoice balance, allocation, refund or deposit formulas.
+
 ---
 
 ## 24. Data retention, correction and audit
