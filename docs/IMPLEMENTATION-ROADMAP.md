@@ -73,7 +73,7 @@ Marketplace and tenancy depend on inventory and authorization. Billing depends o
 ### M8 — Deposits and operations
 **Goal:** Complete core landlord operations.
 **Scope:** Security deposits and deductions/refunds; property expenses and receipts; maintenance requests/comments/assignments/attachments; notification preferences/delivery; reminders; occupancy and financial reports.
-**Acceptance:** Deposit separate from rent revenue; expense scoped to organization and optionally property; maintenance tenant visibility enforced; staff assignment enforced; notifications retry safely and honor preferences; reports reconcile with source records.
+**Acceptance:** Deposit separate from rent revenue; expense scoped to organization and optionally property; maintenance tenant visibility enforced; staff assignment enforced; notifications retry safely and honor preferences; reports reconcile with source records; each report declares source/grain/formula/date basis/timezone/currency/as-of/freshness; authorization scope is applied before aggregation; owner dashboard and detail views share metric definitions; exports are asynchronous, scoped, audited and expiry-controlled; accounting statements remain disabled until Finance approves basis/chart/period-close policy. Detailed contract: `REPORTING-AND-ANALYTICS.md`.
 
 ### M9 — SaaS subscriptions and platform administration
 **Goal:** Introduce Nestora subscription/support operations after core rental value works.
