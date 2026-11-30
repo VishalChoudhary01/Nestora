@@ -17,9 +17,9 @@ This document operationalizes the rule IDs in [BUSINESS-RULES.md](BUSINESS-RULES
 - [BUSINESS-RULES.md](BUSINESS-RULES.md) defines invariants and behavioral rules.
 - **STATE-MACHINES.md** defines valid lifecycle states and transitions.
 - [ERD.md](ERD.md) and [DATABASE-SCHEMA.md](DATABASE-SCHEMA.md) define persistence.
-- [API-CONTRACTS.md](API-CONTRACTS.md) and the future [API-ROUTES.md](API-ROUTES.md) define transport contracts.
-- [AUTHORIZATION.md](AUTHORIZATION.md) and the future [ROLE-PERMISSIONS-MATRIX.md](ROLE-PERMISSIONS-MATRIX.md) define permissions and scope.
-- [PAYMENT-FLOWS.md](PAYMENT-FLOWS.md), [FINANCIAL-DOMAIN.md](FINANCIAL-DOMAIN.md), and future payment resilience documents define money movement and recovery.
+- [API-CONTRACTS.md](API-CONTRACTS.md) defines shared wire semantics; [API-ROUTES.md](API-ROUTES.md) is the canonical route/permission inventory; [API-BUSINESS-LOGIC.md](API-BUSINESS-LOGIC.md) owns application use cases and transaction boundaries.
+- [AUTHORIZATION.md](AUTHORIZATION.md) defines policy evaluation; [ROLE-PERMISSIONS-MATRIX.md](ROLE-PERMISSIONS-MATRIX.md) defines role grants and permission scope.
+- [PAYMENT-FLOWS.md](PAYMENT-FLOWS.md) summarizes payment flows; [FINANCIAL-DOMAIN.md](FINANCIAL-DOMAIN.md) owns financial concepts; [PAYMENT-RESILIENCE-AND-RECOVERY.md](PAYMENT-RESILIENCE-AND-RECOVERY.md) and [WEBHOOKS-AND-IDEMPOTENCY.md](WEBHOOKS-AND-IDEMPOTENCY.md) define external-event recovery.
 - [IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.md) defines delivery order and acceptance gates.
 
 If an implementation needs a transition not documented here, it must be proposed, reviewed, documented, and tested. Do not add ad hoc status strings or bypass transitions with direct database updates.
@@ -102,9 +102,9 @@ stateDiagram-v2
     PendingVerification --> Suspended: abuse or policy action
     Active --> Suspended: security or policy action
     Suspended --> Active: authorized reinstatement
-    Active --> ClosureRequested: user requests closure
-    ClosureRequested --> Active: cancellation before closure
-    ClosureRequested --> Closed: retention and closure checks pass
+    Active --> ClosurePending: user requests closure
+    ClosurePending --> Active: cancellation before closure
+    ClosurePending --> Closed: retention and closure checks pass
     Expired --> [*]
     Closed --> [*]
 ```
@@ -116,9 +116,9 @@ stateDiagram-v2
 | PendingVerification → Expired | System/worker | Expiry reached | Revoke challenges; retain/delete pending data by retention policy |
 | Active → Suspended | Platform authorized role / security automation | Reason and scope required | Revoke sessions or deny access; notify where appropriate; audit |
 | Suspended → Active | Authorized platform role | Reinstatement review passes | Restore access; rotate/reissue sessions |
-| Active → ClosureRequested | User or authorized support workflow | Identity and closure request verified | Record request and cooling-off policy if any |
-| ClosureRequested → Closed | System after approved workflow | No blocking financial/legal/tenancy retention conditions | Revoke sessions; anonymize/delete allowed PII; preserve required records |
-| ClosureRequested → Active | User/authorized reviewer | Cancellation allowed before completion | Cancel closure request; audit |
+| Active → closure_pending | User or authorized support workflow | Identity and closure request verified | Record request, actor and any approved cooling-off policy |
+| closure_pending → closed | System after approved workflow | No blocking financial/legal/tenancy retention conditions | Revoke sessions; apply approved anonymization/deletion; preserve required records |
+| closure_pending → active | User/authorized reviewer | Cancellation allowed before completion | Cancel closure request; append history/audit |
 
 **Rules:** Required phone OTP must be completed before workspace creation/privileged activation according to the accepted authentication policy. Account closure is not physical deletion of financial facts.
 
@@ -224,7 +224,7 @@ stateDiagram-v2
 
 ## 4.2 Membership lifecycle
 
-Suggested states: `invited`, `active`, `suspended`, `revoked`.
+Canonical membership states: active, suspended, revoked. Invitation lifecycle is a separate aggregate (pending, accepted, declined, expired, revoked); do not create an active membership row merely because an invitation was sent.
 
 ```mermaid
 stateDiagram-v2
@@ -240,7 +240,7 @@ stateDiagram-v2
     Expired --> [*]
 ```
 
-- Membership activation requires a valid invitation/acceptance or approved direct addition, verified user identity, and organization policy.
+- Membership activation requires a valid invitation acceptance or approved direct-add command, verified user identity, and organization policy. The invited state belongs to the invitation, not the membership row.
 - Suspending/revoking membership blocks subsequent protected requests immediately after the state change commits.
 - Revoked membership is not reactivated; issue a new invitation or explicit rejoin workflow.
 - Removing the primary owner is prohibited until ownership transfer/closure completes.
@@ -1001,11 +1001,21 @@ This document is implementation-ready when:
 - [Architecture Decision Record](ADR.md)
 - [Entity Relationship Diagram](ERD.md)
 - [Database Schema](DATABASE-SCHEMA.md)
+- [Database Constraints](DATABASE-CONSTRAINTS.md)
 - [Database Migrations](DATABASE-MIGRATIONS.md)
+- [API Contracts](API-CONTRACTS.md)
+- [API Route Inventory](API-ROUTES.md)
+- [API Business Logic and Application Use Cases](API-BUSINESS-LOGIC.md)
 - [Authentication](AUTHENTICATION.md)
+- [Verification Flows](VERIFICATION-FLOWS.md)
+- [Role and Permissions Matrix](ROLE-PERMISSIONS-MATRIX.md)
 - [Authorization](AUTHORIZATION.md)
 - [Financial Domain](FINANCIAL-DOMAIN.md)
 - [Payment Flows](PAYMENT-FLOWS.md)
+- [Payment Integration](PAYMENT-INTEGRATION.md)
+- [Payment Resilience and Recovery](PAYMENT-RESILIENCE-AND-RECOVERY.md)
+- [Webhooks and Idempotency](WEBHOOKS-AND-IDEMPOTENCY.md)
+- [Background Jobs](BACKGROUND-JOBS.md)
 - [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
 
-**Next recommended document:** expand DATABASE-SCHEMA.md and create DATABASE-CONSTRAINTS.md. The state definitions and the unresolved decision table must be reconciled before finalizing database enums, check constraints, exclusion constraints, and transition-history storage.
+**Next recommended work:** reconcile API-BUSINESS-LOGIC.md use cases with this canonical state/transition vocabulary and the approved route/permission/error contracts. Do not implement a use case until every state-changing command has a transition, actor/scope, transaction boundary, idempotency/recovery behavior and tests.
