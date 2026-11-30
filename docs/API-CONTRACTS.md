@@ -11,7 +11,7 @@
 **Future client:** Expo / React Native using the same versioned public API  
 **Initial market:** India · **Default display currency:** INR · **Default business timezone:** Asia/Kolkata
 
-**Related specifications:** \`PRD.md\`, \`ARCHITECTURE.md\`, \`API-ROUTES.md\`, \`API-BUSINESS-LOGIC.md\`, \`ERROR-HANDLING.md\`, \`AUTHENTICATION.md\`, \`VERIFICATION-FLOWS.md\`, \`AUTHORIZATION.md\`, \`ROLE-PERMISSIONS-MATRIX.md\`, \`DATABASE-SCHEMA.md\`, \`BUSINESS-RULES.md\`, \`STATE-MACHINES.md\`, \`WEBHOOKS-AND-IDEMPOTENCY.md\`, \`PAYMENT-INTEGRATION.md\`, \`FILE-STORAGE.md\`, \`FRONTEND-ARCHITECTURE.md\` and \`FRONTEND-STATE-MANAGEMENT.md\`.
+**Related specifications:** \`PRD.md\`, \`ARCHITECTURE.md\`, \`API-ROUTES.md\`, \`API-BUSINESS-LOGIC.md\`, \`ERROR-HANDLING.md\`, \`AUTHENTICATION.md\`, \`VERIFICATION-FLOWS.md\`, \`AUTHORIZATION.md\`, \`ROLE-PERMISSIONS-MATRIX.md\`, \`DATABASE-SCHEMA.md\`, \`BUSINESS-RULES.md\`, \`STATE-MACHINES.md\`, \`WEBHOOKS-AND-IDEMPOTENCY.md\`, \`PAYMENT-INTEGRATION.md\`, \`FILE-STORAGE.md\`, \`FRONTEND-ARCHITECTURE.md\` and \`FRONTEND-STATE-MANAGEMENT.md\`. `LOCALIZATION-AND-I18N.md`.
 
 > **Ownership:** This document defines shared wire-level conventions, reusable DTO patterns, headers, serialization and compatibility. \`API-ROUTES.md\` is the canonical endpoint/method/permission inventory. \`API-BUSINESS-LOGIC.md\` owns use-case behavior and transaction boundaries. Do not copy the entire route inventory into this file or let the documents silently diverge.
 
@@ -155,10 +155,12 @@ Set route-specific maximum body sizes. Apply limits before expensive parsing or 
 | Header | Direction | Contract |
 |---|---|---|
 | \`Accept\` | Client → server | Prefer \`application/json\` for JSON routes; binary endpoints document their response type |
+| `Accept-Language` | Client → server, optional | Validated presentation hint only; match against supported locale allow-list. Never infer currency, timezone, jurisdiction or authorization from it. |
 | \`Content-Type\` | Client → server | Must match the endpoint's declared representation |
 | \`Cookie\` | Browser → server | Carries the server-managed session cookie; cookie is HttpOnly and not accessible to JavaScript |
 | \`X-Request-Id\` | Client → server, optional | Optional correlation hint only; validate it and create a server-controlled request ID. Never trust it as identity or authorization |
 | \`X-Request-Id\` | Server → client | Server-generated identifier echoed in response and JSON \`meta.requestId\` |
+| `Content-Language` | Server → client, where applicable | Locale used for a localized human-readable representation; does not change canonical DTO values or machine error codes. |
 | \`Idempotency-Key\` | Client → server | Required for documented retryable/financial commands; opaque key for one logical operation |
 | \`If-Match\` | Client → server | Version/ETag precondition for endpoints that require conditional mutation |
 | \`Retry-After\` | Server → client | Minimum wait in seconds or HTTP date when a retry delay is explicitly known |
