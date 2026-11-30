@@ -9,7 +9,7 @@
 **Server state:** TanStack Query where client-side caching and interaction are needed
 **Forms:** React Hook Form + Zod
 **Client state:** React state/context by default; Redux Toolkit only for justified cross-feature client state
-**Related documents:** PRD.md, ADR.md, ARCHITECTURE.md, FOLDER-STRUCTURE.md, UI-ROUTES-AND-NAVIGATION.md, FRONTEND-STATE-MANAGEMENT.md, SEARCH-AND-MARKETPLACE.md, API-CONTRACTS.md, API-ROUTES.md, API-BUSINESS-LOGIC.md, AUTHENTICATION.md, AUTHORIZATION.md, ROLE-PERMISSIONS-MATRIX.md, ADMIN-GOVERNANCE.md, BUSINESS-RULES.md, STATE-MACHINES.md, PAYMENT-INTEGRATION.md, PAYMENT-RESILIENCE-AND-RECOVERY.md, FILE-STORAGE.md, NOTIFICATIONS.md, AUDIT-LOGGING.md, DATA-LIFECYCLE.md, PERFORMANCE-AND-SCALING.md, OBSERVABILITY.md, TESTING.md, DEPLOYMENT.md, LOCALIZATION-AND-I18N.md
+**Related documents:** PRD.md, ADR.md, ARCHITECTURE.md, FOLDER-STRUCTURE.md, UI-ROUTES-AND-NAVIGATION.md, FRONTEND-STATE-MANAGEMENT.md, SEARCH-AND-MARKETPLACE.md, API-CONTRACTS.md, API-ROUTES.md, API-BUSINESS-LOGIC.md, AUTHENTICATION.md, AUTHORIZATION.md, ROLE-PERMISSIONS-MATRIX.md, ADMIN-GOVERNANCE.md, BUSINESS-RULES.md, STATE-MACHINES.md, PAYMENT-INTEGRATION.md, PAYMENT-RESILIENCE-AND-RECOVERY.md, FILE-STORAGE.md, NOTIFICATIONS.md, AUDIT-LOGGING.md, DATA-LIFECYCLE.md, PERFORMANCE-AND-SCALING.md, OBSERVABILITY.md, TESTING.md, DEPLOYMENT.md, LOCALIZATION-AND-I18N.md, ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md
 
 ---
 
@@ -223,6 +223,10 @@ Avoid copying business rules into feature utilities. A displayed amount is forma
 - Browser modules must not import backend domain/infrastructure packages that contain server-only code.
 - Domain packages must not depend on React or Next.js.
 - Avoid circular dependencies and broad catch-all utility modules.
+
+## 7.2 Accessibility ownership
+
+`ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` is the cross-client source of truth for semantic controls, keyboard/focus, screen-reader output, contrast, zoom/reflow, reduced motion, forms, charts/maps, documents and accessibility test evidence. This architecture owns the component boundaries and server/client rendering constraints; it does not redefine the conformance target. Every shared UI primitive must satisfy the component contract and have keyboard/assistive-technology tests. A visually hidden label or automated scan alone is not sufficient evidence.
 
 ## 8. Shared design system and UI primitives
 
