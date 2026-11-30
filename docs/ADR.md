@@ -327,3 +327,32 @@ Default new Indian workspaces to INR and Asia/Kolkata. Persist timestamps as UTC
 
 ### Consequences
 Currency conversion is not implicit. Any future multi-currency feature must define exchange-rate source, date, precision, and accounting treatment in a new ADR.
+
+## ADR-020 — Use a separate submission aggregate for offline collections
+
+**Status:** Accepted technical persistence baseline; Product/Finance launch-policy ratification required  
+**Decision date:** 2026-11-30
+
+### Context
+
+A pending owner-entered cash, bank or UPI assertion is not yet a confirmed payment. The earlier schema offered two alternatives: a pending row in `payments` plus an optional confirmation row (Option A), or a separate pending intent that creates the canonical payment only after approval (Option B). The domain vocabulary defines `payments` as confirmed receipts, so Option A would put an unverified claim into the confirmed-collection aggregate and create two mutable status sources.
+
+### Decision
+
+Select **Option B**. Persist unverified offline collection claims in `offline_payment_submissions` with `offline_submission_status`. Create a canonical `payments` row only after an authorized confirmation command succeeds. Link it using unique `payments.offline_payment_submission_id`. Remove `payment_status.pending_confirmation`, `offline_payment_confirmations` and `offline_confirmation_status` from the target schema.
+
+### Alternatives considered
+
+- **Option A — pending payment plus confirmation table:** rejected because the payment aggregate would contain a non-payment claim and the two status representations could disagree.
+- **Option B — separate submission then confirmed payment:** accepted because it preserves domain vocabulary and makes it structurally impossible for a pending submission to allocate, settle an invoice, post a collection journal or generate a payment receipt.
+
+### Guardrails and consequences
+
+- Submission, confirmation, rejection and confirmed-payment reversal are separate commands/states.
+- Confirmation creates one payment and approved downstream financial facts transactionally and idempotently.
+- Rejection preserves the submission and creates no confirmed financial effect.
+- Default maker-checker denies submitter self-confirmation. Primary Owner exception, role grants, thresholds, evidence rules, cash custody and unapplied-funds treatment require Product/Finance/Security approval; no numeric thresholds are invented.
+- Actual bank/UPI receiving-account evidence is required under the approved method policy; screenshots/typed references alone are not independent proof.
+- This is a technical persistence decision, not authorization for a regulated funds flow or a claim that the feature is implemented.
+- See `OFFLINE-PAYMENT-CONFIRMATION-AND-RECONCILIATION.md` for the complete operating and implementation contract.
+
