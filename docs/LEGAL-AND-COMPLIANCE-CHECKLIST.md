@@ -356,6 +356,24 @@ RBI's **Master Direction on Regulation of Payment Aggregators, 2025**, shown by 
 
 **This is a critical product-architecture decision for Nestora.** Nestora's planned product combines a rental marketplace with payment flows. Before implementing or enabling rent collection, counsel must determine whether the actual Nestora entity or any group entity performs PA business, whether the payment flow is exclusively through a separately authorized PA, and whether the structure satisfies the current RBI direction. Do not assume that using a gateway SDK, calling the product a technology platform or signing a provider contract resolves the issue.
 
+### PA and PG are functionally distinct roles under the RBI Direction
+
+The Direction defines the roles by what the entity actually does (paragraph 4):
+
+- **Payment Aggregator (PA):** an entity that facilitates aggregation of customer payments to merchants through one or more payment channels and subsequently settles the collected funds to those merchants (paragraph 4(i)).
+- **Payment Gateway (PG):** an entity that provides technology infrastructure to route and facilitate payment processing without any involvement in handling funds (paragraph 4(j)).
+
+The Direction then makes the consequences explicit:
+
+- A PA shall aggregate funds **only for a merchant with whom it has a contractual relationship** (paragraph 10(a)).
+- A PA business **shall not carry out marketplace business** (paragraph 10(b)).
+- A PG, as defined in paragraph 4(j), does not fall within the scope of this PA Master Direction, though RBI encourages PGs to adopt its baseline technology recommendations (paragraph 10(g)).
+- A PA may avail PG services, subject to the applicable outsourcing directions (paragraph 10(h)). The use of a PG by a PA does not turn the PA's own aggregation and settlement activity into mere gateway technology.
+
+**Do not classify Nestora from a checkout label, Razorpay SDK, payment-provider brand, payment page, or provider onboarding status.** Determine the role of each actual legal entity from its contracts and conduct. In particular, document who contracts with the tenant and owner, who is the merchant for the underlying rent/service, which entity is the PA (if any), which entity supplies PG technology, whose provider/merchant account is used, where funds settle, who owns the destination account, and who can hold, split, net, deduct, delay, redirect or otherwise control funds. A provider's PA/PG status does not by itself determine Nestora's separate role.
+
+Nestora's PA/PG classification is **unresolved and must remain a legal release gate**. This section records the regulatory test; it does not conclude that Nestora is a PA, a PG, exempt from PA requirements, or permitted to collect or settle funds. Qualified Indian counsel must classify each flow and each relevant entity using the actual product journey, contracts, provider product and end-to-end funds movement.
+
 ### 15.1 Required fund-flow classification
 
 For each payment type (rent, deposit, application/viewing fee if any, SaaS subscription, refund, payout, owner expense):
@@ -802,7 +820,7 @@ The following sources were used for issue-spotting as at 30 November 2026. Use t
 | E-commerce amendment 2026 | G.S.R. 789(E), 9 September 2026: https://egazette.gov.in/WriteReadData/2026/276125.pdf?v=20261117060048 | Commences 1 January 2027; recorded-complaint copy, revised disclosures and mandatory NCH convergence |
 | E-commerce amendment announcement | PIB, 10 September 2026: https://www.pib.gov.in/PressReleasePage.aspx?PRID=2308759&lang=2&reg=48 | Department announcement; Gazette controls legal text |
 | Dark patterns | CCPA Guidelines, 30 November 2023: https://consumeraffairs.nic.in/sites/default/files/The%20Guidelines%20for%20Prevention%20and%20Regulation%20of%20Dark%20Patterns%2C%202023.pdf | Deceptive UX and consumer autonomy |
-| Payment aggregators | RBI PA Master Direction, updated 11 November 2026: https://rbi.org.in/SCRIPTS/BS_ViewMasDirections.aspx?id=12896 | PA/marketplace boundary, KYC, escrow, refunds and security |
+| Payment aggregators and gateways | RBI PA Master Direction, 2025, updated 11 November 2026, paragraphs 4(i)–(j), 10(a)–(b), 10(g)–(h), 13 and 16: https://rbi.org.in/SCRIPTS/BS_ViewMasDirections.aspx?id=12896 | PA versus PG definitions; PA-to-merchant contract; PA marketplace prohibition; PG technology boundary; merchant due diligence and settlement/escrow |
 | Payment-system data | RBI Storage of Payment System Data circular, 6 April 2018: https://www.rbi.org.in/scripts/PublicationsView.aspx?Id=20315 | Applicability and India-only storage |
 | GST tax invoice | CBIC GST Invoice Rules: https://cbic-gst.gov.in/gst-invoice-rules.html | Supplier invoices, credit/debit notes and time limits |
 | GST ECO/TCS FAQs | CBIC Sectoral FAQs: https://cbic-gst.gov.in/hindi/sectoral-faq.html | Section 52 and section 9(5) classification |
