@@ -393,13 +393,27 @@ Keep source complaint and officer-recorded copy as immutable separate snapshots.
 
 The 2026 E-Commerce Amendment (G.S.R. 789(E), 9 September 2026) commences 1 January 2027. The additional recorded-complaint copy and mandatory NCH convergence requirements must be effective-dated; do not assert they are already operative on 30 November 2026.
 
+### 15.2 Intermediary preservation and appeal records — conditional on counsel applicability
+
+Where an intermediary is subject to Rule 3(1)(g), retain a specific preservation record for information and associated records removed/disabled after the Rule 3(1)(d) actual-knowledge path, voluntarily on a Rule 3(1)(b) violation, or on a grievance under Rule 3(2). Preserve for at least 180 days for investigation, or longer where a court or lawfully authorised Government agency requires it.
+
+Proposed `support_statutory_preservations` fields: `id UUID PK`, `support_statutory_grievance_id UUID NULL`, `trigger_rule_key VARCHAR(80) NOT NULL`, `legal_entity_key VARCHAR(100) NOT NULL`, `content_reference TEXT NOT NULL`, `object_version_id VARCHAR(180) NULL`, `content_hash_sha256 CHAR(64) NULL`, `associated_record_reference TEXT NULL`, `removed_or_disabled_at TIMESTAMPTZ(3) NOT NULL`, `preserve_until TIMESTAMPTZ(3) NOT NULL`, `legal_hold_reference UUID NULL`, `court_or_authority_order_reference VARCHAR(180) NULL`, `reason_key VARCHAR(80) NOT NULL`, `created_at`, `released_at TIMESTAMPTZ(3) NULL`, `release_actor_reference VARCHAR(180) NULL`, `release_reason TEXT NULL`. Preserve evidence without vitiating integrity; a later lawful extension appends a new hold/extension event and does not shorten the original minimum period. Access is restricted and every view/export is audited.
+
+Rule 3A appeals must not be mixed into the underlying complaint's resolution state. Where an appeal is filed with the Grievance Appellate Committee (GAC), retain a separate appeal record.
+
+Proposed `support_statutory_appeals` fields: `id UUID PK`, `support_statutory_grievance_id UUID NOT NULL`, `appeal_body_key VARCHAR(60) NOT NULL` (for example `grievance_appellate_committee`), `underlying_rule_key VARCHAR(80) NOT NULL`, `trigger_basis_key VARCHAR(80) NOT NULL`, `grievance_officer_decision_reference VARCHAR(180) NULL`, `communication_received_at TIMESTAMPTZ(3) NULL`, `appeal_filed_at TIMESTAMPTZ(3) NOT NULL`, `appeal_reference VARCHAR(180) NULL`, `appeal_status VARCHAR(32) NOT NULL`, `decision_received_at TIMESTAMPTZ(3) NULL`, `decision_reference VARCHAR(180) NULL`, `compliance_due_at TIMESTAMPTZ(3) NULL`, `compliance_completed_at TIMESTAMPTZ(3) NULL`, `compliance_report_reference TEXT NULL`, `policy_version VARCHAR(80) NOT NULL`, timestamps. Exact filing trigger where the grievance is unresolved without a Grievance Officer communication must be settled by Legal against Rule 3A(3); do not invent it from the 30-day Committee resolution target.
+
+### 15.3 Intermediary legal-order receipt and three-hour response evidence
+
+For a Rule 3(1)(d) court order or reasoned written intimation, create a separate controlled order-response record (or a dedicated command/event aggregate) with the issuing court/authority, statutory power and clause, authorised officer identity/rank/authorisation evidence, written instrument hash/reference, exact content URL/identifier/scope, received/actual-knowledge time, validation actor/time, three-hour deadline policy, removal/disablement action time, evidence and any dispute/correction. Do not treat an unverified user report as a Rule 3(1)(d) order. The deadline is as early as possible and no later than three hours after legally relevant actual knowledge.
+
 ## 16. `support_statutory_clock_instances` and `support_statutory_clock_events` — independent statutory clocks
 
-One statutory obligation record may require multiple independent clocks (for example, intermediary 24-hour acknowledgement, seven-day resolution and a separately eligible 36-hour or two-hour content action). Do not force these into one `redress_due_at` value or reuse an internal support SLA record.
+One statutory obligation record may require multiple independent clocks (for example, intermediary 24-hour acknowledgement, seven-day resolution and a separately eligible 36-hour, two-hour or three-hour action). Do not force these into one `redress_due_at` value or reuse an internal support SLA record.
 
-Proposed `support_statutory_clock_instances` fields: `id UUID PK`, `support_statutory_grievance_id UUID NOT NULL`, `clock_kind VARCHAR(60) NOT NULL`, `trigger_event_key VARCHAR(80) NOT NULL`, `triggered_at TIMESTAMPTZ(3) NOT NULL`, `due_at TIMESTAMPTZ(3) NOT NULL`, `policy_version VARCHAR(80) NOT NULL`, `calculation_code_version VARCHAR(80) NOT NULL`, `timezone_key VARCHAR(80) NULL`, `boundary_rule_key VARCHAR(80) NOT NULL`, `completed_at TIMESTAMPTZ(3) NULL`, `completion_event_key VARCHAR(80) NULL`, `completion_evidence_ref TEXT NULL`, `status VARCHAR(24) NOT NULL`, timestamps. Clock kinds are controlled by the approved policy, for example `acknowledgement`, `resolution`, `specified_content_removal_36h` or `individual_content_action_2h`.
+Proposed `support_statutory_clock_instances` fields: `id UUID PK`, `support_statutory_grievance_id UUID NOT NULL`, `clock_kind VARCHAR(60) NOT NULL`, `trigger_event_key VARCHAR(80) NOT NULL`, `triggered_at TIMESTAMPTZ(3) NOT NULL`, `due_at TIMESTAMPTZ(3) NOT NULL`, `policy_version VARCHAR(80) NOT NULL`, `calculation_code_version VARCHAR(80) NOT NULL`, `timezone_key VARCHAR(80) NULL`, `boundary_rule_key VARCHAR(80) NOT NULL`, `completed_at TIMESTAMPTZ(3) NULL`, `completion_event_key VARCHAR(80) NULL`, `completion_evidence_ref TEXT NULL`, `status VARCHAR(24) NOT NULL`, timestamps. Clock kinds are controlled by the approved policy, for example `acknowledgement`, `resolution`, `specified_content_removal_36h`, `individual_content_action_2h` or `authorised_order_removal_3h`.
 
-Proposed `support_statutory_clock_events` fields: `id`, `support_statutory_grievance_id`, `support_statutory_clock_instance_id UUID NULL`, `event_key`, `event_at`, `actor_user_id`, `legal_reason_reference`, `source_reference`, `policy_version`, `recorded_at`. Events include receipt by each obligated party, applicability, each distinct clock start/calculation, acknowledgement, resolution, recorded-copy dispatch, 36-hour removal completion, two-hour remove/disable action, disposition and counsel-approved correction. Original receipt and each original due instant remain preserved; corrections append a new calculation event with the legal reason and evidence.
+Proposed `support_statutory_clock_events` fields: `id`, `support_statutory_grievance_id`, `support_statutory_clock_instance_id UUID NULL`, `event_key`, `event_at`, `actor_user_id`, `legal_reason_reference`, `source_reference`, `policy_version`, `recorded_at`. Events include receipt by each obligated party, applicability, each distinct clock start/calculation, acknowledgement, resolution, recorded-copy dispatch, 36-hour removal completion, two-hour remove/disable action, three-hour authorised-order removal, preservation start/extension/release, GAC appeal filing/decision/compliance and counsel-approved correction. Original receipt and each original due instant remain preserved; corrections append a new calculation event with the legal reason and evidence.
 
 Required relationship/integrity: `support_statutory_clock_instances.support_statutory_grievance_id → support_statutory_grievances.id`; event-to-clock FK must prove the clock belongs to the same grievance. A clock instance is immutable in its trigger, due instant, policy and calculation version after creation; a legal correction creates a superseding instance/event with a reference to the prior calculation. A 36-hour or two-hour instance cannot be created unless the approved content classification and statutory inclusion/exclusion evidence are present.
 
@@ -446,6 +460,8 @@ When approved, use a dedicated `support_case_participants` table with case, prin
 - `support_sla_events.support_sla_instance_id → support_sla_instances.id`
 - `support_statutory_grievances.support_ticket_id → support_tickets.id`
 - `support_statutory_clock_events.support_statutory_grievance_id → support_statutory_grievances.id`
+- `support_statutory_preservations.support_statutory_grievance_id → support_statutory_grievances.id` where tied to a grievance; legal-order preservation without a user grievance uses the dedicated order-response reference
+- `support_statutory_appeals.support_statutory_grievance_id → support_statutory_grievances.id`
 - `support_access_grants.support_ticket_id → support_tickets.id`
 
 All history/evidence relations use `ON DELETE RESTRICT`; do not cascade-delete case history when a user, organization or platform grant is disabled.
@@ -470,6 +486,9 @@ Recommended indexes (exact names finalized with the migration):
 - `support_case_evidence(support_ticket_id, created_at)`.
 - `support_sla_instances(support_ticket_id, current_state, due_at)`.
 - `support_statutory_grievances(applicability_status, redress_due_at)` for restricted deadline monitoring.
+- `support_statutory_clock_instances(status, due_at)` and unique/controlled clock identity per obligation + clock kind + trigger event.
+- `support_statutory_preservations(preserve_until, released_at)` and indexed content reference/hash for preservation verification.
+- `support_statutory_appeals(appeal_status, appeal_filed_at, decision_received_at)` for restricted GAC tracking.
 - Unique keys for each typed link table on case + target.
 - Partial indexes for unrevoked, unexpired grants and active clock records where useful.
 
@@ -744,6 +763,7 @@ No approval is implied by authoring this document. Unresolved choices must remai
 8. Approve internal SLA policy and implement versioned internal clocks.
 9. Add statutory grievance persistence only after counsel confirms applicability and exact rules.
 10. Execute migration/backfill dry run, PostgreSQL integration tests and restore/retention exercise.
+12. Prove Rule 3(1)(g) preservation minimums/extensions, Rule 3(1)(d) authorised-order provenance/three-hour action evidence, and Rule 3A appeal/order compliance where the intermediary regime applies.
 11. Obtain Support Operations staffing, Security, Privacy and Legal go-live approval before enabling the customer service.
 
 ## 30. Definition of done
