@@ -1495,7 +1495,11 @@ The following is the minimum relationship/index baseline; the exact SQL is owned
 | support_case_evidence | support_tickets + optional support_messages + storage | Same case, private, scanned, retention/hold checked |
 | support_case_*_links | support_tickets + typed organization resource | Same organization; link grants no target access |
 | support_sla_instances/events | support_tickets + policy versions | Internal clock only; append-only events |
-| support_statutory_grievances/clock_events | support_tickets + legal applicability evidence | Conditional; separate statutory clock |
+| support_statutory_grievances | support_tickets + legal applicability evidence | Conditional; legal entity/obligation-specific statutory record |
+| support_intermediary_order_responses | legal entity + validated court/Government instrument + exact content reference | Conditional; standalone order-response aggregate, no synthetic support ticket |
+| support_statutory_clock_instances/events | exactly one statutory grievance OR authorised-order response parent | Conditional; independent rule/obligation clock with matching event parent |
+| support_statutory_preservations | statutory grievance OR intermediary order response/source trigger + exact object version | Conditional; Rule 3(1)(g) preservation, 180 days or longer where lawfully required |
+| support_statutory_appeals | statutory grievance + digital ODR/GAC reference | Conditional; appeal/order/compliance record separate from grievance outcome |
 | support_access_grants | support tickets + platform grants + organization | Case-scoped and time-bound |
 
 Always index FK columns used in joins/authorization queries. Add composite indexes beginning with `organization_id` for common organization-scoped access paths. Do not add indexes speculatively to every column; verify representative plans and write amplification.
