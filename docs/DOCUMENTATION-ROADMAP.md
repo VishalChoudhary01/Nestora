@@ -435,7 +435,7 @@ These documents are specifications, not implemented functionality. Reconcile the
 
 ## Next recommended authoring task
 
-Expand the existing `IMPLEMENTATION-ROADMAP.md` into an evidence-driven execution plan. Map each milestone to the specific use-case families, BR/SM rule IDs, API routes and permission keys, schema/constraint/migration dependencies, external integrations, decision gates, positive/negative/concurrency/fault-injection tests, acceptance evidence and rollback/recovery conditions. Preserve the current milestone sequence unless an explicit dependency or product decision requires a change; do not create a second implementation roadmap.
+Author `LOCALIZATION-AND-I18N.md` as the next P2 cross-client specification. Define locale negotiation and user preferences, translation catalog ownership/review, pluralization and interpolation, date/time/timezone semantics, INR and multi-currency formatting, number/decimal display, phone/address formats, accessible translated UI, web/native parity, server-generated emails/PDFs/notifications, search/SEO localization, fallback behavior, migration/testing, and approval gates. Keep monetary calculations and stored timestamps locale-independent; localization changes presentation, not financial or legal source facts.
 
 ### Frontend documentation sequence:
 1. `FRONTEND-ARCHITECTURE.md` — authored on this branch; defines App Router topology, Server/Client Component boundaries, feature ownership, API integration, caching, security, accessibility, performance and test gates.
