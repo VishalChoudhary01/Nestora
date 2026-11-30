@@ -136,6 +136,9 @@ Platform Admin may perform only platform permissions assigned to that grant. It 
 ## 4.3 Support Agent rules
 
 - Access only assigned support tickets.
+- Customer-owned `/me/support-cases` routes use the authenticated requester relationship, not a platform permission.
+- Customer-visible replies, internal notes, resolution and reopen are distinct commands and permissions.
+- `platform.support.reply`, `platform.support.note`, `platform.support.resolve` and `platform.support.reopen` are separately assignable; none implies a support access grant to the customer's workspace.
 - Default access is ticket metadata/status and customer-provided context.
 - Deeper customer access requires a separate support_access_grant with case, scope, reason, approver, expiry, and audit.
 - Prefer read-only access; write operations require a separately defined permission.
@@ -479,6 +482,10 @@ Platform permission keys use the platform.* namespace. They must never be assign
 | platform.moderation.resolve | ✓ | Config | — | — | ✓ |
 | platform.support.read | ✓ | ✓ | Assigned tickets | Finance tickets | — |
 | platform.support.assign | ✓ | ✓ | — | — | — |
+| platform.support.reply | ✓ | Config | Assigned cases | — | — |
+| platform.support.note | ✓ | Config | Assigned cases | — | — |
+| platform.support.resolve | ✓ | Config | Assigned cases | — | — |
+| platform.support.reopen | ✓ | Config | Assigned cases | — | — |
 | platform.support.access_request | ✓ | Config | ✓ | — | — |
 | platform.support.access_revoke | ✓ | ✓ | Own grant/case request | — | — |
 | platform.audit.read | ✓ | Config | Own case audit only | Finance audit only | Moderation audit only |
