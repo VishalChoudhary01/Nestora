@@ -67,7 +67,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**Data lifecycle, retention and privacy operations**](docs/DATA-LIFECYCLE.md) — data inventory, classification, India DPDP phased-readiness, account/organization closure, legal holds, rights requests, anonymization, deletion propagation, processor copies, backup tombstones and retention controls.
 
 ### Financial and operational domains
-- [Financial domain](docs/FINANCIAL-DOMAIN.md)
+- [**Financial domain and accounting specification**](docs/FINANCIAL-DOMAIN.md) — immutable invoices, money/currency/rounding, payment attempts and allocations, refunds, deposit liability, property expenses, double-entry ledger, illustrative journal patterns, gateway settlement/reconciliation, financial authorization, concurrency, reporting and open Finance/Accounting decisions.
 - [Payment flows](docs/PAYMENT-FLOWS.md)
 - [**Payment integration specification**](docs/PAYMENT-INTEGRATION.md) — Razorpay adapter, order creation, signature verification, durable webhooks, payment finalization, refunds, settlement, security, testing, and launch gates.
 - [**Payment resilience and recovery**](docs/PAYMENT-RESILIENCE-AND-RECOVERY.md) — ambiguous outcomes, duplicate charges, webhook/worker recovery, idempotency, refund failures, reconciliation, ledger corrections, incident runbooks, and disaster recovery.
