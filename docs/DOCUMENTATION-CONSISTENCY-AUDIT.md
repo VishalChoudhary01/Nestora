@@ -21,7 +21,7 @@ The audit originally found six material implementation-readiness findings and on
 | AUD-001 | Closed (documentation) | Database types | 65 canonical enum types and 65 ownership mappings; schema type references reconciled | Runtime validation pending |
 | AUD-002 | P0 — live-payment hard stop | Legal / payments | The payment specifications require written Legal classification, but the production live-payment gate lists only Finance and Engineering sign-off | Open |
 | AUD-003 | P1 — feature-contract gap | Support API | Authenticated requester routes, DTOs and use cases are now specified; public channels, participants, attachments and operational approval remain gated | Partially remediated — authenticated requester contract documented; product/security approval and tests pending |
-| AUD-004 | P1 — persistence gap | Support data | The support runbook's required case history, messages, evidence, tasks and deadline data are not fully represented in the canonical schema | Open |
+| AUD-004 | P1 — persistence gap | Support data | Detailed support data model, schema/constraint alignment, retention, storage and audit contracts are now documented; approvals and migration evidence remain | Partially remediated — design authored and reconciled; approvals/implementation pending |
 | AUD-005 | P1 — legal-operations gate | Grievances | The legal checklist records a conditional 48-hour acknowledgement / one-month redressal rule, but the support runbook does not bind that rule to a versioned statutory clock | Open; applicability requires counsel |
 | AUD-006 | P1 — M7 decision blocker | Offline payments | The canonical storage choice between two offline-confirmation models remains unresolved across the schema/state/business rules | Open; explicitly approval-gated |
 | AUD-007 | P2 — documentation hygiene | Roadmap / README | A completed support document remains named as the next authoring task; duplicate progress entries and a duplicate README link remain | Partially remediated in audit update |
@@ -172,37 +172,43 @@ The original route inventory defined platform operator case operations but not c
 
 ### AUD-004 — Support persistence model is smaller than the operating contract
 
-<badge color="warning">P1 — persistence gap</badge>
+<badge color="warning">P1 — design documented; approval and implementation remain open</badge>
 
-**Sources**
+**Sources updated**
 
-- `DATABASE-SCHEMA.md` support tables in §§3 and 12.
-- `STATE-MACHINES.md` §8.6 — Support ticket lifecycle.
-- `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` §§9, 15–16, 25–28, 34 and 38.
+- `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md` — new 31-section persistence contract.
+- `DATABASE-SCHEMA.md` §§12.11–12.17 — core support tables, typed links, evidence and separate clock families.
+- `DATABASE-CONSTRAINTS.md` §21.12 — support foreign keys, append-only rules, concurrency and tests.
+- `DATA-LIFECYCLE.md` §31 — category-specific retention, holds, erasure and restore.
+- `FILE-STORAGE.md` §28 — private support evidence upload, scan, download and deletion.
+- `AUDIT-LOGGING.md` §26 — case, message, assignment, evidence and sensitive-read audit.
 
-**Evidence**
+**Original finding**
 
-The canonical schema currently describes a compact `support_tickets` record containing requester, optional organization, category, priority, status, subject, description, assignee and timestamps, plus a conditional `support_access_grants` record.
+The canonical schema had only a compact `support_tickets` row and conditional `support_access_grants`, while the operating contract required messages, internal notes, case events, assignment history, tasks, evidence, typed links and deadline records.
 
-The support runbook requires additional durable facts: requester/participant relationships, customer-visible messages, internal notes, append-only case events, assignment/handoff history, tasks and next actions, evidence and attachment references, SLA policy instances, statutory-grievance classification/clock evidence, linked specialist records, and retention/legal-hold relationships.
+**Remediation now documented**
 
-The runbook proposes logical record types for these concerns, but those requirements have not yet been reconciled into the canonical schema and constraints.
+1. Defined the case aggregate with requester-derived identity, immutable received time, server-owned priority/classification and safe customer projection.
+2. Defined customer-visible messages separately from internal-only notes, with immutable author/visibility and controlled redaction.
+3. Added append-only per-case event sequence, assignment/handoff history and internal task records.
+4. Defined typed organization-scoped link tables instead of an unconstrained polymorphic resource pointer; links do not grant target access.
+5. Specified private `PLATFORM_RESTRICTED` evidence metadata, quarantine/scan/download/deletion gates.
+6. Separated versioned internal SLA clocks from conditional statutory grievance records and statutory clock evidence.
+7. Added retention/legal-hold/restore, audit, concurrency, FK and negative-test requirements.
+8. Kept existing `support_access_grants` as the single governance-owned grant model; no duplicate grant or impersonation model is introduced.
 
-**Why it matters**
+**Remaining blockers**
 
-A single mutable ticket row cannot by itself preserve the auditability, privacy boundaries, message history, handoff history, statutory timing and evidence lifecycle required by the operating contract. Relying on free-text fields or ad hoc JSON would make future reporting and retention difficult to verify.
+- Product/Support approval of taxonomy, priority, reopen and internal SLA policies.
+- Security/Privacy approval of evidence classes, upload threat model, access matrix and retention.
+- Legal approval of statutory grievance applicability, designated officer, instrument version and exact statutory clock before enabling those tables/workflows.
+- Reconcile the proposed model against actual Prisma schema, migrations and existing data; dry-run backfill and rollback before implementation.
+- Implement and pass PostgreSQL FK/concurrency tests, requester/agent authorization tests, evidence scanner/restore tests and migration verification.
 
-**Required remediation**
+**Accountable owners:** Backend / Database; Product / Support Operations; Security / Privacy; Legal for statutory records.
 
-1. Design the minimal durable support model, distinguishing immutable case events from mutable projections.
-2. Decide whether messages, internal notes, assignments, tasks, evidence, SLA instances and statutory registers use separate tables or a reviewed alternative.
-3. Add foreign-key and tenant/platform security-plane constraints for requester, organization, resource, linked record and support grant.
-4. Preserve original received time and statutory receipt evidence across assignment, reopen and merge.
-5. Add retention, legal-hold, export and deletion behavior for every support record and attachment.
-6. Reconcile the model with STATE-MACHINES §8.6 and ADMIN-GOVERNANCE §7 before migration generation.
-
-**Accountable owners:** Backend / Database; Support Product owner; Security / Privacy / Legal.  
-**Closure evidence:** approved ERD/schema addendum, constraints matrix, migration plan, retention mapping and case lifecycle integration tests.
+**Current disposition:** The design is documented and reconciled across canonical documents. AUD-004 remains partially open until decisions, actual schema/migration, backfill, automated tests and release evidence exist. No runtime support persistence or attachment capability is claimed.
 
 ### AUD-005 — Consumer grievance deadlines are not operationally bound to the support clock model
 
@@ -338,7 +344,7 @@ Do not resolve a finding by adding a note to only one document. Changes affectin
 | AUD-001 | Backend / Database | Domain state owners | CLOSED — documentation contract; runtime validation pending |
 | AUD-002 | Legal / Finance / Product / Engineering | Written fund-flow and entity classification | OPEN — remediation documented; external counsel decision and release evidence pending |
 | AUD-003 | Product / Backend API / Security | Approved channels, requester model, DTOs and authorization tests | PARTIAL — authenticated requester contract documented; approvals/tests pending |
-| AUD-004 | Backend / Database / Privacy | Approved case/event/evidence model | OPEN |
+| AUD-004 | Backend / Database / Privacy | Approved case/event/evidence model, migration and tests | PARTIAL — model and cross-document contracts documented; approval/implementation pending |
 | AUD-005 | Legal / Grievance owner / Support | Current applicability and statutory calendar | OPEN |
 | AUD-006 | Product / Finance / Backend | Offline evidence and maker-checker policy | OPEN — M7 blocker |
 | AUD-007 | Documentation maintainer | Roadmap/index cleanup | PARTIAL |
