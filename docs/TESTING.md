@@ -31,6 +31,10 @@ The test system must establish that:
 
 **Quality principle:** A feature is not complete because the happy path works. It is complete only when its permissions, edge cases, failure modes, concurrency behavior, data integrity, observability and recovery behavior are tested to the risk level of the feature.
 
+## 1.1 Native mobile test ownership
+
+When M11 begins, native-client verification follows `MOBILE-APP-ARCHITECTURE.md` and includes Android/iOS device E2E, secure session storage/rotation/revocation, deep-link and push lifecycle, permission-denied paths, app background/termination, offline/unknown write outcomes, accessibility (TalkBack/VoiceOver), private file transfer and older-client API compatibility. Keep native tests in the mobile app or a dedicated mobile test package; do not imply the current root Next.js test tooling already supports React Native. Exact runner, device farm and build service require an implementation decision.
+
 ## 2. Testing principles
 
 1. **Test behavior and invariants, not implementation trivia.** Assertions should survive safe refactors.
