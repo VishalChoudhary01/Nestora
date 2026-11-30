@@ -92,7 +92,7 @@ Application Use Case
 | Expenses | Expense records and approvals | Rent invoices unless explicitly converted through billing policy |
 | Maintenance | Requests, assignment, comments, attachments | Property/unit availability without explicit inventory command |
 | Notifications | Notification intent and delivery status | Primary business transaction success |
-| Reporting | Read models and aggregates | Mutating authoritative source records |
+| Reporting | Scoped report queries, metric definitions, dashboard summaries, financial/operational read models and asynchronous export orchestration | Mutating authoritative source records or granting access by report filter |
 | Subscriptions | Nestora plans/immutable versions, entitlements, usage, subscription invoices/payments/refunds, platform subscription accounting | Tenant rent billing |
 
 A module may expose application use cases through a small public interface. Other modules must not import its private repository implementation or mutate its tables directly.
@@ -1810,6 +1810,29 @@ For each command, test:
 
 Acceptance evidence includes exact code commit, migration version, PostgreSQL integration output, API/contract tests, provider fault-injection result and runbook link. Documentation checklist is not runtime evidence.
 
+## 28.23 Reporting and analytics use-case boundaries
+
+Detailed report definitions and metric semantics are owned by REPORTING-AND-ANALYTICS.md. Application query families should remain separate from source-domain mutation use cases:
+
+- getOrganizationOverviewReport;
+- getOccupancyReport;
+- getCollectionsReport;
+- getOutstandingInvoicesReport;
+- getExpenseReport;
+- getMaintenanceReport;
+- getDepositReport;
+- getTenantStatement;
+- getPlatformSubscriptionFinanceReport;
+- createReportExport;
+- getReportExportStatus;
+- authorizeAndDownloadReportExport.
+
+Each query declares actor/security plane, exact report permission, organization/property/tenant scope, report key/metric version, date basis, timezone, currency, as-of semantics, source freshness and allowed output fields. Scope must be applied in the repository query before aggregation.
+
+Report queries do not mutate invoice, payment, allocation, refund, deposit, expense, tenancy, subscription or ledger source facts. Export creation is a separate command with idempotency, purpose, durable job/outbox, authorization re-check, private storage, expiry, audit and download-time authorization. Heavy report work runs outside the interactive request path.
+
+Do not implement a generic report endpoint that accepts arbitrary table names, SQL fragments, select fields or group-by expressions. Do not let the frontend calculate authoritative financial metrics. Dashboard, detail and export surfaces must call the same backend metric definitions and test oracles.
+
 ## 28.22 Implementation sequence and related documents
 
 1. Resolve decisions required by the first vertical slice only.
@@ -1857,6 +1880,7 @@ Related source-of-truth documents:
 - [Authorization](AUTHORIZATION.md)
 - [Financial Domain](FINANCIAL-DOMAIN.md)
 - [SaaS Subscriptions, Plans and Entitlements](SAAS-SUBSCRIPTIONS.md)
+- [Reporting and Analytics](REPORTING-AND-ANALYTICS.md)
 - [Payment Flows](PAYMENT-FLOWS.md)
 - [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
 
