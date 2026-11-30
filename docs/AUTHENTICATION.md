@@ -612,3 +612,4 @@ Authentication is ready for implementation only when:
 - [Database Constraints](DATABASE-CONSTRAINTS.md)
 - [Security](SECURITY.md)
 - [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
+- [Mobile App Architecture and native authentication ADR requirements](MOBILE-APP-ARCHITECTURE.md)
