@@ -690,6 +690,20 @@ Numeric latency, throughput and capacity thresholds must come from the approved 
 
 **Hard gate:** Do not enable the covered statutory workflow or claim compliance until each applicable item is evidenced. This gate does not decide whether Nestora is legally covered.
 
+### 24.2 Intermediary grievance and urgent-content readiness — conditional on Legal applicability
+
+- [ ] Dated counsel opinion identifies the exact legal entity, computer resource/service, intermediary role, content surfaces and complaint categories covered by Rule 3(2).
+- [ ] Intermediary Grievance Officer and deputy/continuity coverage are formally appointed, publicly disclosed where required, access-tested and staffed for the approved receipt channels.
+- [ ] Rule 3(2)(a)(i) 24-hour acknowledgement and seven-day resolution use a distinct counsel-approved policy, receipt basis, event evidence and tests.
+- [ ] The 36-hour first proviso is enabled only for requests to remove information/links relating to Rule 3(1)(b), with sub-clause (i), (iv) and (xi) exclusions enforced and tested.
+- [ ] Rule 3(2)(b) two-hour remove/disable-access handling is enabled only for its specified individual private-area/nudity/sexual-act/impersonation content and individual/on-behalf complaint conditions; this is tracked as an action, not falsely marked as full grievance resolution.
+- [ ] Urgent intake, escalation, evidence preservation, victim-safe communication and moderation authority are exercised; 24/7 coverage is provided where required by the actual channel and approved operating model.
+- [ ] IT Rules acknowledgement/resolution/action clocks remain distinct from Consumer E-Commerce Rule 4/Rule 6 clocks, internal support SLAs and general content-moderation targets.
+- [ ] Rule-specific route/permission, abuse safeguards, exact content classifications, dispatch/action evidence, alerting, retention and restore tests pass.
+- [ ] Legal, Trust & Safety/Support Operations, Security/Privacy and Engineering sign the dated evidence packet for the exact service and release.
+
+**Hard gate:** Do not publish or enable an intermediary grievance channel or claim IT Rules compliance until its applicability, appointment, intake, clocks, operational coverage and technical evidence are approved. This gate does not presume Nestora is an intermediary.
+
 ## 25. Go/no-go decision
 
 The Release Owner records one outcome only after reviewing evidence from all applicable sections.
