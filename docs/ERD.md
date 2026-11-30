@@ -182,6 +182,11 @@ erDiagram
 | subscriptions | organization_id, plan_id, status, current period, trial/end dates. |
 | subscription_invoices / subscription_payments | Nestora platform billing only; distinct from rent invoices/payments. |
 | support_tickets / moderation_actions | platform-level support and marketplace moderation with actor and audit history. |
+| support_statutory_grievances | Conditional legal obligation record linked to a support ticket; distinguishes e-commerce entity, marketplace seller and intermediary obligations, with separate officer, instrument, receipt and applicability evidence. |
+| support_intermediary_order_responses | Conditional Rule 3(1)(d) court/Government order response aggregate; independent of a user complaint, with authority/instrument validation, actual-knowledge time and three-hour action evidence. |
+| support_statutory_clock_instances / events | Independent immutable clock instances and append-only events; each clock belongs to exactly one grievance or authorised-order response. |
+| support_statutory_preservations | Conditional Rule 3(1)(g) preservation records for specified removed/disabled information and associated records, at least 180 days or longer where lawfully required. |
+| support_statutory_appeals | Conditional GAC appeal, decision/order and intermediary compliance-report record, separate from the underlying grievance outcome. |
 
 ## 6. Critical relational constraints
 
