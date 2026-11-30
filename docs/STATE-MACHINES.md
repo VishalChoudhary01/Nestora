@@ -721,21 +721,28 @@ Suggested states: `draft`, `submitted`, `approved`, `rejected`, `paid`, `voided`
 ```mermaid
 stateDiagram-v2
     [*] --> Open
-    Open --> Assigned: assign staff
-    Open --> Cancelled: cancel
-    Assigned --> InProgress: work starts
-    Assigned --> Open: unassign/requeue
-    Assigned --> Cancelled: cancel
-    InProgress --> Blocked: waiting for part/access/vendor
-    InProgress --> Resolved: work completed
-    InProgress --> Cancelled: cancel with reason
-    Blocked --> InProgress: blocker cleared
-    Blocked --> Cancelled: cancel with reason
-    Resolved --> Closed: requester/authorized staff accepts or close policy
-    Resolved --> Reopened: issue persists
-    Closed --> Reopened: authorized reopen within policy
-    Reopened --> Assigned: reassignment
-    Reopened --> InProgress: resume work
+
+    Open --> Assigned : Assign staff
+    Open --> Cancelled : Cancel request
+
+    Assigned --> InProgress : Start work
+    Assigned --> Open : Unassign and requeue
+    Assigned --> Cancelled : Cancel with reason
+
+    InProgress --> Blocked : Wait for parts, access, or vendor
+    InProgress --> Resolved : Complete work
+    InProgress --> Cancelled : Cancel with reason
+
+    Blocked --> InProgress : Clear blocker
+    Blocked --> Cancelled : Cancel with reason
+
+    Resolved --> Closed : Accept resolution or close by policy
+    Resolved --> Reopened : Issue persists
+    Closed --> Reopened : Reopen within policy
+
+    Reopened --> Assigned : Reassign work
+    Reopened --> InProgress : Resume work
+
     Cancelled --> [*]
 ```
 
