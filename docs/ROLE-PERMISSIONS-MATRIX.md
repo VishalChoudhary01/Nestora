@@ -763,7 +763,7 @@ Run policy/API tests and real-PostgreSQL integration tests for membership and as
 |---|---|---|
 | RBAC-DEC-001 | Which predefined organization roles ship in MVP? | Role seeding |
 | RBAC-DEC-002 | Are custom roles available in MVP or later? | Role editor/schema |
-| RBAC-DEC-003 | Can Managers record/confirm offline payments, and which thresholds? | Payment permissions |
+| RBAC-DEC-003 | Which Managers/Accountants may submit or confirm offline submissions, with what scope/thresholds? Submit and confirm are separate grants; ADR-020 fixes persistence. | Payment permissions |
 | RBAC-DEC-004 | Can Managers create/approve/activate tenancies? | Tenancy permissions |
 | RBAC-DEC-005 | Accountant scope: organization-wide or property-assigned by default? | Finance queries |
 | RBAC-DEC-006 | Who may issue/void/credit invoices? | Billing permissions |
