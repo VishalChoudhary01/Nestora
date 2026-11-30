@@ -402,11 +402,30 @@ This section is mandatory only when live online payments are enabled. If online 
 - [ ] Alerts for unknown state age, missing finalization, duplicate references and ledger mismatch are active.
 - [ ] Feature flag/kill switch can stop new attempts without deleting or corrupting existing pending operations.
 
-### 12.3 Live launch restriction
+### 12.3 Live launch restriction — legal and funds-flow approval required
 
-Do not run a real card/UPI charge merely to test production readiness. Use sandbox, deterministic provider fakes, provider test tools and verified configuration. Live payment activation requires separate Finance and Engineering sign-off.
+Do not run a real card/UPI charge merely to test production readiness. Use sandbox, deterministic provider fakes, provider test tools and verified configuration.
 
-**Hard gate:** Forged webhook accepted, duplicate charge/refund possible through retry, unresolvable unknown outcome, incorrect amount/currency binding, or unreconciled financial state: NO-GO.
+**No live third-party merchant collection, rent/deposit collection, owner payout, split settlement, fee netting or custody/holding capability may be enabled until the release-specific approval packet below is complete.** A provider account, SDK, signed gateway contract, sandbox certification or merchant onboarding does not replace legal classification.
+
+Required evidence for the exact capability, legal entity, provider account and release candidate:
+
+- [ ] Dated written opinion from qualified Indian counsel identifies the legal entity/entities, activity, merchant-of-record, marketplace/e-commerce role, provider role and end-to-end funds flow.
+- [ ] Opinion explicitly assesses the current RBI Payment Aggregator Direction, including the restriction on a PA business carrying out marketplace business, and explains how the approved structure complies or why the capability is outside the PA activity.
+- [ ] LEG-DEC-004, LEG-DEC-005, LEG-DEC-006 and LEG-DEC-007 have recorded, evidence-linked decisions; LEG-DEC-017 tax treatment is approved where relevant. “Not applicable” requires counsel's written rationale.
+- [ ] Approved funds-flow diagram identifies payer, supplier/merchant, provider/acquirer, every account holder, settlement beneficiary, refund source and every party able to receive, hold, pool, split, net, redirect or control funds.
+- [ ] Provider contract/product approval and merchant onboarding responsibilities match the written opinion and diagram.
+- [ ] Finance approves accounting, tax, reconciliation, refund, dispute, settlement and bank-evidence procedures.
+- [ ] Security approves provider/data controls, secrets, webhook verification, incident obligations and production access.
+- [ ] Engineering verifies server-side live gate, environment/provider account identity, idempotency, reconciliation, kill switch and no client-side bypass.
+- [ ] Product approves customer disclosures, merchant identity, fee/charge transparency and exact enabled scope.
+- [ ] Release record stores counsel opinion reference, decision IDs, diagram version/hash, provider contract reference, sign-off names/timestamps, candidate SHA and enabled capability list in an access-controlled evidence system.
+
+**Offline collection distinction:** Recording an owner-confirmed cash/bank/direct-UPI receipt may be a recordkeeping workflow rather than Nestora receiving funds, but that classification depends on actual conduct and controls. Do not let Nestora receive, pool, control, route or settle the funds under the guise of recording a receipt unless that model has its own written legal approval. Finance must approve evidence and maker-checker controls.
+
+**Nestora SaaS subscriptions:** Keep subscriptions for Nestora's own supply distinct from landlord rent/deposit and third-party merchant collections. Review the contracting entity, merchant-of-record, tax and provider account independently; approval of SaaS subscription payments does not authorize owner rent/deposit flows.
+
+**Hard gate:** Missing/expired legal classification, unresolved PA/marketplace relationship, inconsistent merchant/fund flow, missing approval, forged webhook accepted, duplicate charge/refund possible through retry, unresolvable unknown outcome, incorrect amount/currency binding, or unreconciled financial state: NO-GO.
 
 ## 13. File storage, agreements and private document readiness
 
@@ -695,6 +714,7 @@ The decision is NO-GO when:
 | Operations/DR Owner | [Complete] | [Approve / Block] | [Link] | [Complete] |
 | Product Owner | [Complete] | [Approve / Block] | [Link] | [Complete] |
 | Privacy/Legal Reviewer | [Complete] | [Approve / Block / N/A with reason] | [Link] | [Complete] |
+| Indian Payments/Regulatory Counsel (live payment capabilities only) | [Complete] | [Approve / Block; no N/A without written rationale] | [Opinion + fund-flow diagram] | [Complete] |
 
 A signature is not a blanket acceptance of every future release. It applies only to the candidate SHA, environment, capability matrix and evidence reviewed.
 
