@@ -603,48 +603,57 @@ id UUID PK; support_ticket_id; platform_admin_grant_id; organization_id; scope; 
 
 Use PostgreSQL enums for small, stable, code-owned states. Use lookup tables for owner-managed taxonomies and permission catalogues.
 
-Proposed states (final names must align exactly with STATE-MACHINES.md):
-- user_status: pending_verification, active, suspended, closure_pending, closed.
-- verification_purpose: registration, phone_change, email_change, recovery, tenant_link, invitation_acceptance.
-- verification_status: created, delivery_pending, sent, delivery_unknown, delivery_failed, verified, expired, locked, superseded.
-- organization_status: provisioning, active, suspended, closure_pending, closed.
-- membership_status: invited, active, suspended, revoked.
-- invitation_status: pending, accepted, declined, expired, revoked.
-- record_status: active, archived.
-- property_type: apartment_building, independent_house, gated_community, commercial, mixed_use, other.
-- rental_unit_type: apartment, room, independent_house, studio, shop, office, other.
-- operational_availability: available, reserved, maintenance, unavailable.
-- listing_status: draft, published, paused, unpublished, expired, archived.
-- application_status: submitted, under_review, more_information_requested, approved, rejected, withdrawn, expired, converted.
-- viewing_status: requested, proposed, confirmed, completed, cancelled, declined, no_show, expired.
-- tenant_verification_status: unverified, pending, verified, rejected, expired.
-- tenant_profile_status: draft, active, restricted, archived.
-- tenancy_status: draft, pending_approval, active, notice_period, suspended, ended, rejected, cancelled.
-- agreement_status: draft, pending_signature, partially_signed, executed, superseded, terminated, voided.
-- rent_schedule_status: draft, scheduled, active, superseded, ended, cancelled.
-- billing_frequency: monthly initially; expand only after product decision.
-- invoice_type: rent, utility, maintenance_charge, fee, credit_note, other; tax/legal review required.
-- invoice_document_status: draft, issued, voided, credited.
-- allocation_status: active, reversed.
-- payment_channel: online_gateway, offline_manual.
-- payment_attempt_status: created, order_creation_pending, order_created, awaiting_customer, provider_processing, captured, failed, cancelled, expired, outcome_unknown, awaiting_reconciliation, manual_review.
-- payment_method: card, net_banking, upi, cash, bank_transfer, other.
-- payment_source: gateway, owner_direct, manual_adjustment, other.
-- payment_status: pending_confirmation, confirmed, reversed, disputed.
-- refund_status: requested, pending_approval, provider_submission_pending, submitted, outcome_unknown, succeeded, failed, rejected, manual_review.
-- webhook_processing_status: received, signature_verified, processing, processed, retry_wait, failed_terminal, ignored.
-- deposit_status: expected, partially_received, held, settlement_pending, partially_refunded, refunded, partially_deducted, closed, disputed.
-- deposit_transaction_type: receipt, deduction, refund, adjustment, reversal.
-- account_type: asset, liability, equity, income, expense.
-- ledger_transaction_status: draft, posted, reversed.
-- expense_status: draft, submitted, approved, rejected, paid, voided, reversed.
-- maintenance_priority: low, normal, high, urgent.
-- maintenance_status: open, assigned, in_progress, blocked, resolved, closed, reopened, cancelled.
-- comment_visibility: tenant_visible, staff_only.
-- notification_channel: in_app, email, sms, push_later.
-- delivery_status: queued, processing, sent, delivered, failed_retryable, failed_terminal, cancelled.
-- subscription_status: trialing, active, past_due, grace_period, suspended, cancel_at_period_end, cancelled, expired.
-- idempotency_status: processing, completed, failed_retryable, failed_terminal.
+Proposed states (persisted names and values must align exactly with STATE-MACHINES.md):
+
+- `user_status`: `pending_verification`, `active`, `suspended`, `closure_pending`, `closed`.
+- `verification_purpose`: `registration`, `phone_change`, `email_change`, `recovery`, `tenant_link`, `invitation_acceptance`.
+- `verification_challenge_state`: `pending`, `verified`, `expired`, `locked`, `superseded`.
+- `delivery_status`: `queued`, `processing`, `sent`, `delivery_unknown`, `delivered`, `failed_retryable`, `failed_terminal`, `cancelled`. `sent` means provider acceptance; `delivered` requires provider delivery evidence.
+- `organization_status`: `provisioning`, `active`, `suspended`, `closure_pending`, `closed`.
+- `membership_status`: `active`, `suspended`, `revoked`. Invitation is a separate aggregate.
+- `invitation_status`: `pending`, `accepted`, `declined`, `expired`, `revoked`.
+- `record_status`: `active`, `archived`.
+- `property_type`: `apartment_building`, `independent_house`, `gated_community`, `commercial`, `mixed_use`, `other`.
+- `rental_unit_type`: `apartment`, `room`, `independent_house`, `studio`, `shop`, `office`, `other`.
+- `operational_availability`: `available`, `reserved`, `maintenance`, `unavailable`; `reserved` is gated by the approved hold/reservation model.
+- `listing_status`: `draft`, `published`, `paused`, `unpublished`, `expired`, `archived`.
+- `application_status`: `submitted`, `under_review`, `more_information_requested`, `approved`, `rejected`, `withdrawn`, `expired`, `converted`.
+- `viewing_status`: `requested`, `proposed`, `confirmed`, `completed`, `cancelled`, `declined`, `no_show`, `expired`.
+- `tenant_verification_status`: `unverified`, `pending`, `verified`, `rejected`, `expired`.
+- `tenant_profile_status`: `draft`, `active`, `restricted`, `archived`.
+- `tenancy_status`: `draft`, `pending_approval`, `active`, `notice_period`, `suspended` (only if approved), `ended`, `rejected`, `cancelled`.
+- `agreement_status`: `draft`, `active`, `terminated`, `voided` (agreement aggregate).
+- `agreement_version_status`: `draft`, `pending_signature`, `partially_signed`, `executed`, `superseded`, `voided`.
+- `signature_status`: `pending`, `signed`, `declined`, `expired`, `revoked`.
+- `rent_schedule_status`: `draft`, `scheduled`, `active`, `superseded`, `ended`, `cancelled`.
+- `billing_frequency`: monthly initially; expand only after product decision.
+- `invoice_type`: `rent`, `utility`, `maintenance_charge`, `fee`, `credit_note`, `other`; tax/legal review required.
+- `invoice_document_status`: `draft`, `issued`, `voided`, `credited`.
+- `allocation_status`: `active`, `reversed`.
+- `payment_channel`: `online_gateway`, `offline_manual`.
+- `payment_attempt_status`: `created`, `order_requested`, `order_created`, `provider_order_outcome_unknown`, `checkout_pending`, `payment_outcome_unknown`, `awaiting_reconciliation`, `review_required`, `succeeded`, `failed`, `cancelled`, `expired`.
+- `payment_method`: `card`, `net_banking`, `upi`, `cash`, `bank_transfer`, `other`.
+- `payment_source`: `gateway`, `owner_direct`, `manual_adjustment`, `other`.
+- `payment_status`: `pending_confirmation` (only if offline Option A is selected), `confirmed`, `reversed`, `disputed`.
+- `offline_confirmation_status`: `pending_confirmation`, `confirmed`, `rejected`, `reversed` (only if separate confirmation aggregate is selected).
+- `refund_status`: `requested`, `pending_approval`, `provider_submission_pending`, `submitted`, `outcome_unknown`, `succeeded`, `failed`, `rejected`, `review_required`.
+- `webhook_processing_status`: `received`, `signature_verified`, `processing`, `processed`, `retry_wait`, `failed_terminal`, `ignored`.
+- `inbox_processing_status`: `received`, `processing`, `processed`, `retry_wait`, `dead_letter`.
+- `reconciliation_batch_status`: `created`, `importing`, `reconciling`, `review_required`, `closed`, `failed`.
+- `reconciliation_match_status`: `unmatched`, `matched`, `exception`, `resolved`, `ignored`.
+- `deposit_status`: `expected`, `partially_received`, `held`, `settlement_pending`, `partially_refunded`, `refunded`, `partially_deducted`, `closed`, `disputed`.
+- `deposit_transaction_type`: `receipt`, `deduction`, `refund`, `adjustment`, `reversal`.
+- `account_type`: `asset`, `liability`, `equity`, `income`, `expense`.
+- `ledger_transaction_status`: `draft`, `posted`, `reversed`.
+- `expense_status`: `draft`, `submitted`, `approved`, `rejected`, `paid`, `voided`, `reversed`.
+- `maintenance_priority`: `low`, `normal`, `high`, `urgent`.
+- `maintenance_status`: `open`, `assigned`, `in_progress`, `blocked`, `resolved`, `closed`, `reopened`, `cancelled`.
+- `comment_visibility`: `tenant_visible`, `staff_only`.
+- `notification_channel`: `in_app`, `email`, `sms`, `push_later`.
+- `job_status`: `queued`, `scheduled`, `running`, `succeeded`, `retry_wait`, `dead_letter`, `cancelled`.
+- `subscription_status`: `trialing`, `active`, `past_due`, `grace_period`, `suspended`, `cancel_at_period_end`, `cancelled`, `expired`.
+- `support_ticket_status`: `open`, `triaged`, `in_progress`, `waiting_for_user`, `resolved`, `closed`, `reopened`.
+- `idempotency_status`: `processing`, `completed`, `failed_retryable`, `failed_terminal`.
 
 Do not use enums for amenities, expense categories, custom tags, or admin-managed document categories.
 
