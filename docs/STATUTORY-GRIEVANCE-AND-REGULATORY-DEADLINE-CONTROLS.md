@@ -642,6 +642,8 @@ Every report states effective date, policy version, time zone, as-of time, data 
 | SG-DEC-022 | Which court orders or reasoned Government/agency intimations meet Rule 3(1)(d), who validates written delegation, Joint Secretary/Director or police-DIG rank, statutory particulars and actual knowledge, and how is the three-hour removal deadline covered? | Legal / Trust & Safety / Security | Authorised-order intake and three-hour action workflow |
 | SG-DEC-023 | How will Rule 3(1)(g)'s 180-day preservation and any longer court/Government hold be enforced, audited and replayed after restore? | Legal / Privacy / Security / Engineering | Evidence preservation, retention and restore control |
 | SG-DEC-024 | What is the Rule 3A appeal filing trigger in an unresolved case without a Grievance Officer communication, and who owns GAC filings/orders/compliance reports? | Qualified Indian counsel / Legal / Operations | Appeal intake, deadline policy and GAC compliance |
+| SG-DEC-025 | Which staffed channel and responsible Grievance Officer receives and acknowledges Rule 3(2)(a)(ii) Government/authority/court orders, notices and directions, and what evidence records receipt/acknowledgement without inventing a numeric statutory deadline? | Legal / Security / Operations | Authority-notice receipt, acknowledgement and escalation workflow |
+| SG-DEC-026 | Which digital online dispute resolution workflow will implement Rule 3A(6), including filing capture, communication-based 30-day window, documents, digital decision and Rule 3A(7) compliance report? | Legal / Product / Support / Engineering | GAC digital appeal capability and evidence retention |
 | SG-DEC-014 | Final route, permission and maker-checker matrix for statutory commands | Security / Legal / Backend | API activation |
 | SG-DEC-015 | Exact 2026 Amendment changes beyond grievance redressal that affect marketplace launch | Legal / Product | E-commerce launch |
 
@@ -655,8 +657,8 @@ No decision is approved by creating this document. Store the signed opinion, ins
 4. Approve complaint classification matrix, statutory redress meaning and internal warning policy.
 5. Confirm current and 1 January 2027 future-effective requirements; plan the commencement cutover.
 6. Extend support statutory record/event schema and PostgreSQL constraints.
-7. Register routes, command DTOs, exact permissions and notification templates.
-8. Implement idempotent receipt, classification, acknowledgement, recorded-copy, redressal and correction commands.
+7. Register routes, command DTOs, exact permissions and notification templates, including Rule 3(2)(a)(ii) order/notice receipt and acknowledgement and the digital Rule 3A appeal workflow.
+8. Implement idempotent receipt, classification, acknowledgement, recorded-copy, authority-notice acknowledgement, redressal, correction, GAC appeal and order-compliance commands.
 9. Implement monitored worker/alerts/report with durable evidence and legal-hold checks.
 10. Complete operator training, public disclosure, seller handoff and NCH process where applicable.
 11. Run boundary, failure, duplicate, authorization and migration tests.
