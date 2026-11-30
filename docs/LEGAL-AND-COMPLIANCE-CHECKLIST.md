@@ -222,6 +222,9 @@ Use MeitY's consolidated Information Technology (Intermediary Guidelines and Dig
 - [ ] Publish required rules/user agreement/privacy policies and prohibited-content policies for the applicable category.
 - [ ] Define content moderation, notice intake, escalation, preservation and appeal workflows consistent with current Rules and applicable court/government orders.
 - [ ] Provide grievance officer/contact and complaint tracking if required; distinguish intermediary complaints from Consumer Protection Act/e-commerce complaints and DPDP rights requests.
+- [ ] If Rule 3(2)(a)(i) applies, configure separate 24-hour acknowledgement and seven-day resolution duties for the intermediary Grievance Officer.
+- [ ] Apply the 36-hour Rule 3(2)(a)(i) proviso only to the specified Rule 3(1)(b) information/link-removal requests, excluding sub-clauses (i), (iv) and (xi); do not use it as a universal content-moderation SLA.
+- [ ] If Rule 3(2)(b) applies, provide a monitored two-hour remove/disable-access path for complaints by an individual or representative concerning the specified private-area, nudity, sexual-act/conduct or electronic impersonation/morphed-image content. This is an urgent action requirement, not a universal two-hour grievance-resolution period.
 - [ ] Keep records of complaints, notices, action, reasons, user communications and legally required preservation.
 - [ ] Review current rule-specific timelines separately by notice/order type; do not put one generic takedown deadline into every workflow.
 - [ ] Establish repeat-infringer, impersonation, fraud listing, illegal content and compromised-account handling.
@@ -811,7 +814,7 @@ The following sources were used for issue-spotting as at 30 November 2026. Use t
 | DPDP publication/corrigendum index | MeitY DPDP Rules 2025: https://www.meity.gov.in/documents/act-and-policies/digital-personal-data-protection-rules-2025-gDOxUjMtQWa | Retrieve current English/Hindi text and corrigenda |
 | IT Act, e-sign and intermediary | Information Technology Act, 2000: https://upload.indiacode.nic.in/showfile?actid=AC_CEN_45_76_00001_200021_1517807324077&filename=a2000-21.pdf&type=actfile | Sections 4, 5, 10A, 43A, 79 and schedules |
 | SPDI Rules | G.S.R. 313(E), 11 April 2011: https://upload.indiacode.nic.in/showfile?actid=AC_CEN_45_0_00003_2023-22_1763464807080&filename=GSR313E_10511%281%29_0.pdf&type=rule | Transitional privacy/security requirements |
-| IT Intermediary Rules | MeitY consolidated IT Rules, updated 10 February 2026: https://www.meity.gov.in/static/uploads/2026/03/0b576f2071694b52e4cd6bb1b6dfab1e.pdf | Current definitions, due diligence and grievance |
+| IT Intermediary Rules | G.S.R. 120(E), 10 February 2026, effective 20 February 2026: https://egazette.gov.in/WriteReadData/2026/269993.pdf; MeitY consolidated Rules updated 10 February 2026: https://mib.gov.in/sites/default/files/2026-05/it-rules-2021-2.pdf | Rule 3(2)(a)(i): 24-hour acknowledgement and 7-day resolution; first proviso: 36-hour resolution only for the specified Rule 3(1)(b) removal subset and exclusions; Rule 3(2)(b): 2-hour remove/disable-access action for enumerated individual-content complaints |
 | IT Rules 2025 amendment | G.S.R. 775(E), 22 October 2025: https://egazette.gov.in/WriteReadData/2025/267089.pdf | Amended Rule 3 process |
 | IT Rules 2026 amendment | G.S.R. 120(E), 10 February 2026: https://egazette.gov.in/WriteReadData/2026/269993.pdf | Current amendment text |
 | Consumer e-commerce | Consumer Protection (E-Commerce) Rules, 2020: https://consumeraffairs.nic.in/sites/default/files/E%20commerce%20rules.pdf | Scope, marketplace duties and grievance |
