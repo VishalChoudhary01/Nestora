@@ -1885,3 +1885,155 @@ Related source-of-truth documents:
 - [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
 
 **Next recommended implementation slice:** create property → create rental unit → create listing draft → publish listing, after the product/schema decisions and TypeScript module baseline are approved. Require real PostgreSQL tenant-scope and authorization tests, API contract tests, audit/outbox verification, and evidence from the exact implementation commit before marking this slice complete.
+
+
+---
+
+# 30. Customer support self-service use cases — authenticated requester baseline
+
+This section defines the application behavior for the authenticated customer routes in `API-ROUTES.md` §16.1. It does not approve anonymous/public intake, email/phone ingestion, attachments, proxy participants, statutory grievance registration or a staffed support service. The canonical case/message persistence model remains subject to AUD-004.
+
+## 30.1 Actor and repository scope
+
+Customer commands use a server-created authenticated-user actor. They do not use a platform Support Agent actor or organization membership as the authorization basis.
+
+For every requester query or command, the repository predicate must include the current actor:
+
+```ts
+const caseRecord = await supportCaseRepository.findByIdAndRequester({
+  caseId,
+  requesterUserId: actor.userId,
+});
+if (!caseRecord) return err("RESOURCE_NOT_FOUND");
+```
+
+The case ID is a selector, never a credential. Do not first fetch an unrestricted case and rely on a later UI filter. Missing and foreign-requester cases use the same concealed not-found behavior. A requester may only read their own case and customer-visible messages.
+
+A supplied organization, property, listing, application, tenancy, invoice or payment reference is optional routing context. Before linking it, validate that the actor has the exact current relationship required for that resource. Do not disclose whether an invalid/foreign resource exists. A case link does not grant access to that resource.
+
+## 30.2 Create support case
+
+**Route:** `POST /api/v1/me/support-cases`  
+**Actor:** authenticated user  
+**Idempotency:** required
+
+Command DTO (illustrative):
+
+```ts
+type CreateSupportCaseCommand = {
+  category: SupportCategory;
+  subject: string;
+  description: string;
+  relatedResource?: {
+    type: "organization" | "listing" | "application" | "tenancy" | "invoice" | "payment" | "maintenance";
+    id: string;
+  };
+  locale?: string;
+};
+```
+
+Never accept `requesterUserId`, `status`, `priority`, `queue`, `assignedTo`, `complaintFlag`, `statutoryFlag`, `visibility`, or staff-only classification from the customer. Derive requester from the authenticated actor; assign initial state/priority and routing on the server using approved policy. Do not promise a response time that has not been approved and staffed.
+
+Transaction:
+1. Validate strict DTO, content limits, category and locale.
+2. Resolve the idempotency key and canonical request fingerprint.
+3. If a related resource was supplied, perform relationship validation and store only an allowed typed link.
+4. Insert the support case with server-derived requester, initial state and policy version.
+5. Append the initial case event and durable notification/outbox intent in the same transaction.
+6. Persist idempotency result and return the safe customer DTO.
+7. Deliver acknowledgement asynchronously; delivery failure must not erase the case.
+
+A duplicate key with the same fingerprint returns the same case/result. Same key with a different fingerprint returns the canonical idempotency conflict. A retry must not create a second case.
+
+## 30.3 List and read own cases
+
+**Routes:** `GET /api/v1/me/support-cases`, `GET /api/v1/me/support-cases/{caseId}`
+
+- Scope every query by `requester_user_id = actor.userId`.
+- Apply cursor pagination with a stable sort such as `created_at DESC, id DESC`; bind the cursor to the requester scope and filters.
+- Return customer-safe fields only: public reference, subject, category label, customer-visible status, created/updated timestamps, last customer-visible activity and next customer action if approved.
+- Do not expose internal queue, agent private notes, staff-only priority/severity, internal statutory review, access grants, organization-private metadata or raw linked-resource data.
+- Case counts and unread indicators must be computed from customer-visible events only.
+- Return the same not-found response for a foreign case and a nonexistent case.
+
+## 30.4 Read customer-visible messages
+
+**Route:** `GET /api/v1/me/support-cases/{caseId}/messages`
+
+1. Resolve case by both ID and current requester.
+2. Query only messages with the customer-visible classification.
+3. Exclude internal notes at repository/projection level.
+4. Serialize sender as a safe display class (for example, `you` or `Nestora support`); do not expose staff personal details unless an approved policy explicitly allows it.
+5. Preserve message ordering and immutable creation time.
+6. Never include private attachment URLs or raw evidence object keys. Attachment support is disabled until AUD-004 defines secure evidence records and upload authorization.
+
+## 30.5 Customer reply
+
+**Route:** `POST /api/v1/me/support-cases/{caseId}/messages`  
+**Idempotency:** required
+
+Command DTO:
+
+```ts
+type CreateCustomerSupportMessageCommand = {
+  body: string;
+};
+```
+
+The server derives sender and visibility. Reject unknown fields including `senderId`, `visibility`, `internal`, `recipientId`, `status`, `assignedTo` and attachment object keys. Apply content length, encoding, abuse and rate controls. Escape content on rendering; do not interpret customer content as HTML or Markdown with unsafe links.
+
+Transaction:
+1. Lock/read the case under requester scope.
+2. Check case state allows a customer reply.
+3. Deduplicate by idempotency key and fingerprint.
+4. Insert a customer-visible message and append a case event.
+5. Apply only the explicitly allowed reply transition (for example, `waiting_for_user` to `triaged`); do not allow the customer to set an arbitrary status.
+6. Insert outbox notification intent for the assigned queue.
+7. Commit message, event, transition, outbox and idempotency result atomically.
+
+If the case is closed or a reply is not permitted in the current state, return a stable conflict. Never create an implicit new case as a retry fallback.
+
+## 30.6 Customer reopen request
+
+**Route:** `POST /api/v1/me/support-cases/{caseId}/reopen`
+
+- Only the requester can issue the command.
+- Only a `resolved` case is eligible in the initial policy; `closed` is not customer-reopenable.
+- Require a concise reason and validate against the approved reopen window/policy version. The exact time window remains a Product/Support decision; until approved, do not invent a numeric duration or enable automatic reopen.
+- Lock case, validate current state and policy, append event and outbox intent atomically.
+- Reopen must not erase prior resolution, reset original received time or clear linked statutory/payment/security workflows.
+- Reopen may return 409 when policy is unresolved or the case is outside the approved window.
+
+## 30.7 Platform-agent commands remain separate
+
+Platform routes use a current platform grant, exact `platform.support.*` permission and assigned-case scope. The customer requester actor cannot invoke agent commands. Agent reply and internal-note commands use distinct DTOs and projections; an internal note can never be converted into a customer message by changing a visibility field.
+
+- `platform.support.reply`: create a customer-visible staff reply.
+- `platform.support.note`: create an internal-only note.
+- `platform.support.resolve`: record outcome and resolution event.
+- `platform.support.reopen`: privileged staff reopen only if governance policy permits.
+- `platform.support.assign`: assign/handoff with reason and assignment history.
+- `platform.support.access_request`: request a separate narrow grant; it does not grant access immediately.
+- `platform.support.access_revoke`: revoke an existing grant and block the next access.
+
+Every agent command rechecks assignment, grant, permission, case state and any required step-up/approval at execution time.
+
+## 30.8 Audit, events and tests
+
+Required event/audit facts include case creation, customer reply, agent reply, internal note, status transition, assignment, reopen request, resolution, closure, authorization denial, idempotency replay and notification intent. Store actor, case, timestamp, request/correlation ID and policy version. Do not copy full message bodies into general audit logs.
+
+Required negative tests:
+- requester A cannot list/read/reply/reopen requester B's case;
+- changing path ID, query, cursor or body requester ID cannot change scope;
+- customer cannot set priority, status, assignee, queue, sender or message visibility;
+- customer-visible message endpoint never returns internal notes;
+- customer cannot access agent assignment, grant or internal audit metadata;
+- customer cannot reopen a closed case;
+- duplicate create/reply commands produce one case/message/event/outbox intent;
+- same idempotency key with changed body conflicts;
+- linked foreign organization/tenant/financial resource is concealed and not linked;
+- support agent without assignment/grant cannot read customer records;
+- grant expiry/revocation blocks the next protected access;
+- notification failure does not roll back the durable case/message.
+
+**Implementation status:** proposed application contract. It is not evidence that route handlers, persistence tables, notifications, staffing or the support desk are implemented.
