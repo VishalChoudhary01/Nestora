@@ -10,7 +10,7 @@
 **Web state/forms:** TanStack Query where required; React Hook Form + Zod
 **Package manager:** Current repository uses npm; future workspace/package-manager migration requires an explicit implementation decision.
 
-**Related source of truth:** ARCHITECTURE.md, FRONTEND-ARCHITECTURE.md, FRONTEND-STATE-MANAGEMENT.md, UI-ROUTES-AND-NAVIGATION.md, API-ROUTES.md, API-BUSINESS-LOGIC.md, DATABASE-SCHEMA.md, DATABASE-CONSTRAINTS.md, DATABASE-MIGRATIONS.md, BACKGROUND-JOBS.md, TESTING.md, ENGINEERING-STANDARDS.md
+**Related source of truth:** ARCHITECTURE.md, FRONTEND-ARCHITECTURE.md, FRONTEND-STATE-MANAGEMENT.md, UI-ROUTES-AND-NAVIGATION.md, API-ROUTES.md, API-BUSINESS-LOGIC.md, DATABASE-SCHEMA.md, DATABASE-CONSTRAINTS.md, DATABASE-MIGRATIONS.md, BACKGROUND-JOBS.md, TESTING.md, ENGINEERING-STANDARDS.md, MOBILE-APP-ARCHITECTURE.md
 
 > This document describes the intended structure, ownership and dependency rules. It is not evidence that the target folders, packages, worker, queues or services already exist. The repository currently contains a root-level Next.js application, npm lockfile and app/ directory. Adopt the target layout incrementally; do not move or generate files solely to make the tree resemble this document.
 
