@@ -937,7 +937,7 @@ Internal SLA events can pause/resume only under approved internal policy and mus
 
 These are target constraints and tests, not deployed SQL.
 
-## 21.12 Related documents and next implementation work
+## 21.13 Related documents and next implementation work
 
 - [DATABASE-SCHEMA.md](DATABASE-SCHEMA.md)
 - [DATABASE-MIGRATIONS.md](DATABASE-MIGRATIONS.md)
