@@ -562,11 +562,10 @@ Dark semantic status colors remain open as specified in Section 4.6.
 The repository audit found no existing theme provider, explicit theme selector or persisted preference. The initial design-system baseline is therefore:
 
 - One theme controller at the application root; never add a second theme provider.
-- One resolved theme attribute on the root HTML element: `data-theme="light"` or `data-theme="dark"`. A system preference is represented as the `system` preference and resolved before paint through the system color-scheme media query.
-- Three preference values: `system`, `light`, `dark`.
-- Default preference: `system`.
+- Three preference values: `system`, `light`, `dark`; default preference is `system`.
 - Store the browser preference in one same-origin cookie named `nestora_theme`, with values limited to those three values. The cookie is a non-sensitive UI preference, not authentication state.
-- The server-rendered root reads the cookie and emits a matching theme state so the first paint is deterministic. For `system`, CSS follows the operating-system preference before the client controller initializes.
+- For explicit `light` or `dark`, the root HTML element uses the matching `data-theme` attribute. For `system`, leave an explicit theme override unset so CSS can resolve `prefers-color-scheme` before client hydration.
+- The preference value is known to the root theme controller at startup. The exact pre-paint bootstrap mechanism (server cookie read versus a narrowly scoped, CSP-compatible early bootstrap) must be validated against the repository's Next.js `cacheComponents: true` setup before implementation; do not blindly read the cookie in the root layout.
 - The root theme controller updates the attribute immediately when the user changes the preference and persists the preference cookie. Do not store a second divergent theme value in local component state.
 - Use a one-year persistence period, `Path=/`, `SameSite=Lax` and `Secure` in production. The cookie is not HttpOnly because the user-facing theme control must update it; it must contain no sensitive data.
 - Logout does not clear the visual preference. It is browser-level presentation preference, not private account data.
@@ -637,14 +636,16 @@ This example describes the token mapping only. It is not a request to edit the s
 - `text-muted`
 - `bg-action-primary`
 - `text-on-primary`
-- `bg-accent`
-- `text-accent`
+- `bg-accent` for the brass accent surface; `text-accent-foreground` for readable accent text.
 - `border-default`
 - `border-strong`
-- `bg-success`, `text-success`
-- `bg-warning`, `text-warning`
-- `bg-danger`, `text-danger`
-- `bg-info`, `text-info`
+- `bg-success-bg`, `text-success` and the approved success border token.
+- `bg-warning-bg`, `text-warning` and the approved warning border token.
+- `bg-danger-bg`, `text-danger` and the approved danger border token.
+- `bg-info-bg`, `text-info` and the approved information border token.
+- `bg-neutral-bg`, `text-neutral` and the approved neutral border token.
+
+Tailwind's color utilities share one named color token across background, text and border variants. A foreground and pale status background must therefore use different token names (for example `text-success` plus `bg-success-bg`); do not map both to one `--color-success` and expect them to differ by utility.
 
 **Typography**
 - `font-sans`
@@ -1227,6 +1228,8 @@ These are intentionally visible rather than silently guessed.
 | DS-007 | Chart-library choice and data-accessible fallbacks | Design tokens specified; library not selected here | Analytics UI implementation |
 | DS-008 | Brand logo/mark and favicon assets | Not supplied in repository audit | Brand asset implementation |
 | DS-009 | Semantic status token dark-theme values | Pending DS-001 | Dark status component implementation |
+| DS-010 | Root theme bootstrap versus Next.js Cache Components | Preference cookie is selected; root cookie-reading/early-bootstrap mechanism is not approved until dynamic-rendering, cache and CSP impact are verified | Theme bootstrap implementation |
+| DS-011 | Semantic status border tokens and Tailwind class composition | Foreground/background values are specified separately; border values and utility names require explicit approved mapping | Status component implementation |
 
 A gate may be closed only by recording a decision and evidence in the relevant owning document. A planned package or design value is not installed or implemented merely because it appears in this table.
 

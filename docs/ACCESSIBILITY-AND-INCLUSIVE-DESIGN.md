@@ -131,6 +131,8 @@ Do not infer a user's disability or collect disability information merely to per
 
 ### 5.2 Shared tokens
 
+`DESIGN-SYSTEM.md` owns exact brand primitives, semantic token values and visual component pairings. `DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` describes how those values are translated into the existing Tailwind CSS v4/global stylesheet during a later authorized implementation phase. This document owns accessibility requirements and validation evidence, not a duplicate palette.
+
 The design system should define semantic tokens for:
 - text primary/secondary/disabled and inverse text;
 - surface/canvas/overlay and borders;

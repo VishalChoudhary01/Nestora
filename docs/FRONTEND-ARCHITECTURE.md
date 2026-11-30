@@ -230,6 +230,8 @@ Avoid copying business rules into feature utilities. A displayed amount is forma
 
 ## 8. Shared design system and UI primitives
 
+`DESIGN-SYSTEM.md` is the canonical visual source for brand values, primitive/semantic tokens, typography, theme appearance, component states, responsive presentation, icon and motion policy. `DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` owns the future file-by-file execution order and verification plan. This architecture remains authoritative for App Router composition, Server/Client boundaries, feature ownership and data flow; do not duplicate visual token values here.
+
 Use a small, consistent design system rather than implementing every control independently.
 
 Shared UI should include, as required:
@@ -244,7 +246,7 @@ Shared UI should include, as required:
 - Confirm/destructive action dialog.
 - Accessible navigation, mobile menu and workspace switcher.
 
-Use Tailwind CSS v4 in line with existing project configuration and approved design tokens. Keep color, typography, spacing, focus and semantic state tokens centralized. Do not scatter hardcoded colors across features.
+Use Tailwind CSS v4 in line with existing project configuration and tokens from `DESIGN-SYSTEM.md`. Follow `DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` for the future CSS-first mapping and staged file plan. Keep color, typography, spacing, focus and semantic state tokens centralized. Do not scatter hardcoded colors across features.
 
 Design guidance:
 - Prefer semantic HTML and clear hierarchy over decorative wrappers.

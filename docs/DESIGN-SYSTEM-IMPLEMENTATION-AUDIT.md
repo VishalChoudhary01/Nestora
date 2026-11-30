@@ -16,7 +16,7 @@ The repository is a minimal root-level Next.js App Router starter, not an implem
 
 The repository already has substantial frontend architecture, navigation, localization and accessibility documentation. Those documents define technical ownership and quality expectations, but none is currently the canonical visual brand/design-token specification.
 
-**Recommended approach:** create one canonical `DESIGN-SYSTEM.md` rather than ten overlapping visual documents. Keep `FRONTEND-ARCHITECTURE.md` as the technical component/rendering authority and `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` as the accessibility authority. Cross-link them to the single design-system document.
+**Completed documentation approach:** `DESIGN-SYSTEM.md` is now the one canonical visual specification. `DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` translates it into a future file-by-file execution plan. `FRONTEND-ARCHITECTURE.md` remains the technical component/rendering authority and `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` remains the accessibility authority.
 
 ---
 
@@ -139,23 +139,24 @@ Do not copy these values into source files until the canonical design specificat
 
 ## 8. Files to update and files to create
 
-### Create
+### Created
 
-| File | Purpose |
+| File | Status and purpose |
 |---|---|
-| `docs/DESIGN-SYSTEM.md` | One canonical visual source of truth: brand primitives, semantic tokens, gradients, typography, spacing, geometry, themes, responsive rules, components, motion, icon policy, accessibility pairings and governance. |
-| `docs/DESIGN-SYSTEM-IMPLEMENTATION-AUDIT.md` | This Phase 1 repository audit and implementation plan. |
+| `docs/DESIGN-SYSTEM.md` | Created. Canonical visual source of truth: brand primitives, semantic tokens, gradients, typography, spacing, geometry, themes, responsive rules, components, motion, icon policy, accessibility pairings and governance. |
+| `docs/DESIGN-SYSTEM-IMPLEMENTATION-AUDIT.md` | Created. Phase 1 repository audit and pre-implementation plan. |
+| `docs/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` | Created in this documentation step. File-by-file execution plan, CSS/Tailwind mapping, theme/font/component sequence and verification gates. |
 
 Do not create ten separate color/typography/spacing/component documents unless a later maintenance need proves that a split is beneficial. One source of truth prevents token drift.
 
-### Update existing documentation after the canonical specification is authored
+### Documentation reconciliation status
 
-- `README.md`: index `DESIGN-SYSTEM.md` under Frontend architecture.
-- `FRONTEND-ARCHITECTURE.md`: define its relationship to the canonical visual system and theme/component boundaries.
-- `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md`: link token/component ownership and add the approved contrast-validation evidence reference; do not duplicate visual token values here.
-- `LOCALIZATION-AND-I18N.md`: reference typography/script coverage and locale-aware font fallback.
-- `IMPLEMENTATION-ROADMAP.md`: add design foundation sequencing and acceptance evidence.
-- `UI-ROUTES-AND-NAVIGATION.md`: reference shared shell, responsive navigation and role-specific visual patterns where needed.
+- `README.md`: indexes the canonical design system, repository audit and implementation guide.
+- `FRONTEND-ARCHITECTURE.md`: links visual token ownership and the implementation guide while retaining component/rendering boundaries.
+- `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md`: points to the canonical visual token owner; accessibility criteria remain here.
+- `IMPLEMENTATION-ROADMAP.md`: records the future design-system foundation and acceptance gate under M0.
+- `LOCALIZATION-AND-I18N.md`: still requires a typography/script-coverage cross-reference.
+- `UI-ROUTES-AND-NAVIGATION.md`: still requires a shared-shell/responsive-pattern cross-reference.
 
 ### Source files reserved for a later, explicitly authorized implementation phase
 
@@ -187,6 +188,6 @@ No source file is changed by this audit. No component, theme provider, font asse
 
 The supplied visual direction is a coherent input for a reusable design system and is compatible with the repository's existing Next.js App Router and Tailwind CSS v4 baseline. The current app is still the default starter, so there are no existing Nestora components or theme implementation to preserve beyond the root layout and stylesheet conventions.
 
-The next documentation-only task is to author `DESIGN-SYSTEM.md` from the supplied Architectural Ink & Brass values, explicitly resolve or mark open the theme/font/icon/motion decisions, and reconcile the existing frontend and accessibility documents.
+The next documentation-only task is to continue resolving the open design-system gates (dark semantic status/border pairings, licensed font assets and theme bootstrap interaction with Next.js Cache Components), then reconcile localization and UI-route references. The file-by-file plan is `DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md`.
 
 **Implementation remains on hold.** Do not change `app/`, `public/`, `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, dependencies, migrations or infrastructure until the user explicitly ends the documentation-only phase.
