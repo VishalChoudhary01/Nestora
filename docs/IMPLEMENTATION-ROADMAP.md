@@ -465,6 +465,20 @@ Update these statuses only with linked evidence and reviewer approval. If reposi
 
 ---
 
+### Statutory consumer grievance release gate (AUD-005)
+
+Before enabling any legally covered e-commerce grievance workflow:
+- obtain a dated counsel applicability decision by legal entity, activity, supplier/consumer scope and intake channel;
+- appoint and staff the grievance officer/deputy and approve public disclosures;
+- implement immutable receipt evidence and the counsel-approved 48-hour / one-calendar-month policy;
+- keep statutory clocks independent of internal support SLA and ticket state;
+- implement recorded-complaint copy and NCH convergence from 1 January 2027 where the amended Rules apply;
+- implement seller-side routing, redressal authority, monitoring, evidence, retention and restore controls;
+- pass exact boundary, effective-date, authorization, failure and audit tests; and
+- rehearse and approve the 1 January 2027 commencement cutover.
+
+See `STATUTORY-GRIEVANCE-AND-REGULATORY-DEADLINE-CONTROLS.md`. This gate does not presume Nestora is covered. AUD-005 remains open until Legal and operational implementation evidence are approved.
+
 ## 11. Evidence-driven milestone execution matrix
 
 This section makes each M0–M11 milestone executable and reviewable. It adds traceability, implementation sequencing, evidence and recovery requirements; it does not replace the milestone goals and acceptance criteria in Sections 3 and 7.
