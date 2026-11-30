@@ -4,7 +4,7 @@
 **Initial provider:** Razorpay
 **Market/currency baseline:** India / INR
 **Architecture:** Provider adapter inside the Nestora modular monolith
-**Related documents:** `PRD.md`, `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, `API-ROUTES.md`, `API-BUSINESS-LOGIC.md`, `PAYMENT-FLOWS.md`, `FINANCIAL-DOMAIN.md`, `AUTHENTICATION.md`, `AUTHORIZATION.md`
+**Related documents:** `PRD.md`, `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, `API-ROUTES.md`, `API-BUSINESS-LOGIC.md`, `PAYMENT-FLOWS.md`, `FINANCIAL-DOMAIN.md`, `AUTHENTICATION.md`, `AUTHORIZATION.md`, `LEGAL-AND-COMPLIANCE-CHECKLIST.md`
 
 ---
 
@@ -13,6 +13,8 @@
 This document defines how Nestora integrates with an external payment provider for rental payments. It is an implementation contract for engineers and AI coding agents. It covers the provider boundary, order creation, checkout hand-off, payment verification, webhook intake, payment finalization, refunds, reconciliation, security, observability, and testing.
 
 This document does **not** claim that a gateway account, credentials, webhook endpoint, or payment integration has already been configured.
+
+**Regulatory release gate:** Before enabling rent, deposit or other merchant collection, obtain a written legal classification of Nestora's marketplace, merchant-of-record, payment-provider and fund-flow roles against the current RBI PA Direction. Do not infer that a provider SDK or gateway contract authorizes Nestora to aggregate or settle third-party funds. See `LEGAL-AND-COMPLIANCE-CHECKLIST.md`.
 
 The integration must support:
 - Tenant-initiated online payment of one or more eligible rental invoices.
