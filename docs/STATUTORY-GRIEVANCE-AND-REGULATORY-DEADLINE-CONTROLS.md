@@ -58,12 +58,36 @@ The 2026 amendment also introduces further marketplace/product disclosure and da
 
 Do not use a single static rule description for all time. Store the instrument/version, effective-from/effective-to, applicability decision and policy version used for each grievance. For a complaint received near a commencement boundary, Legal must decide the applicable transitional rule; Engineering must not infer it from a database date comparison.
 
+### 2.4 Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021 — separate intermediary grievance process
+
+If qualified counsel determines that a Nestora legal entity is an intermediary for a relevant service or content surface, Rule 3(2) creates a separate grievance and urgent-content process. Do not assume every listing, application, message, file or user-generated record makes every Nestora entity an intermediary; record the legal entity, service, conduct and content scope covered by the opinion.
+
+Under the consolidated Rules updated 10 February 2026:
+
+- **Rule 3(2)(a)(i) — ordinary intermediary grievance:** the appointed Grievance Officer must acknowledge a covered complaint within **24 hours** and resolve it within **seven days from receipt**.
+- **Rule 3(2)(a)(i), first proviso — specified content-removal complaint:** a complaint requesting removal of information or a communication link relating to Rule 3(1)(b), except sub-clauses (i), (iv) and (xi), must be acted upon as expeditiously as possible and resolved within **36 hours of reporting**. This is a defined subset, not a universal 36-hour takedown deadline.
+- **Rule 3(2)(b) — specified individual-content complaint:** on receipt of a complaint by an individual or a person on their behalf about content prima facie exposing that individual's private area, showing the individual in full or partial nudity or a sexual act/conduct, or impersonating the individual electronically (including artificially morphed images), the intermediary must take all reasonable and practicable measures to remove or disable access within **two hours of receipt**. This is an urgent containment/action requirement for the specified content, not a general two-hour resolution period for every grievance.
+
+G.S.R. 120(E), dated 10 February 2026, came into force on **20 February 2026**. It substituted the ordinary resolution period from 15 to seven days, the specified Rule 3(2)(a)(i) removal period from 72 to 36 hours, and the Rule 3(2)(b) action period from 24 to two hours. The 24-hour acknowledgement requirement is present in the consolidated Rule 3(2)(a)(i) text. Keep the amendment/effective date and the prior rule version in the legal source register.
+
+| IT Rules process | Required action / clock | Scope and guardrail |
+|---|---|---|
+| Rule 3(2)(a)(i) | Acknowledge within 24 hours; resolve within 7 days from receipt | Only where the entity/service is an intermediary and the complaint falls within Rule 3(2)(a) |
+| Rule 3(2)(a)(i), first proviso | Act expeditiously and resolve within 36 hours of reporting | Only the specified Rule 3(1)(b) removal requests, excluding sub-clauses (i), (iv) and (xi) |
+| Rule 3(2)(b) | Take all reasonable and practicable measures to remove/disable access within 2 hours of receipt | Only the enumerated individual privacy/nudity/sexual-act/impersonation complaint category; not a universal complaint-resolution clock |
+
+Do not merge these with the e-commerce entity's Rule 4(4)–(5) or seller's Rule 6(4)(b) 48-hour/one-month obligations. One report may trigger more than one legal process. Where counsel says duties overlap, preserve separate legal-entity, rule, officer, source/authoritative receipt, policy, event, deadline and outcome records. Action under one regime does not automatically acknowledge, resolve or redress another regime's complaint.
+
+The 2026 IT amendment also changed other intermediary due-diligence requirements. This document records only the relevant grievance clocks; Legal must separately assess the remaining Rule 3 duties, Rule 3(1)(b) categories and any other content-specific obligations before an affected content service is enabled.
+
 **Official primary sources**
 
 - Consumer Protection (E-Commerce) Rules, 2020, G.S.R. 462(E), 23 July 2020: [Official Gazette PDF](https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf)
 - Consumer Protection (E-Commerce) (Amendment) Rules, 2026, G.S.R. 789(E), 9 September 2026: [Official Gazette PDF](https://egazette.gov.in/WriteReadData/2026/276125.pdf?v=20261117060048)
 - Department of Consumer Affairs announcement, 10 September 2026: [Press Information Bureau release](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2308759&lang=2&reg=48)
 - Consumer Protection Act, 2019 and definitions: [India Code portal](https://www.indiacode.nic.in/)
+- Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Amendment Rules, 2026, G.S.R. 120(E), 10 February 2026, effective 20 February 2026: [Official Gazette PDF](https://egazette.gov.in/WriteReadData/2026/269993.pdf)
+- Consolidated Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, updated 10 February 2026: [Ministry of Information and Broadcasting official consolidated PDF](https://mib.gov.in/sites/default/files/2026-05/it-rules-2021-2.pdf), Rule 3(2)(a)(i) and first proviso, Rule 3(2)(b), amendment footnotes.
 
 Legal must verify the current consolidated text and any Gazette amendments immediately before a release or material policy change. A search snippet, blog summary or this specification is not a substitute for the Gazette.
 
@@ -142,7 +166,8 @@ Persist separately:
 - `recorded_by_officer_at`: time the grievance officer records or adopts the complaint, if distinct;
 - `source_timezone` and source reference/evidence; and
 - `receipt_basis_key` plus the policy/legal decision defining the receipt trigger;
-- `obligation_subject_kind` (for example, `e_commerce_entity` or `marketplace_seller`), `obligation_rule_key` (for example, Rule 4(4)–(5) or Rule 6(4)(b)) and the legal entity whose duty is being tracked.
+- `obligation_subject_kind` (for example, `e_commerce_entity`, `marketplace_seller` or `intermediary`), `obligation_rule_key` (for example, Consumer Rules Rule 4(4)–(5), Rule 6(4)(b), or IT Rules Rule 3(2)(a)/(b)) and the legal entity whose duty is being tracked;
+- `complaint_content_classification_key` and any Rule 3(1)(b) exclusion code needed to decide whether the 36-hour subset applies.
 
 If the channel is temporarily unavailable or intake is captured outside the system, an approved manual continuity procedure must preserve the original receipt evidence and back-enter it without replacing the original timestamp. A delayed data entry must never reset the clock.
 
@@ -159,6 +184,8 @@ For an applicable E-Commerce Rules grievance, the documented statutory periods a
 
 These are separate obligations and may require separate statutory records, legal entities, officers, receipt timestamps and deadline calculations. Do not collapse them into one Nestora-wide clock or copy one party's receipt time to the other.
 
+For an applicable intermediary complaint, Rule 3(2)(a)(i) requires acknowledgement within 24 hours and resolution within seven days; the first proviso may impose a 36-hour resolution period for the specified Rule 3(1)(b) removal subset. Rule 3(2)(b) separately requires reasonable and practicable removal/disablement measures within two hours for the specifically enumerated individual-content complaint. Record eligibility, exclusions and action evidence independently; do not substitute the 36-hour or two-hour action clock for the ordinary 24-hour acknowledgement/seven-day resolution track.
+
 The exact calculation convention, time boundary, applicable entity timezone, commencement treatment and any interpretation of “date of receipt” must be approved by counsel and stored in a versioned rule policy. Do not convert one calendar month into 30 days or a fixed number of seconds.
 
 ### 5.2 Policy representation
@@ -170,7 +197,7 @@ The configuration must support, at minimum:
 | `instrument_key` | `consumer_protection_ecommerce_rules` | Legal |
 | `instrument_version` | Original 2020 text or 2026 amended text | Legal |
 | `obligation_subject_kind` | `e_commerce_entity` or `marketplace_seller`, as counsel classifies | Legal |
-| `obligation_rule_key` | Rule 4(4)–(5), Rule 6(4)(b), or another specifically applicable provision | Legal |
+| `obligation_rule_key` | Consumer Rules Rule 4(4)–(5), Rule 6(4)(b), IT Rules Rule 3(2)(a)/(b), or another specifically applicable provision | Legal |
 | `obligated_legal_entity_reference` | Legal entity whose own duty is being tracked | Legal |
 | `effective_from` | 23 July 2020 or 1 January 2027 as applicable | Verify Gazette |
 | `effective_to` | Day before superseding policy, if any | Legal |
@@ -182,7 +209,11 @@ The configuration must support, at minimum:
 | `deadline_boundary_rule` | Versioned rule for exact due instant and inclusive/exclusive boundary | Legal |
 | `receipt_trigger_key` | Counsel-approved channel-specific event | Legal |
 | `required_ack_evidence` | Officer acknowledgement under the applicable duty; recorded-complaint copy only where the counsel-approved rule/policy requires it | Legal |
-| `recorded_copy_due_rule` | Counsel-approved timing/trigger for the amended Rule 4(5) copy; do not assume it is automatically identical to the 48-hour acknowledgement deadline or applies to Rule 6(4)(b) seller records | Legal |
+| `recorded_copy_due_rule` | Counsel-approved timing/trigger for amended Consumer Rules Rule 4(5) copy; do not assume it applies to seller or intermediary records | Legal |
+| `intermediary_ack_period_hours` | 24, where Rule 3(2)(a)(i) applies | Legal |
+| `intermediary_resolution_period_days` | 7, where Rule 3(2)(a)(i) applies | Legal |
+| `specified_removal_resolution_hours` | 36 only for Rule 3(2)(a)(i)'s defined Rule 3(1)(b) subset and exclusions | Legal |
+| `specified_individual_content_action_hours` | 2 only for Rule 3(2)(b)'s enumerated content and complainant category; action is remove/disable access, not general case resolution | Legal |
 | `required_redressal_evidence` | Decision, action and complainant communication required by policy | Legal |
 | `policy_version` | Immutable identifier | Legal + Engineering |
 
@@ -193,6 +224,8 @@ An example config is not a legal conclusion. The values above must be activated 
 After a statutory clock starts:
 
 - assignment, handoff, escalation or change of grievance officer does not reset it;
+- one legal regime's acknowledgement, action or resolution does not satisfy a different regime's clock;
+- an urgent Rule 3(2)(b) remove/disable action is tracked separately from the intermediary's acknowledgement and resolution duties;
 - queue backlog, staff absence, vendor delay or system outage does not pause it;
 - awaiting seller/landlord response does not automatically pause it;
 - awaiting customer information does not automatically pause it;
@@ -237,7 +270,7 @@ For an applicable case, the acknowledgement command must:
 6. persist provider/send and delivery evidence where available; and
 7. append an immutable statutory-clock event.
 
-A generic “we received your support request” notification is not sufficient evidence unless the legal officer’s approved acknowledgement requirements are met.
+A generic “we received your support request” notification is not sufficient evidence unless the legal officer’s approved acknowledgement requirements are met. For a covered intermediary complaint, record the Rule 3(2)(a)(i) 24-hour acknowledgement separately and attribute it to the legally appointed intermediary Grievance Officer.
 
 ### 7.2 Copy of complaint as recorded by officer — effective from 1 January 2027
 
@@ -373,6 +406,12 @@ Every calculation event must preserve:
 
 Required event keys include:
 - `complaint_received`;
+- `intermediary_complaint_acknowledged`;
+- `intermediary_complaint_resolved`;
+- `specified_rule_3_1_b_removal_report_received`;
+- `specified_rule_3_1_b_removal_resolved`;
+- `specified_rule_3_2_b_individual_content_report_received`;
+- `specified_rule_3_2_b_remove_disable_action_completed`;
 - `applicability_review_started`;
 - `applicability_decided_applicable`;
 - `applicability_decided_not_applicable`;
@@ -414,7 +453,9 @@ A breach alert must create an accountable task/incident, preserve original due d
 
 ## 15. Role and permission boundaries
 
-- **Grievance Officer:** legally appointed decision owner; only this role or a validly appointed delegate may perform officer-only statutory commands.
+- **E-commerce entity Grievance Officer:** legally appointed decision owner for that entity's Rule 4 duty; only this role or a validly appointed delegate may perform its officer-only commands.
+- **Marketplace seller Grievance Officer:** separately appointed by a seller where Rule 6(4)(b) applies; may perform only that seller's grievance duties and must not be represented as Nestora's officer unless separately appointed by Nestora.
+- **Intermediary Grievance Officer:** appointed for the legal entity/service counsel classifies as an intermediary; owns Rule 3(2)(a) complaints and ensures the urgent Rule 3(2)(b) process is executed. This role and its permissions are separate from Consumer E-Commerce Rules officer duties, even if one person is formally appointed to more than one role.
 - **Support Agent:** collects facts, creates ordinary support cases, routes a potential complaint and communicates approved updates; cannot self-classify a statutory case as not applicable or record redressal unless separately appointed and authorized.
 - **Legal/Compliance Reviewer:** approves applicability, instrument version, deadline calculation policy, exception and legal response wording.
 - **Product/Operations:** maintains intake channel availability, staff coverage, customer-care disclosure and support queue.
@@ -494,10 +535,16 @@ Every report states effective date, policy version, time zone, as-of time, data 
 ### Applicability and effective dates
 - same business facts plus different legal entity produce the correct scoped decision;
 - a covered marketplace seller receives a separate Rule 6(4)(b) obligation record, officer, receipt basis and 48-hour/one-month clocks from the e-commerce entity's Rule 4 obligation;
+- where the entity/service is an intermediary, Rule 3(2)(a)(i) 24-hour acknowledgement and seven-day resolution are separate from Consumer E-Commerce clocks;
+- only the specified Rule 3(1)(b) subset enters the 36-hour resolution path, with sub-clauses (i), (iv) and (xi) exclusions tested;
+- only Rule 3(2)(b)'s enumerated individual-content complaints enter the two-hour remove/disable-access action path;
 - seller and platform receipt events, deadline calculations, acknowledgements and redressal outcomes cannot overwrite or satisfy one another merely because a complaint is forwarded;
 - `under_review` is not silently treated as `not_applicable`;
 - complaint received 31 December 2026 uses the counsel-approved transitional policy;
-- complaint received 1 January 2027 uses the policy effective on that date where applicable;
+- complaint received 1 January 2027 uses the Consumer E-Commerce policy effective on that date where applicable;
+- an intermediary complaint follows Rule 3(2)(a)(i)'s 24-hour acknowledgement/seven-day resolution rules effective under the consolidated Rules from 20 February 2026;
+- the Rule 3(1)(b) 36-hour subset is limited to its exact text and exclusions;
+- a Rule 3(2)(b) report triggers the two-hour removal/disablement control only when all statutory category and complainant conditions are met;
 - a complaint received before 1 January 2027 but still open, acknowledged or redressed after commencement follows a documented counsel-approved transition decision; do not infer the recorded-copy obligation solely from the action date or receipt date;
 - the amended Rule 4(5) recorded-copy timing is separately configured from acknowledgement when counsel determines a distinct trigger/deadline;
 - seller Rule 6(4)(b) records do not inherit the amended Rule 4(5) copy requirement without an express counsel decision;
@@ -508,6 +555,12 @@ Every report states effective date, policy version, time zone, as-of time, data 
 - system ingestion delay does not replace authoritative receipt time;
 - source timestamp and entity receipt timestamp remain separately preserved;
 - 48-hour calculation is tested at exact boundary and just before/after;
+- intermediary 24-hour acknowledgement and seven-day resolution are tested independently;
+- the specified 36-hour Rule 3(1)(b) removal subset is tested for inclusion and every statutory exclusion;
+- the two-hour Rule 3(2)(b) path is tested for each enumerated category, receipt basis and complainant/on-behalf condition, and does not mark the entire grievance resolved;
+- intermediary 24-hour acknowledgement and seven-day resolution are tested independently;
+- the specified 36-hour Rule 3(1)(b) removal subset is tested for inclusion and every statutory exclusion;
+- the two-hour Rule 3(2)(b) path is tested for each enumerated category, receipt basis and complainant/on-behalf condition, and does not mark the entire grievance resolved;
 - one-calendar-month calculation is tested across short/long months, month-end, leap year, timezone conversion and approved boundary rule;
 - a complaint received via an external NCH/authority channel follows the approved receipt rule;
 - daylight/timezone/library updates do not silently rewrite stored due instants.
@@ -515,6 +568,10 @@ Every report states effective date, policy version, time zone, as-of time, data 
 ### Acknowledgement and redressal
 - queued, failed or provider-accepted-but-undelivered notification is not falsely recorded as sent/delivered;
 - current 2020 policy does not claim the future amended copy requirement as already in force;
+- intermediary action under Rule 3(2)(b) is recorded as remove/disable access within two hours when the category applies, with source evidence and no false claim that the complaint was fully resolved;
+- a Rule 3(2)(a)(i) 36-hour resolution clock is not applied to excluded Rule 3(1)(b) sub-clauses (i), (iv) or (xi);
+- intermediary action under Rule 3(2)(b) is recorded as remove/disable access within two hours when the category applies, with source evidence and no false claim that the complaint was fully resolved;
+- a Rule 3(2)(a)(i) 36-hour resolution clock is not applied to excluded Rule 3(1)(b) sub-clauses (i), (iv) or (xi);
 - from 1 January 2027, applicable amended Rule 4(5) workflow requires a recorded complaint copy and stores hash/dispatch evidence;
 - support response, supplier contact, ticket closure or refund initiation alone cannot mark redressed;
 - statutory clock does not pause when customer/supplier/provider is awaited;
@@ -549,6 +606,9 @@ Every report states effective date, policy version, time zone, as-of time, data 
 | SG-DEC-016 | Under amended Rule 4(5), when must the officer-recorded complaint copy be provided, and is it required with the 48-hour acknowledgement or on another counsel-interpreted schedule? | Qualified Indian counsel | Copy due-date policy and worker |
 | SG-DEC-017 | How do the amended Rule 4(5) copy requirement and other amended obligations apply to complaints received before 1 January 2027 but still open or acted on after commencement? | Qualified Indian counsel | Transition policy and cutover tests |
 | SG-DEC-018 | Does any seller-side recorded-copy duty arise under Rule 6(4)(b) or another provision after the 2026 amendment, notwithstanding that Rule 6(4)(b) is not expressly amended? | Qualified Indian counsel | Seller-side policy and disclosures |
+| SG-DEC-019 | Is each Nestora entity/service an intermediary for listings, reviews, messages, documents or other user content, and which complaint categories fall under Rule 3(2)(a)? | Qualified Indian counsel / Product | Intermediary grievance applicability and officer model |
+| SG-DEC-020 | Which exact Rule 3(1)(b) removal complaints and exclusions trigger the 36-hour proviso, and what evidence proves classification and resolution? | Qualified Indian counsel / Trust & Safety | 36-hour eligibility classifier and content-removal workflow |
+| SG-DEC-021 | Which Rule 3(2)(b) individual-content categories and on-behalf reports require two-hour removal/disablement, and who provides 24/7 receipt and action coverage? | Qualified Indian counsel / Trust & Safety / Security | Two-hour urgent intake, escalation and action workflow |
 | SG-DEC-014 | Final route, permission and maker-checker matrix for statutory commands | Security / Legal / Backend | API activation |
 | SG-DEC-015 | Exact 2026 Amendment changes beyond grievance redressal that affect marketplace launch | Legal / Product | E-commerce launch |
 
@@ -580,7 +640,7 @@ Do not enable a statutory grievance workflow for a legal entity/service until:
 - effective-date cutover for 1 January 2027 has been rehearsed;
 - recorded complaint copy and evidence are implemented for the amended period, where applicable;
 - public entity/officer/contact disclosures are approved and published;
-- seller responsibilities, including separate Rule 6(4)(b) officer/deadline controls, and NCH obligations are resolved where applicable;
+- seller responsibilities, including separate Rule 6(4)(b) officer/deadline controls, intermediary status/Rule 3(2)(a)/(b) applicability and urgent-content classification, and NCH obligations are resolved where applicable;
 - recorded-copy trigger/timing and pre-commencement open-case transition rules are approved and implemented for the exact obligations to which they apply;
 - redressal authority and finance remedy boundaries are configured;
 - deadline monitoring, escalation, continuity and breach runbooks are staffed;
