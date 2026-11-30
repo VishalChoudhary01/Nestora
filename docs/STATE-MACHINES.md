@@ -1110,4 +1110,4 @@ This document is implementation-ready when:
 - [Background Jobs](BACKGROUND-JOBS.md)
 - [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
 
-**Next recommended work:** reconcile API-BUSINESS-LOGIC.md use cases with this canonical state/transition vocabulary and the approved route/permission/error contracts. Do not implement a use case until every state-changing command has a transition, actor/scope, transaction boundary, idempotency/recovery behavior and tests.
+**Next recommended work:** expand IMPLEMENTATION-ROADMAP.md so milestones map to the now-reconciled use-case families, decision gates, schema/migration dependencies, permission prerequisites and required test evidence. Start implementation with one vertical slice only after its decisions and infrastructure gates are approved.
