@@ -232,6 +232,33 @@ Add domain codes for expected business conditions, for example:
 
 The exact code and status must follow BUSINESS-RULES.md and STATE-MACHINES.md. Do not invent a generic code that hides a materially different recovery action.
 
+#### 6.3.1 Route-inventory domain code baseline
+
+The following route-referenced codes use these proposed default mappings. A resource-concealment policy may map an internal domain condition to `RESOURCE_NOT_FOUND` at a public boundary; it must not expose a second organization's or tenant's existence.
+
+| Code | Default HTTP | Meaning |
+|---|---:|---|
+| PHONE_VERIFICATION_REQUIRED | 403 | Account has not completed required phone verification |
+| EMAIL_VERIFICATION_REQUIRED | 403 | Account has not completed an email-verification gate enabled by policy |
+| OTP_EXPIRED | 422 | Challenge has expired |
+| OTP_INVALID | 422 | Challenge proof is invalid or does not match the bound purpose/destination |
+| OTP_ATTEMPTS_EXCEEDED | 429 | Challenge/account/source exceeded verification attempt limits |
+| PAYMENT_NOT_CONFIRMED | 409 | No authoritative evidence confirms collection |
+| PAYMENT_AMOUNT_MISMATCH | 409 | Provider evidence amount differs from the persisted attempt |
+| PAYMENT_CURRENCY_MISMATCH | 409 | Provider evidence currency differs from the persisted attempt |
+| INVOICE_ALREADY_SETTLED | 409 | Invoice has no collectible outstanding balance |
+| PAYMENT_ALLOCATION_EXCEEDS_BALANCE | 409 | Proposed allocation exceeds payment or invoice availability |
+| REFUND_EXCEEDS_REFUNDABLE_AMOUNT | 409 | Requested refund exceeds refundable value after reservations |
+| TENANCY_DATE_CONFLICT | 409 | Proposed occupancy interval conflicts with protected inventory |
+| UNIT_NOT_AVAILABLE | 409 | Unit fails the current availability/eligibility guard |
+| LISTING_NOT_PUBLISHED | 409 | Command requires a published listing but current lifecycle state does not satisfy it |
+| FILE_TYPE_NOT_ALLOWED | 415 | File media type/category is not accepted by the upload policy |
+| FILE_TOO_LARGE | 413 | File exceeds the endpoint/category size limit |
+
+These codes are public semantic identifiers, not raw database/provider errors. Use a generic response for OTP/account-enumeration-sensitive endpoints. A provider amount/currency mismatch is a security/reconciliation event: do not finalize payment, do not silently amend the attempt amount, and preserve evidence for investigation.
+
+
+
 ## 7. Request processing and error-mapping pipeline
 
 Every Route Handler should follow a predictable boundary sequence:
