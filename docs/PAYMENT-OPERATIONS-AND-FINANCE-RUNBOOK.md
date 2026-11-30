@@ -410,6 +410,37 @@ For each bank credit/debit:
 
 Do not treat a bank credit as a tenant payment without identifying payer/source and invoice relationship. An internal bank transfer is not new rental revenue.
 
+## 15.1 Offline payment submission verification — ADR-020
+
+A pending offline submission is a claim awaiting verification, not a confirmed collection. Only confirmation creates a canonical `payments` row.
+
+### Daily verification
+1. Review pending submissions by age, amount, method, property, submitter and confirmer.
+2. Verify organization/property and tenant/tenancy/invoice association.
+3. **Cash:** check receiver attestation and approved receipt/cash custody or handover evidence.
+4. **Bank transfer:** check actual receiving-account credit/statement row, amount/currency and UTR/reference.
+5. **Owner-collected UPI:** check recipient-side bank/UPI transaction evidence and matching reference.
+6. Do not accept payer screenshots, typed references, SMS text or invoice printouts as independent proof by themselves.
+7. Check exact duplicate references and open investigations; similar amount/date alone is only a warning.
+8. Recheck current confirmer permission, amount/property scope and maker-checker separation.
+9. Confirm or reject with reason/evidence; confirmation creates payment and approved financial effects atomically; rejection creates no payment.
+10. Verify payment, allocation, journal, receipt outbox and audit evidence after commit.
+
+### Reconciliation controls
+- Pending submission must have no payment row.
+- Confirmed submission must have exactly one linked payment.
+- Rejected/cancelled submission must have no payment.
+- Every confirmed payment must have expected journal or an explicit exception.
+- Every allocation must remain within confirmed payment and invoice balance.
+- Duplicate references require investigation and disposition.
+- Receipt failure does not undo a confirmed payment.
+- Corrections use reversal/adjustment; never delete or rewrite submission history.
+- Do not post unapplied-funds journals until Finance approves account mapping and process.
+
+### Stop and escalate
+
+Stop confirmation for screenshot-only bank/UPI proof, amount/currency/reference/receiving-account mismatch, duplicate UTR, unknown payer, altered evidence, missing authority, maker-checker conflict or suspected compromise. Preserve evidence and open a Finance exception.
+
 ## 16. Ledger and accounting exceptions
 
 The ledger is a controlled accounting record, not a spreadsheet balance that operators may overwrite.
