@@ -939,7 +939,9 @@ Lock ticket row or use versioned compare-and-swap for create/reply/assign/resolv
 
 Internal SLA events can pause/resume only under approved internal policy and must preserve prior target/policy version. Statutory grievance due dates require a counsel-approved instrument/version/applicability record. No internal status, queue pause or support task can pause or reset a statutory clock. Corrections append new calculation evidence and retain old due dates.
 
-Where one legal obligation creates more than one clock, persist separate `support_statutory_clock_instances` with a typed `clock_kind`, trigger event, immutable trigger time, due instant, policy/calculation version and completion evidence. Enforce that each clock instance belongs to exactly one statutory obligation record and each event-to-clock reference belongs to the same grievance. A 24-hour acknowledgement, seven-day resolution, eligible 36-hour removal and eligible two-hour remove/disable action are distinct clock instances; none may overwrite or stand in for another. A 36-hour or two-hour instance cannot be created unless the counsel-approved content classification and statutory inclusion/exclusion evidence are present. Keep trigger/due/policy facts immutable; use append-only correction events and superseding calculations.
+Where one legal obligation creates more than one clock, persist separate `support_statutory_clock_instances` with a typed `clock_kind`, trigger event, immutable trigger time, due instant, policy/calculation version and completion evidence. Enforce that each clock instance belongs to exactly one statutory obligation record and each event-to-clock reference belongs to the same grievance or authorised-order response. A 24-hour acknowledgement, seven-day resolution, eligible 36-hour removal, eligible two-hour individual-content action and validated three-hour Rule 3(1)(d) legal-order action are distinct clock instances; none may overwrite or stand in for another. A 36-hour or two-hour instance cannot be created unless the counsel-approved content classification and statutory inclusion/exclusion evidence are present. A three-hour instance requires validated order authority, exact instrument and actual-knowledge receipt evidence. Keep trigger/due/policy facts immutable; use append-only correction events and superseding calculations.
+
+For `support_statutory_preservations`, enforce `preserve_until >= removed_or_disabled_at + INTERVAL '180 days'` for Rule 3(1)(g) records, unless a reviewed legal-policy version establishes a longer period; no application role may shorten an active preservation. Release requires a separately authorised event, reason and proof that the minimum/lawful extended period and any other legal holds are satisfied. A GAC appeal and order must link to the correct statutory grievance; appeal/order/compliance updates never overwrite the original grievance clock, acknowledgement, action or redressal facts.
 
 ### Required PostgreSQL tests
 
@@ -953,6 +955,9 @@ Where one legal obligation creates more than one clock, persist separate `suppor
 - revoked/expired support grant blocks next linked-resource access;
 - case state and event history roll back together;
 - legal hold prevents evidence deletion;
+- Rule 3(1)(g) preservation cannot be shortened below the 180-day minimum or an evidenced longer lawful hold;
+- a Rule 3(1)(d) three-hour clock cannot be created without validated order authority and actual-knowledge evidence;
+- GAC appeal/order records cannot change or delete the original grievance clock/outcome;
 - internal SLA pause cannot mutate statutory clock.
 
 These are target constraints and tests, not deployed SQL.
