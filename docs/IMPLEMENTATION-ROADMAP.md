@@ -72,8 +72,8 @@ Marketplace and tenancy depend on inventory and authorization. Billing depends o
 
 ### M8 — Deposits and operations
 **Goal:** Complete core landlord operations.
-**Scope:** Security deposits and deductions/refunds; property expenses and receipts; maintenance requests/comments/assignments/attachments; notification preferences/delivery; reminders; occupancy and financial reports.
-**Acceptance:** Deposit separate from rent revenue; expense scoped to organization and optionally property; maintenance tenant visibility enforced; staff assignment enforced; notifications retry safely and honor preferences; reports reconcile with source records; each report declares source/grain/formula/date basis/timezone/currency/as-of/freshness; authorization scope is applied before aggregation; owner dashboard and detail views share metric definitions; exports are asynchronous, scoped, audited and expiry-controlled; accounting statements remain disabled until Finance approves basis/chart/period-close policy. Detailed contract: `REPORTING-AND-ANALYTICS.md`.
+**Scope:** Security deposits and deductions/refunds; property expenses and receipts; maintenance requests/comments/assignments/attachments; notification preferences/delivery; reminders; occupancy and financial reports. Notification delivery uses the BullMQ 6.x + ioredis queue adapter selected by ADR-021. Live in-app invalidation uses authenticated SSE with best-effort Redis Pub/Sub as selected by ADR-022; PostgreSQL remains the notification source of truth.
+**Acceptance:** Deposit separate from rent revenue; expense scoped to organization and optionally property; maintenance tenant visibility enforced; staff assignment enforced; BullMQ notification jobs are idempotent, retry safely and preserve dead-letter evidence; SSE streams enforce tenant/workspace authorization, emit invalidation signals only and recover from Pub/Sub loss through PostgreSQL resynchronization; reports reconcile with source records; each report declares source/grain/formula/date basis/timezone/currency/as-of/freshness; authorization scope is applied before aggregation; owner dashboard and detail views share metric definitions; exports are asynchronous, scoped, audited and expiry-controlled; accounting statements remain disabled until Finance approves basis/chart/period-close policy. Detailed contract: `REPORTING-AND-ANALYTICS.md`.
 
 ### M9 — SaaS subscriptions and platform administration
 **Goal:** Introduce Nestora subscription/support operations after core rental value works.
@@ -82,8 +82,8 @@ Marketplace and tenancy depend on inventory and authorization. Billing depends o
 
 ### M10 — Production hardening and launch
 **Goal:** Prove system security, observability, recoverability, and operational readiness.
-**Scope:** Staging/production isolation; migration runbooks; backups/PITR and restore drills; worker scaling/graceful shutdown/dead-letter/replay; live payment certification/reconciliation; security/privacy review; load tests/query optimization; Sentry/metrics/alerts/incident runbooks; PWA/accessibility audit; qualified legal/privacy/tax/payment review.
-**Acceptance:** Backup restore demonstrated; no cross-organization/tenant test failures; payment reconciliation passes; migration recovery documented/tested; worker restart/retry has no lost/duplicated financial effects; critical staging E2E passes; alerts active; secrets and personal data handled by policy; launch checklist signed off. Any enabled live rent/deposit/third-party collection or payout capability additionally requires the capability-specific dated Legal classification, RBI PA/marketplace assessment, provider/merchant and fund-flow evidence, Finance/CA, Security, Engineering and Product sign-offs linked to the exact release record under `PRODUCTION-READINESS-CHECKLIST.md` §12.3. A technically ready release remains NO-GO for that capability if the legal model is unresolved.
+**Scope:** Staging/production isolation; migration runbooks; backups/PITR and restore drills; BullMQ/Redis failover, worker scaling/graceful shutdown/dead-letter/replay; SSE connection-duration/reconnect and Pub/Sub degradation drills; live payment certification/reconciliation; security/privacy review; load tests/query optimization; Sentry/metrics/alerts/incident runbooks; PWA/accessibility audit; qualified legal/privacy/tax/payment review.
+**Acceptance:** Backup restore demonstrated; no cross-organization/tenant test failures; payment reconciliation passes; migration recovery documented/tested; worker restart/retry and complete Redis queue reconstruction have no lost/duplicated financial effects; SSE reconnects after stream-duration close, deployment restart and Pub/Sub loss without unbounded polling or stale authorization; critical staging E2E passes; alerts active; secrets and personal data handled by policy; launch checklist signed off. Any enabled live rent/deposit/third-party collection or payout capability additionally requires the capability-specific dated Legal classification, RBI PA/marketplace assessment, provider/merchant and fund-flow evidence, Finance/CA, Security, Engineering and Product sign-offs linked to the exact release record under `PRODUCTION-READINESS-CHECKLIST.md` §12.3. A technically ready release remains NO-GO for that capability if the legal model is unresolved.
 
 ### M11 — Native mobile (later)
 **Goal:** Add native clients after responsive web workflows and API contracts stabilize.
@@ -814,8 +814,10 @@ Each card defines the minimum implementation order, proof and recovery boundary.
 2. Implement deductions, disputes and refund with amount ceilings and evidence.
 3. Implement expense draft, submission, approval, paid event and reversal.
 4. Implement maintenance request, assignment, comments, attachment and lifecycle.
-5. Implement notification preference, templates, delivery attempts and durable retry.
-6. Implement occupancy/financial/operations reports from authoritative records.
+5. Implement the BullMQ 6.x + ioredis adapter and PostgreSQL outbox dispatcher/notification worker using the role-specific Redis credentials from `ENVIRONMENT-CONFIGURATION.md`.
+6. Implement notification preferences, templates, delivery attempts, bounded retry and durable dead-letter evidence.
+7. Implement authenticated SSE notification streams and Redis Pub/Sub invalidation; reconnect, focus refresh and fallback synchronization must read authoritative PostgreSQL-backed APIs.
+8. Implement occupancy/financial/operations reports from authoritative records.
 
 **Minimum tests**
 - Deposit receipt is not rent revenue; deductions/refunds cannot exceed held amount under concurrency.
@@ -823,6 +825,8 @@ Each card defines the minimum implementation order, proof and recovery boundary.
 - Expense approval and mark-paid are separate; unauthorized actor cannot approve or pay.
 - Maintenance tenant visibility, property assignment, comments and private attachments.
 - Notification duplicates, provider failure, retry, preference and recipient-scope checks.
+- BullMQ duplicate enqueue, Redis outage/rebuild, worker restart, QueueEvents loss, and dead-letter replay preserve durable PostgreSQL intent and evidence.
+- SSE authentication, cross-tenant isolation, generic event payload, reconnect, Pub/Sub missed-message recovery, tab synchronization and bounded fallback load tests pass.
 - Reports reconcile to invoices, collections, deposits, expenses and maintenance source records.
 
 **Acceptance evidence**
@@ -830,6 +834,8 @@ Each card defines the minimum implementation order, proof and recovery boundary.
 - PostgreSQL cap/concurrency tests.
 - Tenant/owner/staff maintenance E2E.
 - Notification retry and provider callback test report.
+- Redis loss/reconstruction and worker crash-window exercise report.
+- SSE reconnect, Pub/Sub outage and notification resynchronization test report.
 - Report reconciliation sample with as-of date, timezone, scope and currency.
 
 **Rollback/recovery boundary**

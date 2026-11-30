@@ -381,9 +381,12 @@ The canonical target names, classifications, runtime ownership, schema examples,
 | Public origin | APP_BASE_URL, AUTH_TRUSTED_ORIGINS | Web/server | Non-secret configuration, still validated |
 | Database runtime | DATABASE_URL | Web/worker | Secret |
 | Database migration/admin | DIRECT_DATABASE_URL or provider-specific migration URL | Migration job only | High privilege secret |
-| Redis queue | REDIS_QUEUE_URL | Outbox dispatcher and worker | Secret; queue-producer/worker ACL-scoped |
-| Redis realtime publisher | REDIS_REALTIME_PUBLISH_URL | Post-commit notification publisher | Secret; publish-only ACL where supported |
+| Redis queue producer | REDIS_QUEUE_PRODUCER_URL | Outbox dispatcher / scheduler publisher | Secret; producer-only ACL |
+| Redis queue worker | REDIS_QUEUE_WORKER_URL | Separate TypeScript worker | Secret; worker ACL and reconnect policy |
+| Redis queue events | REDIS_QUEUE_EVENTS_URL | QueueEvents / operations reader | Secret; dedicated event-reader ACL |
+| Redis realtime publisher | REDIS_REALTIME_PUBLISH_URL | Notification worker after notification commit | Secret; publish-only ACL where supported |
 | Redis realtime subscriber | REDIS_REALTIME_SUBSCRIBE_URL | SSE Route Handler runtime | Secret; subscribe-only ACL where supported |
+| BullMQ namespace | BULLMQ_PREFIX, QUEUE_NAME_PREFIX | Dispatcher / worker | Non-secret configuration; environment-specific, not an ioredis keyPrefix |
 | Session/security | SESSION_HASH_KEY, OTP_HASH_KEY, CSRF_SECRET where applicable | Server only | High sensitivity secret |
 | Object storage | STORAGE_ENDPOINT, STORAGE_BUCKET, STORAGE_REGION | Server/worker | Configuration |
 | Object credentials | STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY | Server/worker | Secret |
@@ -393,7 +396,7 @@ The canonical target names, classifications, runtime ownership, schema examples,
 | Observability | SENTRY_DSN or provider-specific server DSN, OTEL_EXPORTER_* | Relevant runtime | Review DSN exposure and credentials |
 | Runtime metadata | NODE_ENV, TZ, release SHA/version | Runtime | Non-secret |
 
-Do not copy these example names into code without aligning them to the actual provider SDK and environment schema.
+These names are the canonical target variable contract shared with `ENVIRONMENT-CONFIGURATION.md`. A same-host Redis deployment may issue different role-scoped URLs/credentials for producer, worker, events, publisher and subscriber; do not collapse them into one broad credential. Do not copy these names into implementation until the selected provider's URL/ACL format and the matching process schema have been verified.
 
 ### 9.2 Variable policy
 

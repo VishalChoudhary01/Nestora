@@ -11,7 +11,7 @@
 **Future client:** Expo / React Native using the same versioned public API  
 **Initial market:** India · **Default display currency:** INR · **Default business timezone:** Asia/Kolkata
 
-**Related specifications:** \`PRD.md\`, \`ARCHITECTURE.md\`, \`API-ROUTES.md\`, \`API-BUSINESS-LOGIC.md\`, \`ERROR-HANDLING.md\`, \`AUTHENTICATION.md\`, \`VERIFICATION-FLOWS.md\`, \`AUTHORIZATION.md\`, \`ROLE-PERMISSIONS-MATRIX.md\`, \`DATABASE-SCHEMA.md\`, \`BUSINESS-RULES.md\`, \`STATE-MACHINES.md\`, \`WEBHOOKS-AND-IDEMPOTENCY.md\`, \`PAYMENT-INTEGRATION.md\`, \`FILE-STORAGE.md\`, \`FRONTEND-ARCHITECTURE.md\` and \`FRONTEND-STATE-MANAGEMENT.md\`. `LOCALIZATION-AND-I18N.md`.
+**Related specifications:** \`PRD.md\`, \`ARCHITECTURE.md\`, \`API-ROUTES.md\`, \`API-BUSINESS-LOGIC.md\`, \`ERROR-HANDLING.md\`, \`AUTHENTICATION.md\`, \`VERIFICATION-FLOWS.md\`, \`AUTHORIZATION.md\`, \`ROLE-PERMISSIONS-MATRIX.md\`, \`DATABASE-SCHEMA.md\`, \`BUSINESS-RULES.md\`, \`STATE-MACHINES.md\`, \`WEBHOOKS-AND-IDEMPOTENCY.md\`, \`PAYMENT-INTEGRATION.md\`, \`FILE-STORAGE.md\`, \`FRONTEND-ARCHITECTURE.md\` and \`FRONTEND-STATE-MANAGEMENT.md\`. `LOCALIZATION-AND-I18N.md`, `NOTIFICATIONS.md`, `BACKGROUND-JOBS.md` and `ADR.md`.
 
 > **Ownership:** This document defines shared wire-level conventions, reusable DTO patterns, headers, serialization and compatibility. \`API-ROUTES.md\` is the canonical endpoint/method/permission inventory. \`API-BUSINESS-LOGIC.md\` owns use-case behavior and transaction boundaries. Do not copy the entire route inventory into this file or let the documents silently diverge.
 
@@ -144,9 +144,43 @@ Full error mapping and recovery semantics live in \`ERROR-HANDLING.md\`. A 502/5
 - Binary uploads use the upload contract's approved media type/multipart mechanism.
 - Binary downloads may return the actual media type, \`Content-Disposition\` and safe cache headers; they do not use the JSON envelope.
 - Webhook requests use the exact provider-required content type and raw body handling.
+- Realtime notification endpoints use `Content-Type: text/event-stream; charset=utf-8` and are not JSON-envelope responses.
 - Reject unsupported or unexpected media types rather than guessing how to parse them.
 
-### 3.4 Request size and parsing
+### 3.4 Streaming responses — Server-Sent Events
+
+Only the notification stream endpoints listed in `API-ROUTES.md` use this streaming contract. They are authenticated, same-origin, read-only GET routes. Their purpose is to invalidate the browser's notification view; they do not carry notification content or mutate read state.
+
+**Request**
+- The client requests `Accept: text/event-stream`.
+- Browser EventSource uses the existing secure same-origin session cookie. Do not put session tokens, bearer credentials, recipient IDs or Redis channel names in the URL.
+- The server derives recipient identity and tenant/workspace scope from the authenticated session and current relationship/permissions.
+- Organization streams require current membership and `notification.read`. Tenant streams derive the tenant profile through the authenticated relationship.
+
+**Successful response**
+- Status: `200`.
+- Content type: `text/event-stream; charset=utf-8`.
+- Cache policy: `Cache-Control: no-cache, no-transform`; configure intermediary buffering off where the hosting platform supports that control.
+- The body is a sequence of standard SSE events separated by the SSE frame delimiter. Supported event names are `ready`, `notification.changed` and `sync.required`; heartbeat comments carry no application data.
+- Application event data is a generic invalidation signal only. It must not contain notification title/body, resource or tenant details, financial values, contact data, preferences, access tokens or signed URLs.
+- Do not include durable event IDs or claim replay from `Last-Event-ID`; Redis Pub/Sub is best-effort and at-most-once. PostgreSQL-backed list/unread endpoints are the recovery path.
+
+**Response and error semantics**
+- Before stream headers are committed, authentication/authorization failures use the ordinary HTTP status and error contract.
+- After the stream is established, failures, session revocation, authorization loss, deployment shutdown or the configured function-duration boundary close the stream. Do not try to append a JSON error envelope to an established event stream.
+- A browser EventSource error is not a domain notification failure. The client re-authenticates through the same-origin session, reconnects where eligible and re-fetches the canonical notification list and unread count.
+- Stream routes do not use the standard JSON pagination envelope, do not accept mutation DTOs and do not return a success acknowledgement for a notification.
+
+**Reconnect and consistency**
+- The server sends `ready` followed by an initial `sync.required` after subscription setup.
+- The browser refreshes the normal notification list/unread APIs on initial connection, reconnect, invalidation event and tab visibility/focus restoration.
+- Use bounded, jittered fallback polling when SSE is unavailable. When SSE is healthy, perform only the approved low-frequency reconciliation refresh needed to recover a missed Pub/Sub signal.
+- Coalesce bursts into bounded refreshes. One active EventSource per authenticated notification scope is shared at the application-shell/provider boundary, not created by every component.
+- Vercel/function duration and concurrency are deployment constraints, not durable connection guarantees. The route's configured maximum duration must fit the selected plan; reconnect and database resynchronization are mandatory.
+
+The SSE contract does not change the notification system of record: PostgreSQL stores the notification and unread state; Redis Pub/Sub only wakes connected clients to refresh.
+
+### 3.5 Request size and parsing
 
 Set route-specific maximum body sizes. Apply limits before expensive parsing or provider work. Reject malformed JSON with a stable malformed-request code. Validate array lengths, string lengths, nesting depth and file metadata according to endpoint purpose. Do not allow arbitrary large JSON or nested payloads to consume unbounded memory.
 
@@ -154,7 +188,7 @@ Set route-specific maximum body sizes. Apply limits before expensive parsing or 
 
 | Header | Direction | Contract |
 |---|---|---|
-| \`Accept\` | Client → server | Prefer \`application/json\` for JSON routes; binary endpoints document their response type |
+| \`Accept\` | Client → server | Use \`application/json\` for JSON routes and \`text/event-stream\` for the documented notification SSE routes; binary endpoints document their response type |
 | `Accept-Language` | Client → server, optional | Validated presentation hint only; match against supported locale allow-list. Never infer currency, timezone, jurisdiction or authorization from it. |
 | \`Content-Type\` | Client → server | Must match the endpoint's declared representation |
 | \`Cookie\` | Browser → server | Carries the server-managed session cookie; cookie is HttpOnly and not accessible to JavaScript |

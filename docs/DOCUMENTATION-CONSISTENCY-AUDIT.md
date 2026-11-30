@@ -28,11 +28,11 @@ The audit originally found six material implementation-readiness findings and on
 
 **Positive control:** a literal permission-key comparison found **131 unique permission keys** referenced by `API-ROUTES.md` and **131 unique keys** in `ROLE-PERMISSIONS-MATRIX.md`, with no set differences. That check does not replace runtime authorization tests.
 
-**Readiness conclusion:** the specifications are a useful implementation baseline. The enum vocabulary is now reconciled at the documentation level, but database generation still requires actual Prisma/SQL validation and the remaining decision gates. Affected support/payment capabilities should not proceed until their P0/P1 findings and associated decisions are closed with recorded evidence.
+**Readiness conclusion:** the specifications are a useful implementation baseline. The enum vocabulary is now reconciled at the documentation level, but database generation still requires actual Prisma/SQL validation and the remaining decision gates. The Redis queue and live-notification contracts are now also reconciled across ADR, environment, API, deployment, observability, testing and roadmap documents. These are documentation decisions only: no dependency, worker, Redis service, SSE route or frontend connection has been implemented. Affected support/payment capabilities should not proceed until their P0/P1 findings and associated decisions are closed with recorded evidence.
 
 ## 2. Audit scope and method
 
-The review compared the following source-of-truth documents on the selected branch:
+The review compared the following source-of-truth documents on the selected branch, with a further 30 November 2026 reconciliation of the BullMQ/SSE decision set:
 
 - Product intent and delivery: `PRD.md`, `IMPLEMENTATION-ROADMAP.md`, `DOCUMENTATION-ROADMAP.md`.
 - Domain behavior: `BUSINESS-RULES.md`, `STATE-MACHINES.md`.
@@ -343,6 +343,41 @@ Select **Option B**: a pending claim is stored in `offline_payment_submissions`,
 **Current disposition:** Branch cleanup and focused AUD-007 PR review are complete. AUD-007 remains open for independent review/merge and post-merge target verification. No README change was necessary because its current branch index passes the normalized 68/68 check.
 
 
+### Cross-document reconciliation — ADR-021 / ADR-022 (30 November 2026)
+
+**Scope:** Documentation-only alignment of the background-job queue and live in-app notification stream. No application source, package manifest, lockfile, Prisma schema, migration, infrastructure resource or deployment setting was changed.
+
+**Decisions recorded**
+- ADR-021 selects BullMQ 6.x with ioredis behind a Nestora-owned queue adapter. Redis transports work; PostgreSQL outbox/inbox and operation records remain durable truth.
+- ADR-022 selects authenticated Server-Sent Events for one-way browser notification invalidation. Redis Pub/Sub is at-most-once and best-effort; notification list/unread APIs backed by PostgreSQL resynchronize after missed signals and reconnects.
+- Redis connection ownership is now explicit: queue producer, worker, QueueEvents reader, realtime publisher and realtime subscriber use role-specific credentials/connections. Role URLs may target one managed Redis service only when ACLs and provider capacity support the separation.
+- The shared API contract distinguishes `text/event-stream` from the JSON response envelope, defines pre-stream versus post-stream failure semantics and prohibits treating Pub/Sub or Last-Event-ID as durable replay.
+- The implementation roadmap assigns queue/worker and SSE implementation to M8, and Redis-loss/reconnect/operational drills to M10.
+
+**Documents reconciled**
+- `ADR.md` — accepted technical choices ADR-021 and ADR-022.
+- `BACKGROUND-JOBS.md` and `NOTIFICATIONS.md` — queue and notification execution contracts.
+- `ENVIRONMENT-CONFIGURATION.md` and `DEPLOYMENT.md` — role-specific server-only Redis variables and operational boundaries.
+- `API-ROUTES.md` and `API-CONTRACTS.md` — authenticated stream routes and SSE wire semantics.
+- `OBSERVABILITY.md`, `PERFORMANCE-AND-SCALING.md` and `TESTING.md` — telemetry, capacity and failure-test ownership.
+- `IMPLEMENTATION-ROADMAP.md` — M8/M10 tasks and acceptance evidence.
+
+**Static consistency checks**
+- The role-specific Redis variable names match between the canonical environment registry and deployment summary.
+- The two stream paths match the route inventory and are covered by the SSE API contract.
+- The API contract explicitly excludes JSON envelopes and durable SSE replay.
+- BullMQ/ioredis and SSE/Pub/Sub are recorded as accepted decisions, not as installed or running services.
+- All five edited Markdown files retain balanced triple-backtick code fences.
+
+**Remaining implementation evidence**
+- Pin exact BullMQ/ioredis package versions and verify the selected managed Redis version, ACL support, persistence, failover and connection limits.
+- Implement the queue adapter, outbox dispatcher, worker runtime and durable notification processors.
+- Implement authenticated SSE Route Handlers, Pub/Sub publisher/subscriber lifecycle and browser EventSource synchronization.
+- Load-test per-instance connection limits, stream duration, heartbeats, resynchronization cadence, fallback polling and Redis connection budgets.
+- Pass Redis loss/rebuild, worker crash, duplicate job, Pub/Sub loss, revoked-session and cross-tenant isolation drills.
+
+**Disposition:** Documentation contract aligned. Runtime implementation and release readiness remain NOT STARTED until code, infrastructure and test evidence exist. This reconciliation does not close AUD-001 through AUD-007 or replace their existing decision/approval gates.
+
 ## 4. Checks that passed or remain intentionally gated
 
 | Check | Result | Notes |
@@ -355,6 +390,9 @@ Select **Option B**: a pending claim is stored in `offline_payment_submissions`,
 | Offline confirmation storage model and lifecycle | **PASS — DOCUMENTATION** | ADR-020 Option B; `offline_payment_submissions` is the pending aggregate; persisted submission values are `pending_confirmation`, `confirmed`, `rejected`, `cancelled`; `reversed` belongs to the linked payment correction lifecycle. Code/migration not verified |
 | Tenancy date interval/occupancy blocking states | **DECISION OPEN** | Business Rules and Database Constraints label interval/predicate examples as approval-gated; illustrative SQL must not be treated as approved |
 | RBI PA/PG and marketplace classification | **LEGAL GATE OPEN — DOCUMENTED** | PA/PG definitions, PA-to-merchant contract and PA marketplace prohibition are recorded in `LEGAL-AND-COMPLIANCE-CHECKLIST.md` §15; counsel's classification of Nestora's actual entity and funds flows remains required (AUD-002) |
+| BullMQ queue and role-specific Redis environment contract | **PASS — DOCUMENTATION** | ADR-021, `BACKGROUND-JOBS.md`, `ENVIRONMENT-CONFIGURATION.md` and `DEPLOYMENT.md` agree on producer/worker/QueueEvents roles; package pinning, provider selection and runtime validation are not complete |
+| SSE notification route and wire contract | **PASS — DOCUMENTATION** | ADR-022, `API-ROUTES.md`, `API-CONTRACTS.md` and `NOTIFICATIONS.md` agree on authenticated streams, generic invalidation events and PostgreSQL resynchronization; endpoints and browser client are not implemented |
+| Realtime queue operational and acceptance plan | **PASS — DOCUMENTATION** | `OBSERVABILITY.md`, `TESTING.md` and M8/M10 roadmap tasks cover Pub/Sub loss, stream reconnect and Redis reconstruction; no operational drill has been run |
 
 The passing results are document-level checks. They are not evidence that the permission engine, state transitions, PostgreSQL constraints or provider workflows exist in code.
 
@@ -367,7 +405,8 @@ Recommended order:
 3. **Complete AUD-006 before M7 offline-payment launch.** ADR-020 resolves persistence to Option B; ratify evidence/roles/thresholds, implement migration/API and pass PostgreSQL tests.
 4. **Close AUD-003 and AUD-004 before enabling the support feature.** Approve customer-facing routes, permission keys and durable case/evidence persistence.
 5. **Close AUD-005 before enabling a covered e-commerce/consumer workflow.** Obtain counsel's applicability decision and encode the statutory clock only where it applies.
-6. Merge and review the AUD-007 roadmap cleanup; the README index already matches the current docs tree.
+6. Implement the BullMQ/outbox/worker and authenticated SSE/Pub/Sub flow only after the documentation phase is explicitly closed; use M8 acceptance criteria and defer production recovery/load drills to M10.
+7. Merge and review the AUD-007 roadmap cleanup; the README index already matches the current docs tree.
 
 Do not resolve a finding by adding a note to only one document. Changes affecting state, schema, permissions or release gates must update the owning source-of-truth documents together and add regression tests.
 

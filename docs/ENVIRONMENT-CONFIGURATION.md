@@ -137,7 +137,7 @@ A worker must not import the web environment module. A migration job must not re
 |---|---|---|
 | Public | Intentionally safe for browser exposure | NEXT_PUBLIC_APP_URL only if client code truly needs it |
 | Configuration | Not secret, but integrity-sensitive | APP_ENV, APP_BASE_URL, storage region, provider mode |
-| Secret | Confidential credential | DATABASE_URL, REDIS_URL, provider API secret |
+| Secret | Confidential credential | DATABASE_URL, REDIS_QUEUE_PRODUCER_URL, REDIS_QUEUE_WORKER_URL, REDIS_QUEUE_EVENTS_URL, REDIS_REALTIME_PUBLISH_URL, REDIS_REALTIME_SUBSCRIBE_URL, provider API secret |
 | High-impact secret | Can compromise accounts, money, encryption or infrastructure | SESSION_HASH_KEY, migration URL, KMS key, live payment secret |
 
 Classify a DSN by its actual contents and provider semantics, not by its variable name.
@@ -197,9 +197,13 @@ Runtime and migration credentials must be distinct. The application user must no
 
 | Variable | Meaning | Consumers | Classification | Policy |
 |---|---|---|---|---|
-| REDIS_URL | Queue/cache connection | Worker; web only if needed | Secret | TLS/auth where supported |
-| REDIS_KEY_PREFIX | Environment/service namespace | Web/worker | Configuration | Unique per environment |
-| QUEUE_NAME_PREFIX | Queue namespace | Web/worker | Configuration | Never shared Preview/Production |
+| REDIS_QUEUE_PRODUCER_URL | BullMQ producer connection | Outbox dispatcher / scheduler publisher | Secret | Producer ACL; fail promptly during Redis outage |
+| REDIS_QUEUE_WORKER_URL | BullMQ worker connection | Separate worker runtime | Secret | Worker ACL; reconnect and resume safely |
+| REDIS_QUEUE_EVENTS_URL | BullMQ QueueEvents reader | Worker operations / queue monitoring | Secret | Dedicated event-reader ACL/connection |
+| REDIS_REALTIME_PUBLISH_URL | Notification invalidation publisher | Notification worker after notification commit | Secret | Publish-only ACL where supported |
+| REDIS_REALTIME_SUBSCRIBE_URL | Realtime notification subscriber | Web SSE Route Handler runtime | Secret | Subscribe-only ACL where supported |
+| BULLMQ_PREFIX | BullMQ key namespace prefix | Dispatcher / worker / QueueEvents | Configuration | Maps to BullMQ `prefix`; never use ioredis `keyPrefix` |
+| QUEUE_NAME_PREFIX | Environment-specific logical queue-name prefix | Dispatcher / worker | Configuration | Never shared across Preview/Staging/Production |
 | WORKER_CONCURRENCY | Worker concurrency limit | Worker | Configuration | Positive bounded value |
 | WORKER_SHUTDOWN_TIMEOUT_MS | Graceful shutdown window | Worker | Configuration | Positive bounded duration |
 | WORKER_HEARTBEAT_INTERVAL_MS | Heartbeat cadence | Worker | Configuration | Positive bounded duration |
@@ -207,7 +211,7 @@ Runtime and migration credentials must be distinct. The application user must no
 | JOB_MAX_ATTEMPTS | Default retry cap where policy permits | Worker | Configuration | Domain job policy can override |
 | JOB_LEASE_DURATION_MS | Worker lease period | Worker | Configuration | Aligned with renewal/execution model |
 
-Queue names and concurrency are not security boundaries. Validate payloads, enforce idempotency and keep durable PostgreSQL state authoritative.
+The same managed Redis endpoint may serve queue and Pub/Sub roles only with separate credentials/ACLs and dedicated client connections. Separate URLs may point to the same host but must not reuse a broad shared credential. Redis Pub/Sub channel names must include the APP_ENV-derived environment prefix because logical Redis database numbers do not isolate Pub/Sub. Queue names and concurrency are not security boundaries. Validate payloads, enforce idempotency and keep durable PostgreSQL state authoritative.
 
 ### 7.5 Authentication and cryptographic keys
 
@@ -402,12 +406,16 @@ This validates a shared subset only. Each runtime extends the schema for exactly
 const webEnvSchema = baseEnvSchema.extend({
   DATABASE_URL: z.string().min(1),
   SESSION_HASH_KEY: z.string().min(32),
-  AUTH_TRUSTED_ORIGINS: z.string().min(1)
+  AUTH_TRUSTED_ORIGINS: z.string().min(1),
+  REDIS_REALTIME_SUBSCRIBE_URL: z.string().min(1).optional()
 });
 
 const workerEnvSchema = baseEnvSchema.extend({
   DATABASE_URL: z.string().min(1),
-  REDIS_URL: z.string().min(1),
+  REDIS_QUEUE_PRODUCER_URL: z.string().min(1),
+  REDIS_QUEUE_WORKER_URL: z.string().min(1),
+  REDIS_QUEUE_EVENTS_URL: z.string().min(1),
+  REDIS_REALTIME_PUBLISH_URL: z.string().min(1),
   OTEL_SERVICE_NAME: z.literal("nestora-worker")
 });
 
@@ -725,7 +733,7 @@ Do not rotate session, OTP, encryption, webhook and API secrets with one generic
 
 The process must fail startup when required configuration is missing or invalid, for example:
 - DATABASE_URL missing in a web/worker runtime that requires DB access;
-- REDIS_URL missing for a worker that consumes queues;
+- Any required role-specific Redis URL missing for an enabled queue, QueueEvents, or realtime notification capability;
 - SESSION_HASH_KEY missing when session verification is enabled;
 - webhook secret missing when provider webhook endpoint is enabled;
 - deployed HTTPS/origin policy invalid;
@@ -839,8 +847,12 @@ LOG_LEVEL=debug
 # Configure a local/disposable database before enabling database-backed routes.
 DATABASE_URL=
 
-# Configure local Redis only when worker/queue is implemented.
-REDIS_URL=
+# Configure role-specific local Redis credentials only when the related capability is implemented.
+REDIS_QUEUE_PRODUCER_URL=
+REDIS_QUEUE_WORKER_URL=
+REDIS_QUEUE_EVENTS_URL=
+REDIS_REALTIME_PUBLISH_URL=
+REDIS_REALTIME_SUBSCRIBE_URL=
 
 # Never paste Production or live provider secrets here.
 PAYMENT_FEATURE_ENABLED=false
