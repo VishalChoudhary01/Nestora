@@ -212,27 +212,27 @@ sequenceDiagram
   participant Gateway as Razorpay
   actor Tenant
 
-  App->>DB: Persist attempt and idempotency identity
-  DB-->>App: paymentAttemptId
-  App->>DB: Transition to order_requested
-  App->>Adapter: Create order for existing attempt
+  App->>DB: Save attempt and idempotency key
+  DB-->>App: Return payment attempt ID
+  App->>DB: Mark attempt order requested
+  App->>Adapter: Request order creation
   Adapter->>Gateway: Create provider order
-  alt Provider returns valid order
-    Gateway-->>Adapter: Provider order ID, amount, currency
-    Adapter-->>App: Normalized order result
-    App->>DB: Persist reference; transition order_created
-    App->>DB: Transition checkout_pending when checkout is ready
-    App-->>Tenant: Public checkout configuration
-  else Definitive provider rejection
-    Gateway-->>Adapter: Definitive rejection
-    Adapter-->>App: Normalized failure
-    App->>DB: Record safe failure; transition failed
-    App-->>Tenant: Safe retry/correct-input guidance
-  else Timeout or lost response
-    Gateway--xAdapter: Response not received
-    Adapter-->>App: Ambiguous outcome
-    App->>DB: provider_order_outcome_unknown
-    App-->>Tenant: Verification pending; do not start another order
+  alt Order created
+    Gateway-->>Adapter: Return order ID amount and currency
+    Adapter-->>App: Return normalized order
+    App->>DB: Save provider order reference
+    App->>DB: Mark attempt checkout pending
+    App-->>Tenant: Return public checkout details
+  else Provider rejects request
+    Gateway-->>Adapter: Return definitive rejection
+    Adapter-->>App: Return normalized failure
+    App->>DB: Save failure and mark attempt failed
+    App-->>Tenant: Return safe retry guidance
+  else Provider response is lost
+    Gateway--xAdapter: No response received
+    Adapter-->>App: Report ambiguous result
+    App->>DB: Mark provider order outcome unknown
+    App-->>Tenant: Show verification pending
   end
 ~~~
 
@@ -603,7 +603,7 @@ A locally expired/cancelled/failed attempt may later receive contradictory provi
 ~~~mermaid
 sequenceDiagram
   autonumber
-  actor Requester as Owner / Finance Staff
+  actor Requester as Owner or Finance Staff
   participant API as Nestora API
   participant Auth as Authorization
   participant DB as PostgreSQL
@@ -611,29 +611,30 @@ sequenceDiagram
   participant Hook as Refund Webhook
   participant Worker as Refund Worker
 
-  Requester->>API: Request full/partial refund + idempotency key
+  Requester->>API: Request refund with idempotency key
   API->>Auth: Check refund permission and payment scope
-  Auth-->>API: Authorized
-  API->>DB: Lock payment; calculate refundable amount; create refund intent
-  DB-->>API: requested / pending_approval
-  API-->>Requester: Refund operation reference
-  Note over API,DB: Approval bound to exact payment, amount, currency and reason
-  API->>DB: Approve and transition provider_submission_pending
+  Auth-->>API: Confirm authorized
+  API->>DB: Lock payment and calculate refundable amount
+  API->>DB: Create refund intent
+  DB-->>API: Return refund operation reference
+  API-->>Requester: Return refund status
+  Note over API,DB: Approval is bound to payment amount currency and reason
+  API->>DB: Approve refund and mark submission pending
   API->>Gateway: Submit refund outside transaction
-  alt Provider acceptance
-    Gateway-->>API: Provider refund reference
-    API->>DB: Persist submitted
-  else Ambiguous timeout
-    Gateway--xAPI: Response lost
-    API->>DB: Persist outcome_unknown
+  alt Provider accepts refund
+    Gateway-->>API: Return provider refund reference
+    API->>DB: Save provider reference and submitted status
+  else Provider response is lost
+    Gateway--xAPI: No response received
+    API->>DB: Mark refund outcome unknown
   end
-  Gateway->>Hook: Signed refund event
-  Hook->>DB: Verify and store inbox event
+  Gateway->>Hook: Send signed refund event
+  Hook->>DB: Verify and persist inbox event
   Hook-->>Gateway: Acknowledge durable receipt
-  Worker->>Gateway: Fetch refund if ambiguous
-  Gateway-->>Worker: Authoritative refund state
-  Worker->>DB: Finalize refund, allocation/credit effects, journal and outbox
-  DB-->>Worker: Commit
+  Worker->>Gateway: Fetch refund status when needed
+  Gateway-->>Worker: Return authoritative refund state
+  Worker->>DB: Finalize refund and related financial records
+  DB-->>Worker: Confirm transaction committed
 ~~~
 
 ### 11.3 Refund processing rules
@@ -758,19 +759,19 @@ sequenceDiagram
   actor Finance as Finance Operations
   participant Bank as Bank Statement Source
 
-  Gateway-->>Import: Settlement report/batch
-  Import->>DB: Persist batch and immutable rows
-  Bank-->>Import: Bank statement/credit evidence
-  Import->>DB: Persist bank evidence/reference
-  Recon->>DB: Match captured payments, refunds, fees and settlement rows
-  Recon->>DB: Create matched results or exceptions
+  Gateway-->>Import: Send settlement report
+  Import->>DB: Save settlement batch and immutable rows
+  Bank-->>Import: Send bank statement evidence
+  Import->>DB: Save bank evidence and reference
+  Recon->>DB: Match captures refunds fees and settlement rows
+  Recon->>DB: Save match results or exceptions
   alt Exact approved match
-    Recon->>DB: Post settlement journal idempotently
+    Recon->>DB: Post settlement journal once
   else Mismatch or missing reference
-    Recon->>DB: Create review exception; preserve original facts
+    Recon->>DB: Create exception and preserve source facts
     Recon-->>Finance: Assign mismatch case
-    Finance->>DB: Resolve with evidence and approval
-    Finance->>DB: Post approved adjustment/reclassification
+    Finance->>DB: Resolve case with evidence and approval
+    Finance->>DB: Post approved adjustment
   end
 ~~~
 
