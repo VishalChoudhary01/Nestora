@@ -655,6 +655,14 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Kept support access grants in the existing governance model; typed links grant no access to target records. Attachments, external intake, participants and statutory grievance workflows remain disabled pending separate decisions.
 - AUD-004 is partially remediated at the documentation-design level. No Prisma models, SQL migration, backfill, object storage, scanner or runtime support implementation is claimed.
 
+### AUD-005 — statutory grievance and regulatory deadline controls
+
+- Created `STATUTORY-GRIEVANCE-AND-REGULATORY-DEADLINE-CONTROLS.md` (25 sections).
+- Reviewed the 2020 E-Commerce Rules and 2026 Amendment, including the 1 January 2027 commencement: conditional 48-hour acknowledgement / one-month redressal; amended recorded-complaint-copy and NCH convergence requirements.
+- Reconciled Legal checklist §10.3/source register, Support Operations §23.2, proposed support statutory data fields, canonical schema summary, production-readiness §24.1, README and implementation roadmap.
+- Defined scoped counsel applicability, receipt semantics, effective-dated policies, independent statutory clocks, officer appointment, acknowledgement/redressal evidence, seller/NCH handoffs, escalation, privacy, audit and tests.
+- AUD-005 is partially remediated at the documentation level only. Counsel applicability, officer appointment, NCH readiness, schema/API/worker implementation and release evidence remain open. No compliance or production capability is claimed.
+
 ## Next recommended task — remediate audit findings
 
 Use `DOCUMENTATION-CONSISTENCY-AUDIT.md` as the active findings register. AUD-001 is closed at the documentation-contract level; runtime schema/ORM validation remains a pre-generation task. Resolve AUD-002 before any live merchant collection and AUD-006 before M7 offline-payment implementation. Then close AUD-003/AUD-004 before enabling customer support and AUD-005 before enabling any legally covered grievance workflow. Update all affected source-of-truth documents together, add regression tests, and attach decision/implementation evidence before closing each finding. Do not author another broad specification until the P0/P1 contracts are reconciled.
