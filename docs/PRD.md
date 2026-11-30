@@ -425,15 +425,23 @@ Notification delivery is asynchronous. A failed email must not roll back a succe
 
 Initial reports:
 - Property and unit inventory.
-- Occupancy/vacancy.
-- Upcoming availability and agreement expiry.
+- Occupancy/vacancy and upcoming availability.
+- Upcoming agreement expiry.
 - Invoice outstanding and overdue.
-- Collections by date/property.
-- Expense summary by property/category.
-- Maintenance status.
-- Deposit position.
+- Collections by received date/property/source.
+- Expense summary by property/category, distinguishing incurred and paid dates.
+- Maintenance status and age.
+- Deposit position and movements.
 
-Reports must define whether they use invoice date, due date, payment received date, or settlement date. Do not combine gateway order creation with settled cash collections without clear labels.
+Reports must define whether they use invoice date, due date, payment received date, allocation date, provider settlement date, bank credit date, expense incurred date or expense paid date. Do not combine gateway order creation with settled cash collections without clear labels.
+
+Dashboard metrics are derived from authoritative domain records. A dashboard number must not become a separate source of truth. Each report must show its scope, date basis, timezone, currency, as-of/generated timestamps and freshness/completeness. Missing or delayed source data must not be represented as zero.
+
+Financial reports distinguish receivable, confirmed receipt, allocation, refund, provider settlement and bank credit. Deposit liability and Nestora SaaS subscription billing remain separate. Accounting statements require approved Finance/Accounting basis and chart-of-accounts mapping; operational dashboard totals must not be presented as audited or statutory statements.
+
+Role-scoped visibility applies before aggregation. Owners receive only their organization data; Managers only assigned-property reports under exact permissions; Accountants receive configured finance reports; Operations Staff receive operational reports; tenants see only their own authorized statement/tenancy data; Platform Finance sees subscription finance rather than owner rent books.
+
+Detailed metric formulas, report APIs, exports, access rules, freshness, reconciliation and testing are specified in REPORTING-AND-ANALYTICS.md.
 
 ## 8.16 SaaS subscription and platform administration
 
