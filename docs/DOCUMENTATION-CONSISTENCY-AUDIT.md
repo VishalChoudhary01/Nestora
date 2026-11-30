@@ -20,7 +20,7 @@ The audit originally found six material implementation-readiness findings and on
 |---|---|---|---|---|
 | AUD-001 | Closed (documentation) | Database types | 65 canonical enum types and 65 ownership mappings; schema type references reconciled | Runtime validation pending |
 | AUD-002 | P0 — live-payment hard stop | Legal / payments | The payment specifications require written Legal classification, but the production live-payment gate lists only Finance and Engineering sign-off | Open |
-| AUD-003 | P1 — feature-contract gap | Support API | PRD scope includes support requests/tickets, while the route inventory only defines platform-operator case operations | Open |
+| AUD-003 | P1 — feature-contract gap | Support API | Authenticated requester routes, DTOs and use cases are now specified; public channels, participants, attachments and operational approval remain gated | Partially remediated — authenticated requester contract documented; product/security approval and tests pending |
 | AUD-004 | P1 — persistence gap | Support data | The support runbook's required case history, messages, evidence, tasks and deadline data are not fully represented in the canonical schema | Open |
 | AUD-005 | P1 — legal-operations gate | Grievances | The legal checklist records a conditional 48-hour acknowledgement / one-month redressal rule, but the support runbook does not bind that rule to a versioned statutory clock | Open; applicability requires counsel |
 | AUD-006 | P1 — M7 decision blocker | Offline payments | The canonical storage choice between two offline-confirmation models remains unresolved across the schema/state/business rules | Open; explicitly approval-gated |
@@ -131,44 +131,44 @@ The specialist payment/legal documents impose a hard prerequisite, but the opera
 
 ### AUD-003 — Support API catalogue does not define the customer-facing case lifecycle
 
-<badge color="warning">P1 — feature-contract gap</badge>
+<badge color="warning">P1 — partially remediated; release remains gated</badge>
 
 **Sources**
 
-- `PRD.md` §6.5 and §8.16.
-- `API-ROUTES.md` §16 — Platform administration routes.
+- `PRD.md` §§6.5 and 8.16.
+- `API-ROUTES.md` §16 and §16.1.
+- `API-CONTRACTS.md` §§15, 33.4 and 40.
+- `API-BUSINESS-LOGIC.md` §30.
 - `ROLE-PERMISSIONS-MATRIX.md` §6.7.
-- `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` §§8–18 and §35.
+- `AUTHORIZATION.md`.
+- `STATE-MACHINES.md` §8.6.
+- `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` §35.
 
-**Evidence**
+**Original finding**
 
-The PRD describes support requests and support tickets as part of the platform surface. The route inventory currently defines these support operations:
+The original route inventory defined platform operator case operations but not customer-facing case creation, read, reply and reopen contracts.
 
-- list authorized platform support tickets;
-- read a support ticket;
-- assign a ticket;
-- request case-scoped support access;
-- revoke a support-access grant.
+**Remediation now documented**
 
-It does not define the customer/public side of intake and case participation, such as public or authenticated case creation, customer-visible case status, customer reply/attachment, secure evidence submission, or a customer-safe resolution/appeal interaction.
+- Authenticated requester routes: list/create/read own case, read customer-visible messages, reply and request reopen from resolved.
+- Platform agent routes remain separate and require platform grant, assigned case and command-specific permissions.
+- Customer identity is derived from the session; foreign and missing case IDs are concealed identically.
+- Internal notes, agent metadata and staff-only evidence are excluded at query/projection level.
+- Create/reply are idempotent; case transitions, outbox and audit behavior are mapped to application use cases.
+- DTOs, error behavior and negative authorization tests are specified.
+- PRD, route inventory, API contract, business logic, state machine, role matrix, authorization and support runbook are aligned.
 
-The support runbook §35 correctly calls such additions potential API work requiring explicit route and permission review. They are not yet canonical route contracts.
+**Remaining blockers**
 
-**Why it matters**
+1. Product/Security approval of the authenticated requester model, exact categories and reopen policy.
+2. Decide public intake, email/phone ingestion, guest applicant access and participant/proxy rules. These are not included in the authenticated baseline.
+3. Resolve AUD-004 persistence requirements for messages, events, evidence, assignments and retention before implementing routes.
+4. Add runtime DTO schemas, route-to-permission drift tests, abuse/rate-limit tests, PostgreSQL authorization tests and implementation evidence.
+5. Keep attachments, anonymous intake and statutory grievance registration disabled until their separate legal/security/operational decisions are approved.
 
-The platform operator endpoints do not by themselves provide an end-to-end customer support experience. Frontend and backend implementation could invent different route families, permission keys, participant rules or public-intake abuse controls.
+**Accountable owners:** Product / Support Operations; Backend API; Security / Authorization; Legal for public notices and statutory intake.
 
-**Required remediation**
-
-1. Decide which channels launch: authenticated intake, public contact intake, email ingestion, phone/callback and/or marketplace report.
-2. Define customer-facing and public-intake route contracts only for approved channels.
-3. Specify requester/participant visibility, internal-note separation, message and attachment rules, status/reopen behavior, rate limits, enumeration protection and idempotency.
-4. Add exact command-specific permission keys and reconcile route-to-role parity.
-5. Map each route to an application use case, state transition, audit event and test.
-6. Keep statutory grievance filing and provider disputes as linked specialist records where separate lifecycles are required.
-
-**Accountable owners:** Product / Support Operations; Backend API; Security / Authorization; Legal for public notices and statutory intake.  
-**Closure evidence:** approved route inventory, permission registry update, DTO contract, use-case mapping and negative authorization/abuse tests.
+**Current disposition:** The authenticated customer API contract is documented, but AUD-003 is not closed. No runtime implementation or staffed support capability is claimed.
 
 ### AUD-004 — Support persistence model is smaller than the operating contract
 
@@ -337,7 +337,7 @@ Do not resolve a finding by adding a note to only one document. Changes affectin
 |---|---|---|---|
 | AUD-001 | Backend / Database | Domain state owners | CLOSED — documentation contract; runtime validation pending |
 | AUD-002 | Legal / Finance / Product / Engineering | Written fund-flow and entity classification | OPEN — remediation documented; external counsel decision and release evidence pending |
-| AUD-003 | Product / Backend API / Security | Approved channels and requester model | OPEN |
+| AUD-003 | Product / Backend API / Security | Approved channels, requester model, DTOs and authorization tests | PARTIAL — authenticated requester contract documented; approvals/tests pending |
 | AUD-004 | Backend / Database / Privacy | Approved case/event/evidence model | OPEN |
 | AUD-005 | Legal / Grievance owner / Support | Current applicability and statutory calendar | OPEN |
 | AUD-006 | Product / Finance / Backend | Offline evidence and maker-checker policy | OPEN — M7 blocker |
