@@ -437,9 +437,9 @@ These documents are specifications, not implemented functionality. Reconcile the
 - Updated `DATABASE-SCHEMA.md` to add the matching invoice `billing_key`, provider-account keys, allocation currency, provider-scoped refund identity, and deposit reversal reference. Updated the README index.
 - Remaining before implementation: resolve open policy decisions, complete the full composite-FK inventory against final Prisma models, then generate and test migrations and two-connection concurrency cases against real PostgreSQL. These documents remain proposed specifications, not deployed constraints.
 
-## Next recommended authoring task
+### Historical next-task recommendation — completed
 
-Next recommended specification: author `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` as an end-to-end customer-support and grievance operations contract. Define tenant/landlord/applicant/platform intake, complaint taxonomy, SLA decision gates, case ownership, escalation, privacy-safe support access, evidence and audit, refunds/disputes handoff, communication templates, service recovery, abuse/safety escalation, closure/reopen, reporting and support-quality tests. Keep statutory grievance timelines sourced from current law and counsel-approved; do not invent SLAs or promise support capacity that is not staffed.
+The earlier recommendation to author `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` was completed and is recorded in the support-runbook progress section below. It is retained here only as historical authoring context, not as an active task.
 
 ### Frontend documentation sequence:
 1. `FRONTEND-ARCHITECTURE.md` — authored on this branch; defines App Router topology, Server/Client Component boundaries, feature ownership, API integration, caching, security, accessibility, performance and test gates.
@@ -646,7 +646,7 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Added statutory-grievance applicability gates, clock governance, safety escalation, privacy-rights routing, retention/legal-hold requirements, case evidence controls, customer message template catalogue, reporting, negative authorization tests, no-go conditions and 22 approval-gated decisions.
 - Updated README and this roadmap. The document is a target procedure only: no staffed support desk, grievance officer, ticketing UI, published SLA, support provider or legal compliance is claimed as implemented. Statutory obligations require current qualified legal review.
 
-## Next recommended authoring task
+## Next recommended task — remediate audit findings
 
-Before creating another broad specification, perform a cross-document consistency and implementation-readiness audit of the documentation branch. Prioritize unresolved decisions, duplicate/contradictory requirements, missing route-to-permission mappings, schema-to-state-machine alignment, and legal/financial release blockers. Produce a findings register with severity, source references, accountable owner and remediation action; do not mark implementation milestones complete without repository evidence.
+Use `DOCUMENTATION-CONSISTENCY-AUDIT.md` as the active findings register. Resolve AUD-002 before any live merchant collection, AUD-001 before Prisma/schema generation, and AUD-006 before M7 offline-payment implementation. Then close AUD-003/AUD-004 before enabling customer support and AUD-005 before enabling any legally covered grievance workflow. Update all affected source-of-truth documents together, add regression tests, and attach decision/implementation evidence before closing each finding. Do not author another broad specification until the P0/P1 contracts are reconciled.
 
