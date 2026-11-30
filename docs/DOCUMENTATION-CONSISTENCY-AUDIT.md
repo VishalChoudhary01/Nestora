@@ -14,16 +14,16 @@
 
 Nestora's documentation now has a substantial domain, security, finance, API, operations and product specification set. The central product and domain boundaries are generally consistent: payment attempts are not confirmed collections; settlement is separate from capture; refund and ledger correction are append-oriented; support access is distinct from organization membership; and platform/organization permissions remain separate.
 
-The audit originally found six material implementation-readiness findings and one documentation-maintenance finding. AUD-001 is now closed at the documentation-contract level; six other findings remain open:
+The audit originally found six material implementation-readiness findings and one documentation-maintenance finding. AUD-001 remains closed at the documentation-contract level, with runtime validation pending. The AUD-002 documentation gap is remediated, but its P0 legal classification and release-evidence gate remains open. AUD-003 through AUD-006 remain partially open; AUD-007 remains pending target-branch review: 
 
 | ID | Severity | Area | Finding | Current disposition |
 |---|---|---|---|---|
 | AUD-001 | Closed (documentation) | Database types | 65 canonical enum types and 65 ownership mappings; schema type references reconciled | Runtime validation pending |
-| AUD-002 | P0 — live-payment hard stop | Legal / payments | The payment specifications require written Legal classification, but the production live-payment gate lists only Finance and Engineering sign-off | Open |
+| AUD-002 | P0 — live-payment hard stop | Legal / payments | Capability-specific PA/PG, marketplace, merchant and fund-flow classification plus release approval still require external evidence | Documentation control remediated; counsel/provider/Finance decisions and implementation evidence pending |
 | AUD-003 | P1 — feature-contract gap | Support API | Authenticated requester routes, DTOs and use cases are now specified; public channels, participants, attachments and operational approval remain gated | Partially remediated — authenticated requester contract documented; product/security approval and tests pending |
 | AUD-004 | P1 — persistence gap | Support data | Detailed support data model, schema/constraint alignment, retention, storage and audit contracts are now documented; approvals and migration evidence remain | Partially remediated — design authored and reconciled; approvals/implementation pending |
 | AUD-005 | P1 — legal-operations gate | Grievances | A detailed effective-dated statutory grievance control model now binds conditional 48-hour acknowledgement / one-calendar-month redressal to evidence, receipt, officer, escalation and 2027 amendment cutover | Partially remediated — design and cross-document controls documented; counsel decision and implementation remain |
-| AUD-006 | P1 — M7 decision blocker | Offline payments | Canonical persistence choice between two offline-confirmation models | Resolved at specification level by ADR-020 Option B; implementation/policy open |
+| AUD-006 | P1 — M7 decision blocker | Offline payments | Approved offline submission/persistence model exists; evidence, maker-checker policy and implementation remain outstanding | Option B documented consistently; policy approval, migration/code/tests pending |
 | AUD-007 | P2 — documentation hygiene | Roadmap / README | Roadmap inventory, progress history and index consistency | Cleanup applied on `docs/architecture-baseline`; target-branch merge/review pending |
 
 **Positive control:** a literal permission-key comparison found **131 unique permission keys** referenced by `API-ROUTES.md` and **131 unique keys** in `ROLE-PERMISSIONS-MATRIX.md`, with no set differences. That check does not replace runtime authorization tests.
@@ -93,42 +93,44 @@ Every declared enum now has an explicit value set and an ownership/use mapping. 
 **Accountable owners:** Backend / Database owner, with domain owners for Finance, Platform Governance, Marketplace, Product and Legal.  
 **Status meaning:** Closed as a documentation-consistency defect only. This does not claim Prisma models, SQL enums, migrations or runtime validation have been implemented.
 
-### AUD-002 — Live-payment production gate does not explicitly require Legal sign-off
+### AUD-002 — Live third-party payment legal classification and approval evidence remain outstanding
 
-<badge color="danger">P0 — hard stop for live merchant collection</badge>
+<badge color="danger">P0 — hard stop for live third-party merchant collection</badge>
 
-**Sources**
+**Sources reviewed**
 
-- `PAYMENT-INTEGRATION.md` opening regulatory release gate.
-- `LEGAL-AND-COMPLIANCE-CHECKLIST.md` §15, especially §§15.1–15.3.
+- `PAYMENT-INTEGRATION.md` opening regulatory/legal activation hard gate and §§19–20.
+- `LEGAL-AND-COMPLIANCE-CHECKLIST.md` §15, including the PA/PG definitions, §§15.1–15.4 and LEG-DEC-004 through LEG-DEC-007.
 - `PRODUCTION-READINESS-CHECKLIST.md` §12.3 — Live launch restriction.
 - `IMPLEMENTATION-ROADMAP.md` M7 and M10 exit evidence.
+- `PAYMENT-FLOWS.md` — payment capture, offline receipt and provider-settlement distinctions.
 
-**Evidence**
+**Current evidence**
 
-The payment integration specification requires a written legal classification of Nestora's marketplace, merchant-of-record, payment-provider and fund-flow roles before rent, deposit or other merchant collection is enabled.
+The documentation control gap originally recorded for this finding has been remediated:
 
-The legal checklist identifies the RBI payment-aggregator / marketplace boundary as a release-critical classification and says that the actual entity and fund-flow model must be reviewed. It records that a payment aggregator business shall not carry out marketplace business. `PAYMENT-INTEGRATION.md` also requires a written classification before live third-party merchant collection. However, the production readiness checklist's §12.3 previously required only Finance and Engineering sign-off and did not bind that legal classification to the release-specific approval packet.
+- The production checklist §12.3 now expressly requires a dated written opinion from qualified Indian counsel identifying the legal entity/entities, activity, merchant of record, marketplace/e-commerce role, provider role and end-to-end funds flow.
+- The same release gate expressly requires assessment of the current RBI Payment Aggregator Direction and its PA marketplace-business restriction, evidence-linked LEG-DEC-004 through LEG-DEC-007 (and LEG-DEC-017 where relevant), the approved fund-flow diagram, provider/merchant model, and Finance, Security, Engineering and Product approvals.
+- `PAYMENT-INTEGRATION.md` keeps the live capability disabled until a release-specific approval packet exists for the exact entity, capability, provider account and environment.
+- `IMPLEMENTATION-ROADMAP.md` M7 and M10 now separate sandbox/technical acceptance from live third-party collection activation and require the Legal/PA/marketplace and fund-flow evidence.
+- `LEGAL-AND-COMPLIANCE-CHECKLIST.md` §15 now states the functional distinction: a PA aggregates customer payments and subsequently settles collected funds to merchants (paragraph 4(i)); a PG supplies payment-routing technology without handling funds (paragraph 4(j)). It records the PA-to-merchant contractual relationship requirement (paragraph 10(a)) and the PA marketplace-business prohibition (paragraph 10(b)), with the related PG boundary in paragraphs 10(g)–(h).
 
-However, `PRODUCTION-READINESS-CHECKLIST.md` §12.3 states that live payment activation requires separate **Finance and Engineering** sign-off. It does not explicitly require Legal's written classification or identify the legal evidence that must be attached to the release record. The M7 minimum exit row in `IMPLEMENTATION-ROADMAP.md` also lists technical/payment evidence without naming the legal classification as a release artifact.
+**Why the finding remains P0**
 
-**Why it matters**
+The documents define the required decision and controls; they do not supply the real-world facts or approvals. Nestora's legal entity structure, merchant-of-record arrangement, provider account/product, settlement beneficiary, account ownership, custody/control rights and actual end-to-end funds flow still require written classification by qualified Indian counsel and confirmation by the provider and Finance. The present documents do not prove that any particular live rent, deposit, fee, payout, split, netting or custody flow is legally approved or operationally implemented.
 
-The specialist payment/legal documents impose a hard prerequisite, but the operational release checklist—the place where an operator decides whether to enable live payment credentials and traffic—does not make that prerequisite explicit. This creates a risk that an otherwise technically successful provider integration is enabled without the required business-model and legal review.
+**Remaining remediation — external decisions and implementation evidence**
 
-**Required remediation**
+1. Obtain a dated counsel opinion classifying each enabled payment capability by legal entity, merchant, provider role, marketplace relationship and actual funds flow. The opinion must expressly address the current RBI PA/PG test and marketplace restriction.
+2. Obtain provider confirmation of the contracted product, merchant/sub-merchant onboarding model, KYC allocation, settlement destination, refund/dispute responsibilities and permitted platform role.
+3. Approve and version the fund-flow diagram and LEG-DEC-004 through LEG-DEC-007, with LEG-DEC-017 tax treatment where applicable; record counsel's rationale for any N/A conclusion.
+4. Complete Finance/CA, Security, Product and Engineering approval for the exact capability and release SHA.
+5. Implement and test the server-side fail-closed capability gate, kill switch and evidence linkage. Keep all unapproved live third-party money movement disabled.
 
-1. Add a mandatory, capability-specific Legal classification to the live-payment launch gate in `PRODUCTION-READINESS-CHECKLIST.md` §12.3.
-2. Require a dated written classification of Nestora's actual legal entity, marketplace role, merchant-of-record model, provider role, and complete funds flow, including the current RBI PA marketplace-business restriction.
-3. Link the release record to the opinion, flow diagram, provider/merchant contract, LEG-DEC-004 through LEG-DEC-007 (and LEG-DEC-017 where applicable), Finance/CA approval, Security/Engineering/Product sign-offs, and implementation evidence.
-4. Make the live-payment feature flag fail closed until the approval packet is complete for the exact release, provider account, legal entity and capability.
-5. Separate sandbox/technical certification from legal authorization to process live third-party funds; explicitly distinguish owner-confirmed offline receipt recording and Nestora's own SaaS subscription from rent/deposit/payout flows, with separate classification.
+**Accountable owners:** Legal / qualified Indian counsel; Board / Finance; Product; Security; Engineering.  
+**Closure evidence:** signed and current capability-specific opinion, provider confirmation, approved fund-flow and entity/merchant matrix, linked decision/sign-off packet, and passing tests proving no live capability can be enabled outside its approved scope.
 
-**Accountable owners:** Legal / qualified Indian counsel (classification); Finance (fund-flow/accounting); Product and Engineering (feature gate); Security (provider and operational controls).  
-**Closure evidence:** approved written classification, updated checklist and roadmap, and a test proving live collection cannot be enabled without the required approval state.
-
-**Boundary:** This is a documentation release-gate finding. It is not a conclusion that Nestora is acting as a payment aggregator or that a legal violation has occurred.
-
+**Boundary:** The documentation gap is remediated. AUD-002 remains open as a substantive legal, business-model and release-evidence gate. This is not a conclusion that Nestora is a PA, a PG, exempt from PA requirements, or that a legal violation has occurred.
 ### AUD-003 — Support API catalogue does not define the customer-facing case lifecycle
 
 <badge color="warning">P1 — partially remediated; release remains gated</badge>
@@ -263,7 +265,7 @@ The 2026 Amendment, G.S.R. 789(E), dated 9 September 2026, commences **1 January
 - `OFFLINE-PAYMENT-CONFIRMATION-AND-RECONCILIATION.md` — canonical 23-section decision/implementation contract.
 - `BUSINESS-RULES.md` §31.11; `STATE-MACHINES.md` §7.5.
 - `DATABASE-SCHEMA.md` §§4, 12.8 and 12.13; `DATABASE-CONSTRAINTS.md` §15.1.
-- `PAYMENT-FLOWS.md` §7; `FINANCIAL-DOMAIN.md` §11.
+- `PAYMENT-FLOWS.md` §§3.2 and 7; `FINANCIAL-DOMAIN.md` §11.
 - `PAYMENT-OPERATIONS-AND-FINANCE-RUNBOOK.md` §15.1.
 - `API-ROUTES.md`, `API-CONTRACTS.md`, `API-BUSINESS-LOGIC.md`.
 - `ROLE-PERMISSIONS-MATRIX.md`, `AUTHORIZATION.md`, `AUDIT-LOGGING.md`.
@@ -336,10 +338,10 @@ Select **Option B**: a pending claim is stored in `offline_payment_submissions`,
 | Online payment-attempt state values | **PASS** | Schema catalogue, State Machines §7.3 and Financial Domain §10.1 use the same persisted vocabulary |
 | Refund state values | **PASS** | Schema catalogue and State Machines §7.6 align, including `outcome_unknown` and `review_required` |
 | Support ticket states | **PASS** | Schema `support_ticket_status` and State Machines §8.6 align |
-| Payment attempt vs confirmed payment vs settlement | **PASS** | Distinct concepts are consistently reinforced; settlement's missing enum type is separately reported as AUD-001 |
-| Offline confirmation storage model | **RESOLVED IN SPEC** | ADR-020 Option B; separate submission aggregate; code/migration not verified |
+| Payment attempt vs confirmed payment vs settlement | **PASS** | Capture/confirmed payment and provider/bank settlement are separate; `settlement_status` is present in the 65-type enum catalogue and ownership map |
+| Offline confirmation storage model and lifecycle | **PASS — DOCUMENTATION** | ADR-020 Option B; `offline_payment_submissions` is the pending aggregate; persisted submission values are `pending_confirmation`, `confirmed`, `rejected`, `cancelled`; `reversed` belongs to the linked payment correction lifecycle. Code/migration not verified |
 | Tenancy date interval/occupancy blocking states | **DECISION OPEN** | Business Rules and Database Constraints label interval/predicate examples as approval-gated; illustrative SQL must not be treated as approved |
-| RBI PA/marketplace classification | **LEGAL GATE OPEN** | Legal/Payment Integration documents identify the issue; the operational live-payment checklist needs explicit Legal sign-off (AUD-002) |
+| RBI PA/PG and marketplace classification | **LEGAL GATE OPEN — DOCUMENTED** | PA/PG definitions, PA-to-merchant contract and PA marketplace prohibition are recorded in `LEGAL-AND-COMPLIANCE-CHECKLIST.md` §15; counsel's classification of Nestora's actual entity and funds flows remains required (AUD-002) |
 
 The passing results are document-level checks. They are not evidence that the permission engine, state transitions, PostgreSQL constraints or provider workflows exist in code.
 
@@ -347,8 +349,8 @@ The passing results are document-level checks. They are not evidence that the pe
 
 Recommended order:
 
-1. **Close AUD-002 before any live rent, deposit or merchant collection.** Add Legal approval to the production activation gate and require written classification evidence.
-2. **Close AUD-001 before database/Prisma generation.** Produce the complete custom type inventory and align enums with state machines.
+1. **Close AUD-002 before any live rent, deposit or merchant collection.** Obtain the actual capability-specific counsel opinion, provider confirmation, Finance/CA approval and evidence-linked release packet; keep unapproved money movement disabled. The documentation gate is already present.
+2. **Complete AUD-001 runtime verification before schema generation/migrations.** Validate actual Prisma/SQL declarations against the 65 documented enum types, run clean-install migrations and add persistence/lifecycle tests.
 3. **Complete AUD-006 before M7 offline-payment launch.** ADR-020 resolves persistence to Option B; ratify evidence/roles/thresholds, implement migration/API and pass PostgreSQL tests.
 4. **Close AUD-003 and AUD-004 before enabling the support feature.** Approve customer-facing routes, permission keys and durable case/evidence persistence.
 5. **Close AUD-005 before enabling a covered e-commerce/consumer workflow.** Obtain counsel's applicability decision and encode the statutory clock only where it applies.
@@ -361,11 +363,11 @@ Do not resolve a finding by adding a note to only one document. Changes affectin
 | Finding | Primary owner | Dependency | Status |
 |---|---|---|---|
 | AUD-001 | Backend / Database | Domain state owners | CLOSED — documentation contract; runtime validation pending |
-| AUD-002 | Legal / Finance / Product / Engineering | Written fund-flow and entity classification | OPEN — remediation documented; external counsel decision and release evidence pending |
+| AUD-002 | Legal / Board / Finance / Product / Security / Engineering | Capability-specific counsel opinion, provider confirmation and implementation-tested fail-closed gate | OPEN — documentation controls present; external classification and release evidence pending |
 | AUD-003 | Product / Backend API / Security | Approved channels, requester model, DTOs and authorization tests | PARTIAL — authenticated requester contract documented; approvals/tests pending |
 | AUD-004 | Backend / Database / Privacy | Approved case/event/evidence model, migration and tests | PARTIAL — model and cross-document contracts documented; approval/implementation pending |
 | AUD-005 | Legal / Grievance owner / Support | Applicability opinion, appointed officer, effective-dated statutory policy, evidence and tests | PARTIAL — design documented; counsel and implementation pending |
-| AUD-006 | Product / Finance / Backend | Offline evidence and maker-checker policy, implementation and tests | PARTIAL — persistence decision documented; policy/code pending |
+| AUD-006 | Product / Finance / Security / Backend / Database | Offline evidence and maker-checker policy, implementation and tests | PARTIAL — Option B cross-document contract aligned; policy/code/tests pending |
 | AUD-007 | Documentation maintainer | Merge/review of verified roadmap cleanup | PARTIAL — branch cleanup applied; target-branch evidence pending |
 
 A finding is closed only when its remediation is merged to the target branch and supporting decision/test/release evidence is linked. Updating this register alone does not close an item.
@@ -375,7 +377,7 @@ A finding is closed only when its remediation is merged to the target branch and
 - This review compares authored specifications. It does not certify their completeness against every possible feature or legal regime.
 - The legal source register is not independently revalidated by this engineering audit. Current legal requirements must be checked by qualified Indian counsel at the time of the relevant launch.
 - Provider API behavior, current Razorpay implementation, external bank settlement behavior and actual fund flows were not tested here.
-- No schema/Prisma validation was possible from documentation alone; missing enum declarations are findings about the written schema contract.
+- No schema/Prisma validation was possible from documentation alone. The 65-type enum catalogue and ownership map were checked at the documentation level; runtime Prisma/SQL declarations, migrations and persistence behavior remain unverified.
 - No milestone status has been changed. M0–M11 must continue to be updated only from repository implementation and acceptance evidence.
 
 The next implementation-preparation work should resolve the P0/P1 findings in the authoritative documents—not create another broad specification until these contracts are reconciled.
