@@ -289,6 +289,7 @@ Rules:
 - Do not echo raw sensitive inputs.
 - Never serialize exceptions, stack traces, SQL, Prisma errors, provider objects, signatures or secrets.
 - Do not add a second envelope for individual feature areas.
+- Optional `error.retry`, `error.operationId`, and `error.outcome` follow Sections 32.2 and 34.1. Omit them unless the endpoint contract permits and requires them.
 
 ### 7.3 TypeScript envelope types
 
@@ -316,12 +317,23 @@ export type ApiErrorDetail = {
   message: string;
 };
 
+export type RetryDirective =
+  | "never"
+  | "safe_read_only"
+  | "same_idempotency_key"
+  | "status_check";
+
+export type PublicOperationOutcome = "known_failed" | "unknown";
+
 export type ApiFailure = {
   success: false;
   error: {
     code: string;
     message: string;
     details: ApiErrorDetail[];
+    retry?: RetryDirective;
+    operationId?: string;
+    outcome?: PublicOperationOutcome;
   };
   meta: {
     requestId: string;
@@ -878,12 +890,23 @@ export type ApiErrorDetail = {
   message: string;
 };
 
+export type RetryDirective =
+  | "never"
+  | "safe_read_only"
+  | "same_idempotency_key"
+  | "status_check";
+
+export type PublicOperationOutcome = "known_failed" | "unknown";
+
 export type ApiFailure = {
   success: false;
   error: {
     code: string;
     message: string;
     details: ApiErrorDetail[];
+    retry?: RetryDirective;
+    operationId?: string;
+    outcome?: PublicOperationOutcome;
   };
   meta: { requestId: string };
 };
