@@ -976,6 +976,7 @@ The canonical support persistence contract is `SUPPORT-DATA-MODEL-AND-DB-CONSTRA
 | Assignment/task history | Handoff/completion and approved schedule | Preserve attribution and outcome; do not rewrite history |
 | Evidence bytes | Purpose completion/retention trigger | Delete from private object storage when no hold/duty applies |
 | Evidence metadata/checksum | Evidence disposition | Retain minimum tombstone/proof where approved |
+| Intermediary content and associated records removed/disabled under IT Rules Rule 3(1)(g), where applicable | Removal/disablement under Rule 3(1)(d), voluntary Rule 3(1)(b) action or Rule 3(2) grievance | Preserve the removed information and associated records for at least 180 days for investigation, or longer where required by a court/lawfully authorised Government agency; preserve integrity and access evidence |
 | Internal SLA events | Clock completion and approved schedule | Preserve policy version and calculation evidence |
 | Statutory grievance records | Legal disposition and approved schedule | Preserve only where applicability and legal retention are confirmed |
 | Support access grants/read events | Grant expiry/revocation and approved schedule | Preserve who accessed what scope, when and under which grant |
@@ -985,6 +986,7 @@ The canonical support persistence contract is `SUPPORT-DATA-MODEL-AND-DB-CONSTRA
 - A support case may trigger a scoped security, complaint, dispute, legal or regulatory hold; the case itself is not automatically a legal hold.
 - Hold records identify matter/case, exact record/object scope, legal basis, approver, owner, start, review date and release authority.
 - Deletion workers check active holds immediately before object deletion and metadata disposition.
+- Where the entity/service is covered by IT Rules Rule 3(1)(g), do not delete information or associated records removed/disabled under Rule 3(1)(d), voluntary Rule 3(1)(b) action or a Rule 3(2) grievance before the 180-day investigation-preservation period has elapsed; extend preservation when a court or lawfully authorised Government agency requires it. Link the preservation record to exact content/object versions and retain tamper-evident evidence.
 - A hold on one evidence object does not freeze every record belonging to the requester or organization.
 - Account erasure/anonymization must not cascade-delete a case, event or financial reference that must lawfully be preserved.
 - Where content must be removed but event attribution retained, use an approved redaction/anonymization procedure and preserve a minimal non-content event.
