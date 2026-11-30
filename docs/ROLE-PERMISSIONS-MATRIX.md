@@ -208,7 +208,7 @@ Manager does **not** automatically receive:
 - access to unassigned properties;
 - tenant identity-document verification unless explicitly granted.
 
-Optional finance grants (for example, recording offline payment) must be separately assigned and not implied by the Manager title.
+Optional finance grants (for example, recording offline payment) must be separately assigned and not implied by the Manager title. `payment.record_offline` creates only a pending submission; `payment.confirm` is a separate grant. Submitter self-confirmation is denied by default. Primary Owner exception and any thresholds require explicit Product/Finance/Security approval.
 
 ## 5.3 Accountant
 
@@ -394,7 +394,7 @@ Tenant access is not provided by tenant.read or tenancy.read; tenants use dedica
 | payment.read | ✓ | Assigned | ✓ | — |
 | payment.initiate | ✓ | — | — | — |
 | payment.record_offline | ✓ | Config/Assigned | Config | — |
-| payment.confirm | Protected | Config/Assigned | Config/approval | — |
+| payment.confirm | Protected | Config/Assigned | Config/approval; maker-checker separation | — |
 | payment.allocate | ✓ | Config/Assigned | ✓ | — |
 | payment.allocate.reverse | Protected | — | Config/approval | — |
 | payment.reverse | Protected | — | Config/approval | — |
@@ -538,7 +538,7 @@ Permission to execute a command is necessary but not always sufficient.
 | Publish listing | Listing permission, unit eligibility, public media allow-list, audit |
 | Activate tenancy | Tenancy permission, valid dates, no overlap, approved prerequisites, audit |
 | Issue/void/credit invoice | Billing permission, immutable issued snapshot, reason and accounting policy |
-| Confirm offline payment | Payment confirmation permission, amount/reference validation, actor tracking; maker-checker policy to be decided |
+| Confirm offline submission | Separate payment confirmation permission, current scope/policy, evidence verification and maker-checker check; submitter cannot self-confirm by default |
 | Refund payment | Refund permission, original payment verification, refundable balance reservation, approval policy, provider confirmation |
 | Deduct/refund deposit | Deposit permission, tenancy link, evidence/reason, balance ceiling and approval policy |
 | Post/reverse ledger | Accounting permission, balanced journal, immutable reversal, separate approval as configured |
