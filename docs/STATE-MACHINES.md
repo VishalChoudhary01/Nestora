@@ -498,36 +498,70 @@ Critical guards:
 
 **Decision required:** Which activation prerequisites are mandatory (executed agreement, deposit receipt, tenant verification, owner approval); date interval semantics; notice/cancellation policy; whether suspended tenancy is a supported business concept or merely access restriction.
 
-## 6.3 Agreement lifecycle
+## 6.3 Agreement aggregate, version and signer lifecycles
 
-Suggested states: `draft`, `pending_signature`, `partially_signed`, `executed`, `superseded`, `terminated`, `voided`.
+Agreement state is not one combined status. The persistence contract has three related dimensions:
 
-```mermaid
+- `agreement_status`: aggregate state — `draft`, `active`, `terminated`, `voided`.
+- `agreement_version_status`: immutable version state — `draft`, `pending_signature`, `partially_signed`, `executed`, `superseded`, `voided`.
+- `signature_status`: per-signer evidence — `pending`, `signed`, `declined`, `expired`, `revoked`.
+
+**Agreement aggregate:**
+
+~~~mermaid
 stateDiagram-v2
     [*] --> Draft
-    Draft --> PendingSignature: issue for signing
-    Draft --> Voided: void draft
-    PendingSignature --> PartiallySigned: one or more signatures
-    PendingSignature --> Executed: all required signatures complete
-    PendingSignature --> Voided: cancelled before execution
-    PartiallySigned --> Executed: all required signatures complete
-    PartiallySigned --> Voided: signing cancelled under policy
-    Executed --> Superseded: new executed version/amendment
-    Executed --> Terminated: valid termination process
-    Superseded --> [*]
+    Draft --> Active: first required version executed
+    Draft --> Voided: void before execution
+    Active --> Terminated: valid termination process
+    Active --> Voided: only approved legal correction path
     Terminated --> [*]
     Voided --> [*]
-```
+~~~
 
-- Draft can be edited; once issued for signature, changes require cancellation/new version according to policy.
-- Execution requires all required signers/evidence under selected signing method.
-- Uploading a PDF is not execution.
-- Executed versions are immutable.
-- New executed version supersedes the prior one but does not erase it.
-- Termination is distinct from tenancy move-out and must reference the applicable legal/business event.
-- All downloads require authorization.
+**Agreement version:**
 
-**Decision required:** E-sign provider/manual evidence, required signers, cancellation after partial signing, agreement amendment semantics, retention duration.
+~~~mermaid
+stateDiagram-v2
+    [*] --> Draft
+    Draft --> PendingSignature: issue immutable version for signing
+    Draft --> Voided: void draft version
+    PendingSignature --> PartiallySigned: one or more required signers complete
+    PendingSignature --> Executed: all required signers complete
+    PendingSignature --> Voided: cancel under approved policy
+    PartiallySigned --> Executed: remaining required signers complete
+    PartiallySigned --> Voided: cancel under approved policy
+    Executed --> Superseded: replacement version executed
+    Superseded --> [*]
+    Voided --> [*]
+~~~
+
+**Individual signer evidence:**
+
+~~~mermaid
+stateDiagram-v2
+    [*] --> Pending
+    Pending --> Signed: verified signature evidence
+    Pending --> Declined: signer declines
+    Pending --> Expired: signing window expires
+    Pending --> Revoked: authorized signing request revoked
+    Signed --> [*]
+    Declined --> [*]
+    Expired --> [*]
+    Revoked --> [*]
+~~~
+
+Rules:
+- Draft version may be edited. Issuing freezes exact document hash and required signer set.
+- Signature callback must bind provider, signer identity, version ID and exact document hash; duplicate callback is idempotent.
+- Partial signatures update signer/version evidence but do not execute the agreement until every required signer has completed the approved protocol.
+- Executed versions are immutable. Amendment/renewal creates a new version; when replacement executes, prior version becomes superseded.
+- Termination is distinct from tenancy move-out and references the relevant legal/business event.
+- Void after execution is not an ordinary transition; it requires an approved legal correction workflow and new evidence.
+- Uploading a PDF, sending for signature, provider acceptance and execution are different facts.
+- All downloads require resource-specific authorization.
+
+**Decision required:** E-sign provider/manual evidence, required signers, cancellation after partial signing, amendment semantics and retention duration.
 
 # 7. Rent schedules, invoices, and financial state machines
 
@@ -592,23 +626,68 @@ Rules:
 
 ## 7.3 Payment attempt lifecycle (online)
 
-Payment attempt is distinct from confirmed payment and from gateway settlement.
+Payment attempt is distinct from confirmed collection and from gateway settlement. The persisted `payment_attempt_status` values are owned by [DATABASE-SCHEMA.md](DATABASE-SCHEMA.md) Section 4 and reconciled with Section 16.9 below.
 
-The online attempt lifecycle uses the canonical `payment_attempt_status` values and transition table in Section 16.20. This workflow separates provider order creation from the later customer payment outcome.
+~~~mermaid
+stateDiagram-v2
+    [*] --> Created
+    Created --> OrderRequested: persist intent before provider call
+    OrderRequested --> OrderCreated: verified provider order reference
+    OrderRequested --> ProviderOrderOutcomeUnknown: timeout or ambiguous response
+    OrderRequested --> Failed: definitive no-order rejection
+    ProviderOrderOutcomeUnknown --> OrderCreated: lookup verifies matching order
+    ProviderOrderOutcomeUnknown --> OrderRequested: authoritative no-order result and safe same-key retry
+    ProviderOrderOutcomeUnknown --> ReviewRequired: conflicting/multiple evidence
+    OrderCreated --> CheckoutPending: checkout details safely available
+    CheckoutPending --> PaymentOutcomeUnknown: customer may have submitted payment
+    CheckoutPending --> Cancelled: cancellation confirmed safe by provider
+    CheckoutPending --> Expired: expiry and provider status safely checked
+    CheckoutPending --> Failed: authoritative no-payment result
+    PaymentOutcomeUnknown --> Succeeded: collection verified and local finalization commits
+    PaymentOutcomeUnknown --> Failed: authoritative no-collection result
+    PaymentOutcomeUnknown --> AwaitingReconciliation: automated lookup window exhausted
+    AwaitingReconciliation --> Succeeded: verified evidence and atomic finalization
+    AwaitingReconciliation --> Failed: authoritative no-collection result
+    AwaitingReconciliation --> ReviewRequired: conflicting or unresolved evidence
+    ReviewRequired --> Succeeded: authorized evidence resolution and finalization
+    ReviewRequired --> Failed: authorized evidence establishes no collection
+    Cancelled --> ReviewRequired: late success/conflicting provider fact
+    Expired --> ReviewRequired: late success/conflicting provider fact
+    Failed --> ReviewRequired: later contradictory verified capture evidence
+    Succeeded --> [*]
+    Failed --> [*]
+    Cancelled --> [*]
+    Expired --> [*]
+~~~
+
+Persisted status values (exact):
+- `created`
+- `order_requested`
+- `order_created`
+- `provider_order_outcome_unknown`
+- `checkout_pending`
+- `payment_outcome_unknown`
+- `awaiting_reconciliation`
+- `review_required`
+- `succeeded`
+- `failed`
+- `cancelled`
+- `expired`
 
 Rules:
-- Persist attempt and idempotency key before provider interaction.
-- Never call provider inside a long DB transaction.
+- Persist the attempt and idempotency identity before provider interaction.
+- Never call the provider inside a database transaction.
 - A network timeout is not definitive failure.
-- Reuse the same internal attempt/order identity for status lookup; do not blindly create a new charge.
-- Captured state requires verified webhook or trusted provider status lookup.
-- Provider raw state and event reference are retained for traceability.
-- Captured is terminal for collection outcome; refund is a separate lifecycle.
-- If local processing fails after capture, retry idempotent processing from durable event evidence and reconcile.
-- Receipt/notification errors do not move captured back to failed.
-- A duplicate webhook does not create a second payment or allocation.
+- Reuse the same provider/account/attempt identity for lookup; no blind second charge.
+- `succeeded` means verified collection and successful local financial finalization. It is not synonymous with settlement.
+- Provider raw status and verified event references are retained separately from normalized attempt status.
+- A verified late capture after cancellation/expiry/failed status moves to `review_required`; preserve evidence and resolve as unapplied funds or eligible allocation only through authorized reconciliation.
+- Local failure after provider capture is retried from durable inbox/evidence with the same identity.
+- Receipt/notification failure never reverses succeeded collection.
+- Duplicate/out-of-order webhooks cannot create a second payment/allocation or downgrade a stronger verified fact.
+- `review_required` is the operator exception state. Do not use legacy `manual_review`.
 
-**Important:** A status such as `awaiting_reconciliation` or `manual_review` must remain visible to operators. Do not represent uncertainty as failure or success.
+A confirmed `payments` record is separate from the attempt. A payment attempt becomes `succeeded` only when provider collection is verified and local finalization commits. Gateway/bank settlement remains a separate lifecycle in Section 7.4.
 
 ## 7.4 Captured payment and settlement lifecycle
 
@@ -630,28 +709,74 @@ A captured payment can be valid even while settlement is pending. Gateway fee an
 
 ## 7.5 Offline payment lifecycle
 
-Suggested states: `recorded_pending_confirmation`, `confirmed`, `rejected`, `reversed`.
+Offline collection persistence is decision-gated. The canonical schema supports one of two alternatives; select one before Prisma generation and do not maintain two independently mutable pending/confirmed states.
 
-- Authorized user records method, amount, currency, received date, invoice allocation intent, reference/evidence where available.
-- Confirmation policy checks actor separation/threshold where configured.
-- Confirmed payment can be allocated and posted to ledger.
-- Rejected pending record remains auditable but creates no confirmed collection.
-- Correction of a confirmed record uses reversal/adjustment, not deletion.
-- Duplicate request uses idempotency and duplicate-reference warning.
+- **Option A:** `payments.status = pending_confirmation` plus a related `offline_payment_confirmations` record. No allocation, confirmed receipt or collection journal before confirmation.
+- **Option B:** a separate `offline_confirmation_status` intent/record; create the confirmed `payments` collection record only after approval.
 
-**Decision required:** Whether authorized owner entry confirms immediately or all/offline payments start pending; second approval threshold; accepted evidence per method.
+Conceptual lifecycle:
+
+~~~mermaid
+stateDiagram-v2
+    [*] --> PendingConfirmation
+    PendingConfirmation --> Confirmed: authorized confirmation and evidence pass
+    PendingConfirmation --> Rejected: authorized rejection with reason
+    Confirmed --> Reversed: explicit reversal/adjustment command
+    Rejected --> [*]
+    Reversed --> [*]
+~~~
+
+The conceptual states map to the selected storage option; do not assume `recorded_pending_confirmation` is a persisted enum value.
+
+Rules:
+- Record method, amount, currency, received date, tenant/tenancy/invoice intent, submitter, reference and evidence.
+- Confirmation checks actor separation/threshold under the approved role policy.
+- Only confirmed collection may be allocated, included in invoice settlement or posted as collection in the ledger.
+- Rejected pending record remains auditable and creates no confirmed financial effect.
+- Correction of confirmed record uses reversal/adjustment, never deletion.
+- Duplicate command uses idempotency; duplicate external reference is an investigation/conflict signal, not proof of duplicate payment.
+
+**Decision required:** Whether authorized owner entry confirms immediately or all offline payments start pending; second-approval threshold; accepted evidence per method; select Option A or B.
 
 ## 7.6 Refund lifecycle
 
-The refund lifecycle uses the canonical `refund_status` values and transition table in Section 16.21. An unknown provider result remains reserved and is reconciled against the same provider refund identity.
+The persisted `refund_status` values are owned by DATABASE-SCHEMA.md Section 4. An unknown provider result remains reserved and is reconciled against the same provider refund identity.
 
-- Requested refund references a captured payment and remaining refundable value.
-- Approval rules are checked before provider call.
-- Each refund request has its own stable idempotency identity.
-- Timeout leads to outcome unknown and provider lookup, not a second blind request.
-- Only verified provider result changes to succeeded.
-- Ledger reversal/compensation and invoice allocation correction follow approved accounting policy.
-- Successful refunds are not deleted; subsequent corrections are new compensating entries.
+~~~mermaid
+stateDiagram-v2
+    [*] --> Requested
+    Requested --> PendingApproval: policy requires independent approval
+    Requested --> ProviderSubmissionPending: explicitly auto-approved policy
+    Requested --> Rejected: request invalid or policy rejects
+    PendingApproval --> ProviderSubmissionPending: exact-payload approval valid
+    PendingApproval --> Rejected: approver rejects
+    ProviderSubmissionPending --> Submitted: provider acceptance verified
+    ProviderSubmissionPending --> OutcomeUnknown: provider result ambiguous
+    ProviderSubmissionPending --> Failed: definitive provider rejection
+    OutcomeUnknown --> Submitted: lookup confirms same refund
+    OutcomeUnknown --> Failed: authoritative no-refund result
+    OutcomeUnknown --> ReviewRequired: unresolved/conflicting evidence
+    Submitted --> Succeeded: verified provider success and local finalization
+    Submitted --> Failed: verified provider failure
+    ReviewRequired --> Succeeded: authorized resolution/finalization
+    ReviewRequired --> Failed: authorized resolution confirms no refund
+    Succeeded --> [*]
+    Rejected --> [*]
+    Failed --> [*]
+~~~
+
+Persisted values: `requested`, `pending_approval`, `provider_submission_pending`, `submitted`, `outcome_unknown`, `succeeded`, `failed`, `rejected`, `review_required`.
+
+Rules:
+- Request references one confirmed source payment and remaining refundable value.
+- Reserve the amount before provider submission, including all in-flight unknown/submitted reservations.
+- Approval is separate from permission and bound to exact payment, amount, currency, requester and policy version.
+- Each refund has a stable idempotency/provider reference.
+- Provider call occurs outside DB transaction.
+- Timeout moves to `outcome_unknown`; query the same refund identity, never create a second refund.
+- Only verified provider evidence can move refund to `succeeded`; local ledger/allocation correction commits idempotently.
+- Definitive failure releases reservation. Unknown/review-required outcome does not.
+- Successful refund is not deleted; corrections are compensating entries.
 
 **Decision required:** Approval matrix, automatic refund thresholds, partial refund limits, refund SLA, treatment of platform/provider fees, and refund policy for offline collections.
 
