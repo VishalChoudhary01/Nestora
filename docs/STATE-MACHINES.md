@@ -1114,3 +1114,87 @@ This document is implementation-ready when:
 - [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
 
 **Next recommended work:** expand IMPLEMENTATION-ROADMAP.md so milestones map to the now-reconciled use-case families, decision gates, schema/migration dependencies, permission prerequisites and required test evidence. Start implementation with one vertical slice only after its decisions and infrastructure gates are approved.
+
+
+# 10. Auxiliary persisted enum lifecycles and classifications
+
+These types complete the persisted vocabulary in DATABASE-SCHEMA.md §4. They do not override the primary domain lifecycles above. All state changes are server-side commands, authorized by the owning domain, recorded in audit history, and committed with the corresponding aggregate update where applicable.
+
+## 10.1 Property assignment lifecycle
+
+Persisted type: `assignment_status` — `active`, `revoked`.
+
+- Create a new assignment in `active` only after validating the member, organization, property scope and granting actor.
+- Revoke an active assignment to `revoked`; preserve the row and its actor/timestamp evidence.
+- Reassignment creates a new assignment record. Do not reactivate an old revoked assignment by overwriting its history.
+- Assignment is authorization metadata, not ownership and not a role grant.
+
+## 10.2 Owner transfer lifecycle
+
+Persisted type: `ownership_transfer_status` — `requested`, `awaiting_new_owner_acceptance`, `approved`, `completed`, `rejected`, `cancelled`, `expired`.
+
+The lifecycle and transaction requirements in §4.4 remain canonical. The persisted type must use these exact labels. Dual approval, OTP requirements and cooling-off remain product/security decisions; the enum does not imply that any one mechanism is enabled.
+
+## 10.3 Moderation report and action lifecycles
+
+- `moderation_case_status`: `submitted`, `under_review`, `actioned`, `dismissed`, `appealed`, `resolved`.
+- `moderation_action_type`: `warning`, `temporary_hold`, `pause_listing`, `hide_listing`, `remove_listing`.
+- `moderation_action_status`: `scheduled`, `active`, `expired`, `revoked`.
+
+A report allegation and a moderation action are separate aggregates. An action may be scheduled, become active at its effective time, then expire or be explicitly revoked. Expiry must not automatically republish a listing: re-run listing eligibility, organization/unit status and publication authorization. An appeal records a new review outcome; it never erases the original action. Account/organization suspension is not represented by `moderation_action_type` and must use its separately governed account/organization lifecycle.
+
+## 10.4 Document verification and media publication
+
+- `document_verification_status`: `pending`, `verified`, `rejected`, `expired`.
+- `media_publication_state`: `private`, `pending_review`, `published`, `unpublished`, `rejected`.
+
+Document verification records the review outcome for one uploaded document; it does not itself prove identity or tenancy eligibility. Media publication applies only to a reviewed derivative with a valid listing relationship. Upload completion, malware scan, document verification and public publication are separate facts. Unpublishing revokes public delivery; it does not delete the private original or erase history.
+
+## 10.5 Financial adjustment lifecycle
+
+Persisted type: `adjustment_status` — `requested`, `pending_approval`, `approved`, `rejected`, `posted`, `cancelled`.
+
+- Request records the source, amount, currency, reason and requester.
+- Approval is separate from posting; maker/checker policy must be enforced by authorization and transaction logic.
+- Rejected/cancelled adjustments cannot post.
+- Posting creates or links the immutable ledger journal atomically and moves the adjustment to `posted`.
+- A posted adjustment is never edited back to a pending state. Correction requires a new compensating adjustment/journal under accounting policy.
+
+Exact adjustment categories, thresholds and approver matrix remain Finance decisions. The `adjustment_type` field remains a controlled string, not an enum.
+
+## 10.6 Credit-note document lifecycle
+
+Persisted type: `credit_note_status` — `draft`, `issued`, `voided`.
+
+A draft may be edited under restricted permissions. Issuance freezes the document snapshot and records issue actor/time and required ledger posting. A void is a separately authorized correction path with reason and audit; do not delete or rewrite an issued credit note. Partial credit is represented by a credit-note amount/lines, not by a new status. Tax treatment and void authority require Finance/qualified tax approval.
+
+## 10.7 Financial-period lifecycle
+
+Persisted type: `financial_period_status` — `open`, `closed`.
+
+Closing requires the configured reconciliation and close checklist to pass and records the closing actor/time. Reopening is a privileged, reasoned action that returns the period to `open` and records the reopening actor/time/reason in immutable audit history. Do not add `reopened` as a persisted state: it is an audited transition back to `open`. Period-close policy and reopening authority require accounting approval.
+
+## 10.8 SaaS plan catalogue lifecycle
+
+Persisted type: `plan_status` — `draft`, `in_review`, `published`, `retired`, `archived`.
+
+- Draft is editable by an authorized catalogue operator.
+- In review awaits required Product/Finance/Legal approval.
+- Published is eligible for new subscriptions and explicitly permitted changes.
+- Retired is unavailable for new subscriptions; existing subscriptions remain bound to their immutable plan version unless an approved migration/notice policy applies.
+- Archived is hidden from normal catalogue views but retained for history.
+
+Published plan versions are immutable. Create a new version for changed terms; do not rewrite the version accepted by an existing subscription.
+
+## 10.9 Chart-of-accounts record lifecycle
+
+The `accounts.status` column uses `record_status` (`active`, `archived`), not a separate `account_status`. Archiving prevents new postings according to Finance policy but does not remove historical journal references or make prior entries invalid. Reactivation, if permitted, is an audited archive restore after Finance validation.
+
+## 10.10 Attribution and classification values
+
+- `actor_type` is the audit attribution class: `user`, `organization_member`, `tenant`, `platform_admin`, `support_operator`, `system`, `provider`, `anonymous`. It never grants permissions. Detailed identity fields remain nullable/conditional by actor class as defined in AUDIT-LOGGING.md §4.3.
+- `area_unit` is a measurement classification: `square_feet`, `square_metre`, `square_yard`.
+- `furnishing_status` is a listing/inventory classification: `unfurnished`, `semi_furnished`, `fully_furnished`.
+- `debit_or_credit` is the ledger-entry side: `debit`, `credit`; balancing is a cross-row invariant, not an enum property.
+
+The following remain controlled string keys rather than PostgreSQL enums until the owning policy catalogue is approved: `signer_type`, `proration_method`, `adjustment_type`, `agreement_type`, `document_type`, invoice `item_type`, `source_type`, `source_reference_type`, `aggregate_type`, `event_type`, `resource_type`, `target_type`, provider keys, MIME types and notification type keys. Do not infer their complete allowed sets from examples.
