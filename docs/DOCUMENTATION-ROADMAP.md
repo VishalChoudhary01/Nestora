@@ -22,7 +22,7 @@ The following files were found in `docs/` on the documentation branch.
 | `ARCHITECTURE.md` | High-level topology and layers | Expand and split into backend and frontend architecture |
 | `DATABASE-SCHEMA.md` | Tables/domains are summarized | Expand into field-level schema, keys, indexes, constraints, retention, and Prisma mapping |
 | `DATABASE-MIGRATIONS.md` | Expanded on `docs/architecture-baseline` | 25-section PostgreSQL/Prisma migration operating model: dependency phases, migration governance, preflight/stop conditions, locks and NOT VALID validation, concurrent indexes, resumable backfills, app/worker compatibility, version-pinned Prisma workflow, CI/staging/production rehearsal, failure recovery, forward-fix/restore, evidence, security, product decision gates, and PR template. Proposed workflow only; no migration tooling is claimed as configured. |
-| `API-CONTRACTS.md` | Expanded on `docs/architecture-baseline` | Versioned wire contract, DTO/Zod ownership, response envelopes, auth/scope, serialization, pagination, ETag concurrency, idempotency, async operations, payment/webhook/file transfer, caching, security and contract tests |
+| `API-CONTRACTS.md` | Expanded and authorization-aligned on `docs/architecture-baseline` | 39-section versioned wire contract: DTO/Zod ownership, success/error envelopes, canonical authorization outcomes (401/403/concealed 404), step-up/approval, safe error metadata, tenant/applicant/support scope, ETag 412 vs missing-precondition 428, idempotency, async operation authorization, client recovery and contract tests. Reconciled with ERROR-HANDLING and API-ROUTES. |
 | `FOLDER-STRUCTURE.md` | Expanded on `docs/architecture-baseline` | Canonical current-vs-target repository tree, module ownership, route-to-feature mapping, dependency direction, worker/database boundaries, import restrictions, conditional feature generation, tests and staged migration |
 | `AUTHENTICATION.md` | Expanded authentication and account security specification | Review remaining policy decisions; keep aligned with implementation |
 | `AUDIT-LOGGING.md` | Authored on `docs/architecture-baseline` | Platform/organization audit planes, actor attribution, mandatory event coverage, sensitive-read auditing, atomic writes, append-only controls, tamper-evident archive, scoped access, retention, and incident evidence |
@@ -64,7 +64,7 @@ These documents contain decisions that can materially change the database, autho
 | `BUSINESS-RULES.md` | Expanded and reconciled on `docs/architecture-baseline` | 40-section canonical rulebook with rule ownership/use-case map, enforcement/traceability matrix, cross-document reconciliation, required-email alignment with PRD/auth/schema/constraints, end-to-end workflows, API/command invariants, domain event contract, decision register, test contract, and PR checklist. Proposed business contract; product decisions and implementation evidence remain separate. |
 | `STATE-MACHINES.md` | New | State diagrams, allowed transitions, guards, actor permissions, side effects, terminal states, retries, cancellation, and audit requirements |
 | `API-ROUTES.md` | New | Complete route inventory with HTTP method, path, DTO, auth requirement, permission key, resource scope, idempotency, rate limits, response, and error codes |
-| `API-CONTRACTS.md` | Expand existing | Concrete TypeScript DTO examples, Zod schemas, pagination, filters, sorting, optimistic concurrency, serialization, deprecation, and error envelope |
+| `API-CONTRACTS.md` | Expanded and reconciled | Concrete TypeScript DTO/Zod patterns, serialization, pagination, ETag/idempotency, asynchronous operations, authorization outcomes, step-up/approval preconditions, non-disclosing 404, safe retry metadata, client recovery and API contract tests |
 
 ### P0.3 Authentication, verification, and authorization
 
@@ -373,6 +373,15 @@ These documents are specifications, not implemented functionality. Reconcile the
 - Verified and cross-referenced `API-BUSINESS-LOGIC.md`, `API-ROUTES.md`, `STATE-MACHINES.md`, `FINANCIAL-DOMAIN.md`, `PAYMENT-RESILIENCE-AND-RECOVERY.md`, `AUTHENTICATION.md`, and data/database specifications. No application feature is claimed as implemented.
 - Updated the roadmap and README index. No code, migration, or live database was changed.
 
+### API contract authorization reconciliation progress
+
+- Expanded `API-CONTRACTS.md` with Sections 30–39 defining authentication versus authorization outcomes, 403 versus concealed 404, repeated authorization checks at reads/commands/operation status/downloads, revocation behavior, action-bound step-up, independent approval, approval payload binding, safe optional retry/operation/outcome metadata, canonical public codes, resource-family rules for organization/tenant/applicant/platform/support/documents, interaction with ETags/idempotency/concurrency, client recovery behavior and a dedicated test matrix.
+- Updated the canonical TypeScript `ApiFailure` examples so optional `retry`, `operationId` and `outcome` metadata matches the public error contract; these fields are never authorization credentials.
+- Reconciled `ERROR-HANDLING.md`: added `STEP_UP_REQUIRED`, `APPROVAL_REQUIRED`, `APPROVAL_INVALID`, updated the typed error-code union, documented the public 401/403/404 distinction, and mapped route-inventory domain errors to proposed HTTP statuses.
+- Reconciled `API-ROUTES.md` section 21 to remove aliases such as `UNAUTHENTICATED`, `FORBIDDEN`, and `RESOURCE_VERSION_CONFLICT` in favor of canonical names; kept route/domain-specific errors explicit.
+- Aligned public recovery rules: 412 is stale If-Match, 428 is missing precondition, 409 is approval/idempotency/domain conflict; operation IDs are reauthorized and are not bearer tokens.
+- These are proposed wire contracts. No HTTP middleware, shared error serializer, step-up flow, approval engine, frontend client or automated tests were implemented by this documentation update.
+
 ### Authorization and permission-matrix reconciliation progress
 
 - Expanded `ROLE-PERMISSIONS-MATRIX.md` with the route-catalogue reconciliation addendum, all 13 previously missing permission keys, role baseline/scope guidance, upload-intent completion boundaries, billing-run preview/execute controls, a typed organization permission union example, registry metadata, delegation ceiling algorithm, revocation behavior, route-registry drift CI requirements and extra product decision gates.
@@ -399,7 +408,7 @@ These documents are specifications, not implemented functionality. Reconcile the
 
 ## Next recommended authoring task
 
-Expand the existing `API-CONTRACTS.md` to make authorization outcomes part of the stable wire contract: 401/403/non-disclosing 404 behavior, step-up and approval preconditions, stale-version conflicts, support-grant expiry, tenant/applicant relationship denials, rate limits, and safe error metadata. Align examples with AUTHORIZATION.md and API-ROUTES.md; do not create a duplicate error catalogue.
+Reconcile and expand `STATE-MACHINES.md` against BUSINESS-RULES.md, DATABASE-SCHEMA.md, DATABASE-CONSTRAINTS.md, API-ROUTES.md and the payment/verification specifications. Normalize state names, allowed transitions, actor permissions, step-up/approval gates, retryable versus terminal states, unknown external outcomes, derived projections (invoice settlement/occupancy), and persisted history. Keep delivery state separate from verification state, payment attempts separate from confirmed collections, and document lifecycle separate from settlement.
 
 ### Frontend documentation sequence:
 1. `FRONTEND-ARCHITECTURE.md` — authored on this branch; defines App Router topology, Server/Client Component boundaries, feature ownership, API integration, caching, security, accessibility, performance and test gates.
