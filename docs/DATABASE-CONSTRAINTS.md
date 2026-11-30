@@ -493,6 +493,24 @@ Additional guards:
 
 Use composite FKs where possible. For complex cross-table business guards, use transaction-safe domain commands and targeted triggers only when they add real integrity beyond application logic.
 
+## 15.1 Offline payment submission integrity — ADR-020
+
+The pending aggregate is `offline_payment_submissions`; it is not a payment.
+
+Required constraints and transaction guards:
+- Composite FKs bind submission organization, tenant profile, tenancy and property to the same organization.
+- `amount > 0`; currency is supported; method/source/status are approved enum values.
+- Submitter/confirmer/rejecter reference valid organization memberships; active membership and permission are rechecked at command time.
+- Status checks require confirmation actor/time when confirmed and rejection actor/time/reason when rejected.
+- `payments.offline_payment_submission_id` is nullable, unique and FK-bound to the same organization. One confirmed payment per submission maximum.
+- Confirmed submission must have exactly one payment after the transaction commits; enforce with a deferred constraint trigger or transaction-safe application invariant plus reconciliation test. Pending/rejected/cancelled submissions cannot link a payment.
+- Owner-direct method/source must agree with linked submission; do not fabricate provider identity.
+- Idempotency uniqueness follows shared organization/command/identity scope; same key with different payload conflicts.
+- Duplicate normalized references trigger review; do not add a global unique constraint until Finance approves reference scope and override policy.
+- Submission facts/events are append-only; confirmation serializes on submission and invoice/payment balances.
+- Pending submissions are excluded from payment lists, invoice balances, receipts and ledger postings.
+- PostgreSQL tests use independent connections and real locks.
+
 # 16. Row-Level Security (optional defense in depth)
 
 RLS can reduce accidental cross-organization reads, but it must be introduced carefully with connection pooling and Prisma transaction-local context.
