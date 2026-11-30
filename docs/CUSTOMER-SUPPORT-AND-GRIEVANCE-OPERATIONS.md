@@ -667,10 +667,16 @@ Do not add schema fields or migrations solely because they appear in this target
 
 ## 35. API and permission integration
 
-API-ROUTES.md already specifies these platform support route concepts:
+API-ROUTES.md specifies both authenticated requester self-service routes and separate platform-agent routes. The requester routes do not grant platform access; they are scoped to the current authenticated requester:
 
 | Method | Route | Permission | Purpose |
 |---|---|---|---|
+| GET | /me/support-cases | Authenticated requester ownership | List own cases |
+| POST | /me/support-cases | Authenticated requester ownership | Create own case; server derives requester and initial workflow values |
+| GET | /me/support-cases/{caseId} | Authenticated requester ownership | Read customer-safe case projection |
+| GET | /me/support-cases/{caseId}/messages | Authenticated requester ownership | Read customer-visible messages only |
+| POST | /me/support-cases/{caseId}/messages | Authenticated requester ownership | Send customer-visible reply; idempotent |
+| POST | /me/support-cases/{caseId}/reopen | Authenticated requester ownership | Request reopen from resolved only under policy |
 | GET | /platform/support-tickets | platform.support.read | List assigned/authorized cases |
 | GET | /platform/support-tickets/{ticketId} | platform.support.read | Read case |
 | POST | /platform/support-tickets/{ticketId}/assign | platform.support.assign | Assign case |
@@ -679,7 +685,7 @@ API-ROUTES.md already specifies these platform support route concepts:
 
 The route list is a specification, not evidence the endpoints exist in code. Do not silently expand its permission model.
 
-Potential additions such as public intake, customer case view/reply, statutory-grievance register, secure evidence upload, case tasks, escalation, appeal and SLA reporting require API owner review, exact command-specific permissions, abuse controls, DTOs, authorization tests and versioning. Do not invent umbrella permissions such as support.manage.
+The requester routes above are the proposed authenticated self-service baseline. Anonymous/public intake, email/phone ingestion, guest applicant case access, proxy/participant access, statutory-grievance register, secure evidence upload, case tasks, escalation, appeal and SLA reporting remain gated and require API owner review, exact command-specific permissions, abuse controls, DTOs, authorization tests and versioning. Do not invent umbrella permissions such as support.manage.
 
 Every support API must:
 - derive actor and security plane from the authenticated server context;
