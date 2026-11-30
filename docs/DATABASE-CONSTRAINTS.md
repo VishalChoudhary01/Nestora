@@ -939,6 +939,8 @@ Lock ticket row or use versioned compare-and-swap for create/reply/assign/resolv
 
 Internal SLA events can pause/resume only under approved internal policy and must preserve prior target/policy version. Statutory grievance due dates require a counsel-approved instrument/version/applicability record. No internal status, queue pause or support task can pause or reset a statutory clock. Corrections append new calculation evidence and retain old due dates.
 
+Where one legal obligation creates more than one clock, persist separate `support_statutory_clock_instances` with a typed `clock_kind`, trigger event, immutable trigger time, due instant, policy/calculation version and completion evidence. Enforce that each clock instance belongs to exactly one statutory obligation record and each event-to-clock reference belongs to the same grievance. A 24-hour acknowledgement, seven-day resolution, eligible 36-hour removal and eligible two-hour remove/disable action are distinct clock instances; none may overwrite or stand in for another. A 36-hour or two-hour instance cannot be created unless the counsel-approved content classification and statutory inclusion/exclusion evidence are present. Keep trigger/due/policy facts immutable; use append-only correction events and superseding calculations.
+
 ### Required PostgreSQL tests
 
 - cross-org typed link insert fails;
