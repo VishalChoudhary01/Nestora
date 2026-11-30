@@ -411,9 +411,6 @@ Rule 3A appeals must not be mixed into the underlying complaint's resolution sta
 
 Proposed `support_statutory_appeals` fields: `id UUID PK`, `support_statutory_grievance_id UUID NOT NULL`, `appeal_body_key VARCHAR(60) NOT NULL` (for example `grievance_appellate_committee`), `underlying_rule_key VARCHAR(80) NOT NULL`, `trigger_basis_key VARCHAR(80) NOT NULL`, `grievance_officer_decision_reference VARCHAR(180) NULL`, `communication_received_at TIMESTAMPTZ(3) NULL`, `appeal_filed_at TIMESTAMPTZ(3) NOT NULL`, `appeal_reference VARCHAR(180) NULL`, `appeal_status VARCHAR(32) NOT NULL`, `decision_received_at TIMESTAMPTZ(3) NULL`, `decision_reference VARCHAR(180) NULL`, `compliance_due_at TIMESTAMPTZ(3) NULL`, `compliance_completed_at TIMESTAMPTZ(3) NULL`, `compliance_report_reference TEXT NULL`, `policy_version VARCHAR(80) NOT NULL`, timestamps. Exact filing trigger where the grievance is unresolved without a Grievance Officer communication must be settled by Legal against Rule 3A(3); do not invent it from the 30-day Committee resolution target.
 
-### 15.3 Intermediary legal-order receipt and three-hour response evidence
-
-For a Rule 3(1)(d) court order or reasoned written intimation, create a separate controlled order-response record (or a dedicated command/event aggregate) with the issuing court/authority, statutory power and clause, authorised officer identity/rank/authorisation evidence, written instrument hash/reference, exact content URL/identifier/scope, received/actual-knowledge time, validation actor/time, three-hour deadline policy, removal/disablement action time, evidence and any dispute/correction. Do not treat an unverified user report as a Rule 3(1)(d) order. The deadline is as early as possible and no later than three hours after legally relevant actual knowledge.
 
 ## 16. `support_statutory_clock_instances` and `support_statutory_clock_events` — independent statutory clocks
 
@@ -467,8 +464,10 @@ When approved, use a dedicated `support_case_participants` table with case, prin
 - `support_sla_instances.support_ticket_id → support_tickets.id`
 - `support_sla_events.support_sla_instance_id → support_sla_instances.id`
 - `support_statutory_grievances.support_ticket_id → support_tickets.id`
-- `support_statutory_clock_events.support_statutory_grievance_id → support_statutory_grievances.id` OR `support_intermediary_order_response_id → support_intermediary_order_responses.id`, matching the clock instance parent
 - `support_intermediary_order_responses` — independent legal entity/order/content evidence aggregate; no synthetic customer ticket required
+- `support_statutory_clock_instances.support_statutory_grievance_id → support_statutory_grievances.id` OR `support_intermediary_order_response_id → support_intermediary_order_responses.id`; exactly one parent per clock instance
+- `support_statutory_clock_events.support_statutory_clock_instance_id → support_statutory_clock_instances.id`; event parent IDs must match the clock instance's parent
+- `support_statutory_clock_events.support_statutory_grievance_id → support_statutory_grievances.id` OR `support_intermediary_order_response_id → support_intermediary_order_responses.id`, matching the clock instance parent
 - `support_statutory_preservations.support_statutory_grievance_id → support_statutory_grievances.id` where tied to a grievance; `support_statutory_preservations.support_intermediary_order_response_id → support_intermediary_order_responses.id` where tied to a Rule 3(1)(d) order
 - `support_statutory_appeals.support_statutory_grievance_id → support_statutory_grievances.id`
 - `support_access_grants.support_ticket_id → support_tickets.id`
