@@ -743,6 +743,53 @@ A resource ID is never sufficient proof of access. Every list/detail/mutation qu
 
 ### 16.6 Online and offline payments
 
+### 16.6.1 Offline payment submission DTOs (ADR-020)
+
+Create request (client-controlled fields only):
+```ts
+type CreateOfflinePaymentSubmissionRequest = {
+  tenantProfileId?: string;
+  tenancyId?: string;
+  propertyId?: string;
+  amount: string; // decimal string, parsed to Decimal server-side
+  currency: string;
+  method: "cash" | "bank_transfer" | "owner_collected_upi";
+  receivedAt: string; // ISO-8601 instant; backdating policy applies
+  externalReference?: string;
+  receivingAccountKey?: string; // safe registered alias, not account credentials
+  evidenceUploadId?: string; // server-issued private upload intent
+  notes?: string;
+};
+```
+
+The server derives organization, submitter, status, policy version, verification state, confirmation actor, payment ID, allocation, journal and receipt. Client cannot send `confirmed`, `paid`, `verified`, `status`, `recordedByMemberId`, `confirmedByMemberId`, `paymentId`, `receiptId` or ledger fields.
+
+Confirmation request:
+```ts
+type ConfirmOfflinePaymentSubmissionRequest = {
+  expectedVersion: number;
+  verificationMethodKey: string;
+  verificationReference?: string;
+  evidenceUploadId?: string;
+  reason?: string;
+};
+```
+
+Reject request:
+```ts
+type RejectOfflinePaymentSubmissionRequest = {
+  expectedVersion: number;
+  reasonKey: string;
+  note?: string;
+};
+```
+
+Responses distinguish `pending_confirmation`, `confirmed`, `rejected` and `cancelled`. A confirmed response includes the linked canonical payment ID and financial status; a pending response must not expose a payment ID, confirmed receipt or paid invoice projection.
+
+All mutations require `Idempotency-Key`, request fingerprint, current membership/scope and exact permission recheck. Same key/different body returns conflict. Repeated confirmation returns the original committed result. Provider/receipt delivery is asynchronous and separate from the committed payment result.
+
+
+
 - Payment order creation is a server command; server recalculates eligible amount/currency.
 - Client cannot supply authoritative provider order/payment IDs, status, fee, settlement result or confirmation.
 - Provider checkout values returned to browser are explicitly allow-listed public configuration only.
