@@ -68,7 +68,7 @@ Under the consolidated Rules updated 10 February 2026:
 - **Rule 3(2)(a)(i), first proviso — specified content-removal complaint:** a complaint requesting removal of information or a communication link relating to Rule 3(1)(b), except sub-clauses (i), (iv) and (xi), must be acted upon as expeditiously as possible and resolved within **36 hours of reporting**. This is a defined subset, not a universal 36-hour takedown deadline.
 - **Rule 3(2)(b) — specified individual-content complaint:** on receipt of a complaint by an individual or a person on their behalf about content prima facie exposing that individual's private area, showing the individual in full or partial nudity or a sexual act/conduct, or impersonating the individual electronically (including artificially morphed images), the intermediary must take all reasonable and practicable measures to remove or disable access within **two hours of receipt**. This is an urgent containment/action requirement for the specified content, not a general two-hour resolution period for every grievance.
 
-G.S.R. 120(E), dated 10 February 2026, came into force on **20 February 2026**. It substituted the ordinary resolution period from 15 to seven days, the specified Rule 3(2)(a)(i) removal period from 72 to 36 hours, and the Rule 3(2)(b) action period from 24 to two hours. The 24-hour acknowledgement requirement is present in the consolidated Rule 3(2)(a)(i) text. Keep the amendment/effective date and the prior rule version in the legal source register.
+G.S.R. 120(E), dated 10 February 2026, came into force on **20 February 2026**. It substituted the ordinary resolution period from 15 to seven days, the specified Rule 3(2)(a)(i) removal period from 72 to 36 hours, and the Rule 3(2)(b) action period from 24 to two hours. The 24-hour acknowledgement requirement is present in the consolidated Rule 3(2)(a)(i) text. G.S.R. 148(E), dated 26 February 2026, issued a corrigendum to G.S.R. 120(E), including correction of the criminal-law citation to the Bharatiya Nyaya Sanhita, 2023 read with the Bharatiya Nagarik Suraksha Sanhita, 2023. Use the consolidated official Rules PDF and corrigendum, not the uncorrected notification alone.
 
 | IT Rules process | Required action / clock | Scope and guardrail |
 |---|---|---|
@@ -81,7 +81,7 @@ G.S.R. 120(E), dated 10 February 2026, came into force on **20 February 2026**. 
 
 Do not merge these with the e-commerce entity's Rule 4(4)–(5) or seller's Rule 6(4)(b) 48-hour/one-month obligations. One report may trigger more than one legal process. Where counsel says duties overlap, preserve separate legal-entity, rule, officer, source/authoritative receipt, policy, event, deadline and outcome records. Action under one regime does not automatically acknowledge, resolve or redress another regime's complaint.
 
-The 2026 IT amendment also changed other intermediary due-diligence requirements. These include a distinct **Rule 3(1)(d) legal-order removal path**: after actual knowledge in the form of a court order or a reasoned written intimation from the appropriately authorised Government/agency officer, the intermediary must remove or disable access as early as possible and no later than **three hours** after that actual knowledge. This is not a user-grievance clock; validate the legal instrument, authorised sender, required particulars and receipt time before starting the order-response record. Do not confuse this 3-hour clock with Rule 3(2)(b)'s individual-complaint 2-hour action or the Rule 3(2)(a)(i) 36-hour complaint-resolution period.
+The 2026 IT amendment also changed other intermediary due-diligence requirements. These include a distinct **Rule 3(1)(d) legal-order removal path**: after actual knowledge in the form of a court order or a reasoned written intimation from the appropriately authorised Government/agency officer, the intermediary must remove or disable access as early as possible and no later than **three hours** after that actual knowledge. This is not a user-grievance clock; validate the legal instrument, authorised sender, required particulars and receipt time before starting the order-response record. For a reasoned written intimation, the issuing officer must be authorised **by order in writing** and ordinarily be not below Joint Secretary/equivalent, or where an officer at that rank is not appointed, Director/equivalent. For police-administration intimations, each authorised officer must be not below Deputy Inspector General of Police and especially authorised by the Appropriate Government. The written intimation must specify the legal basis/statutory provision, nature of unlawful act and the specific URL/identifier/electronic location. Such intimations are subject to monthly review by an officer not below Secretary of the concerned Appropriate Government. Do not confuse this 3-hour clock with Rule 3(2)(b)'s individual-complaint 2-hour action or the Rule 3(2)(a)(i) 36-hour complaint-resolution period.
 
 Under Rule 3(1)(g), where information is removed or access is disabled following actual knowledge under Rule 3(1)(d), voluntarily on a Rule 3(1)(b) violation, or on a grievance under Rule 3(2), preserve the information and associated records for **180 days** for investigation, or longer where required by a court or lawfully authorised Government agency. The preservation control must protect evidence integrity and be coordinated with legal holds and privacy minimisation; do not interpret normal account-erasure or case-closure policy as permission to purge it early.
 
@@ -513,6 +513,11 @@ The following are logical application commands. Exact routes and permission keys
 - `correctStatutoryDeadline`
 - `recordExternalEscalation`
 - `recordDeadlineBreach`
+- `recordIntermediaryOrderResponse` — validates the court/authority, written delegation, issuing-officer rank, statutory particulars and exact content locator.
+- `completeIntermediaryOrderRemoval`
+- `recordIntermediaryPreservation`
+- `registerGrievanceAppellateCommitteeAppeal`
+- `recordGrievanceAppellateCommitteeOrderCompliance`
 - `revokeOfficerAppointment`
 
 Every command rechecks the current legal entity, effective policy, actor appointment, permission, case scope, version, deadline evidence and idempotency. A browser callback or ordinary support status update cannot mark a grievance acknowledged or redressed.
@@ -573,7 +578,7 @@ Every report states effective date, policy version, time zone, as-of time, data 
 - intermediary 24-hour acknowledgement and seven-day resolution are tested independently;
 - the specified 36-hour Rule 3(1)(b) removal subset is tested for inclusion and every statutory exclusion;
 - the two-hour Rule 3(2)(b) path is tested for each enumerated category, receipt basis and complainant/on-behalf condition, and does not mark the entire grievance resolved;
-- a qualifying court order or authorised Government/agency intimation starts a separate three-hour Rule 3(1)(d) removal path only after source authority and legal particulars are verified;
+- a qualifying court order or authorised Government/agency intimation starts a separate three-hour Rule 3(1)(d) removal path only after written delegation, officer rank, police-DIG rule where applicable, statutory particulars and exact content location are verified;
 - a Rule 3(1)(g) preservation duty creates a 180-day evidence hold for the specified removal circumstances, with longer lawful holds supported;
 - Rule 3A appeal eligibility, filing window and Committee outcome/compliance are tracked without resetting the underlying grievance clock;
 - one-calendar-month calculation is tested across short/long months, month-end, leap year, timezone conversion and approved boundary rule;
@@ -585,7 +590,7 @@ Every report states effective date, policy version, time zone, as-of time, data 
 - current 2020 policy does not claim the future amended copy requirement as already in force;
 - intermediary action under Rule 3(2)(b) is recorded as remove/disable access within two hours when the category applies, with source evidence and no false claim that the complaint was fully resolved;
 - a Rule 3(2)(a)(i) 36-hour resolution clock is not applied to excluded Rule 3(1)(b) sub-clauses (i), (iv) or (xi);
-- Rule 3(1)(d) order response is separately evidenced and met within three hours of the validated actual-knowledge event;
+- Rule 3(1)(d) order response is separately evidenced and met within three hours of the validated actual-knowledge event; written intimations must pass written-delegation/rank, police-DIG and required-content checks;
 - Rule 3(1)(g) preservation is applied for 180 days to the specified removed information/associated records or longer where lawfully required;
 - Rule 3A appeal and Committee-order compliance facts are recorded without overwriting the original grievance outcome;
 - from 1 January 2027, applicable amended Rule 4(5) workflow requires a recorded complaint copy and stores hash/dispatch evidence;
@@ -625,7 +630,7 @@ Every report states effective date, policy version, time zone, as-of time, data 
 | SG-DEC-019 | Is each Nestora entity/service an intermediary for listings, reviews, messages, documents or other user content, and which complaint categories fall under Rule 3(2)(a)? | Qualified Indian counsel / Product | Intermediary grievance applicability and officer model |
 | SG-DEC-020 | Which exact Rule 3(1)(b) removal complaints and exclusions trigger the 36-hour proviso, and what evidence proves classification and resolution? | Qualified Indian counsel / Trust & Safety | 36-hour eligibility classifier and content-removal workflow |
 | SG-DEC-021 | Which Rule 3(2)(b) individual-content categories and on-behalf reports require two-hour removal/disablement, and who provides 24/7 receipt and action coverage? | Qualified Indian counsel / Trust & Safety / Security | Two-hour urgent intake, escalation and action workflow |
-| SG-DEC-022 | Which court orders or reasoned Government/agency intimations meet Rule 3(1)(d), who validates authority/receipt, and how is the three-hour removal deadline covered? | Legal / Trust & Safety / Security | Authorised-order intake and three-hour action workflow |
+| SG-DEC-022 | Which court orders or reasoned Government/agency intimations meet Rule 3(1)(d), who validates written delegation, Joint Secretary/Director or police-DIG rank, statutory particulars and actual knowledge, and how is the three-hour removal deadline covered? | Legal / Trust & Safety / Security | Authorised-order intake and three-hour action workflow |
 | SG-DEC-023 | How will Rule 3(1)(g)'s 180-day preservation and any longer court/Government hold be enforced, audited and replayed after restore? | Legal / Privacy / Security / Engineering | Evidence preservation, retention and restore control |
 | SG-DEC-024 | What is the Rule 3A appeal filing trigger in an unresolved case without a Grievance Officer communication, and who owns GAC filings/orders/compliance reports? | Qualified Indian counsel / Legal / Operations | Appeal intake, deadline policy and GAC compliance |
 | SG-DEC-014 | Final route, permission and maker-checker matrix for statutory commands | Security / Legal / Backend | API activation |
