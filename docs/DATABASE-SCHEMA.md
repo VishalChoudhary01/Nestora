@@ -431,9 +431,9 @@ gateway_settlement_items: id UUID PK; organization_id; gateway_settlement_id; pa
 
 Settlement mismatch enters an exception queue; never rewrite captured payment amount to force a match.
 
-### offline_payment_confirmations (conditional)
+### `offline_payment_confirmations` — removed by ADR-020
 
-If manual payment can be pending confirmation, use a record with payment_id, submitted_by_member_id, confirmed_by_member_id NULL, status, evidence_storage_key NULL, reference, confirmed_at NULL, rejected_at NULL, reason NULL, created_at. If owner entry confirms immediately, this table may be unnecessary, but actor and confirmation history must still be retained.
+Do not create this legacy table. Pending claims live in `offline_payment_submissions`; canonical `payments` rows are created only after confirmation.
 
 ---
 
@@ -1358,7 +1358,8 @@ The enum catalogue in Section 4 is the proposed persisted vocabulary. These sepa
 | Invoice document | `invoice_document_status` | `draft`, `issued`, `voided`, `credited` |
 | Invoice settlement | Derived projection, not document status | Outstanding/unpaid/partial/paid/overdue from totals, credits, allocations and business date |
 | Online payment attempt | `payment_attempt_status` | Exact canonical values are listed in Section 4; attempt does not prove collection |
-| Confirmed collection | `payment_status` | `confirmed`, `reversed`, `disputed`; `pending_confirmation` only if offline Option A is selected |
+| Confirmed collection | `payment_status` | `confirmed`, `reversed`, `disputed`; no pending state |
+| Offline submission | `offline_submission_status` | `pending_confirmation`, `confirmed`, `rejected`, `cancelled`; ADR-020 Option B |
 | Offline confirmation | `offline_confirmation_status` | Used only if separate confirmation aggregate is selected; never maintain two contradictory mutable truths |
 | Gateway settlement | `settlement_status` | Pending/partial/settled/exception; not payment capture |
 | Refund lifecycle | `refund_status` | Includes `outcome_unknown` and `review_required`; unknown remains reserved until authoritative resolution |
