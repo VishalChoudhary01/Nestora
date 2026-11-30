@@ -837,25 +837,38 @@ Failure:
 - Idempotency prevents duplicate allocation.
 - If a transaction fails, no partial allocation/ledger update commits.
 
-## 14.6 Record and confirm offline payment
+## 14.6 Record and confirm offline payment — ADR-020 Option B
 
-Record:
-- Require payment.record_offline and property scope.
-- Validate tenant, tenancy, invoice(s), currency, amount, date, method, external reference.
-- Store submitted_by actor.
-- Depending on policy, either create pending_confirmation or immediately confirmed by an authorized owner.
-- Duplicate reference warning and idempotency check.
-- If pending, no invoice settlement/ledger income until confirmed.
+### Submit
 
-Confirm:
-- Require `payment.confirm` and any configured independent approval/step-up. An Owner role label is not a substitute for a registered permission key.
-- Apply separation-of-duties/threshold policy if configured.
-- Lock payment and invoice rows.
-- Validate payment data and balances.
-- Mark confirmed, create allocations, post journal, audit and outbox in one transaction.
-- Receipt job follows commit.
+- Require `payment.record_offline`, active organization membership and property/resource scope.
+- Validate positive Decimal amount, currency, allowed method, tenant/tenancy/invoice relationship and workspace receiving-account alias.
+- Verify any evidence upload belongs to this organization and passed private-storage validation.
+- Create only `offline_payment_submissions(status = pending_confirmation)`.
+- Persist submitter, asserted received instant, server recorded instant, policy version, idempotency identity and request hash.
+- Do not create `payments`, allocations, receipt or collection journal.
 
-Rejected manual payment remains auditable and creates no confirmed collection. Correction of confirmed record uses reversal/adjustment.
+### Confirm
+
+- Require `payment.confirm`, current membership, current property scope, actor eligibility, policy version and expected version.
+- Enforce maker-checker; submitter self-confirm is denied by default. Primary Owner exception only if policy expressly enables it with step-up and audit.
+- Verify recipient-side bank/UPI evidence or approved cash custody/receipt evidence; payer screenshot/typed reference alone is insufficient.
+- Lock the submission and perform duplicate reference checks.
+- In one transaction create exactly one confirmed `payments` row with unique `offline_payment_submission_id`, create approved allocations, balanced journal, update submission to confirmed, append audit/events and insert receipt outbox intent.
+- If invoice balance changed, never over-allocate; follow approved unapplied-funds handling or block confirmation for Finance review.
+- On rollback, submission remains pending and no partial payment effects survive.
+
+### Reject
+
+- Require `payment.confirm`, current scope and a reason key.
+- Transition pending submission to rejected with actor/time/evidence; create no payment, allocation, receipt or journal.
+- A later verified real-world receipt uses a new linked submission/correction path; do not rewrite rejected history.
+
+### Reverse
+
+- Use canonical `payment.reverse` on the confirmed payment with reason, approval and balanced compensating journal.
+- Preserve original submission as confirmed. Do not add `reversed` to `offline_submission_status`.
+
 
 ## 14.7 Refund request and processing
 
