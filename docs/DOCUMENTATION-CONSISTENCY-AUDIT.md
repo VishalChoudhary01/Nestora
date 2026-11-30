@@ -14,11 +14,11 @@
 
 Nestora's documentation now has a substantial domain, security, finance, API, operations and product specification set. The central product and domain boundaries are generally consistent: payment attempts are not confirmed collections; settlement is separate from capture; refund and ledger correction are append-oriented; support access is distinct from organization membership; and platform/organization permissions remain separate.
 
-The audit found **six material implementation-readiness findings** and **one documentation-maintenance finding**:
+The audit originally found six material implementation-readiness findings and one documentation-maintenance finding. AUD-001 is now closed at the documentation-contract level; six other findings remain open:
 
 | ID | Severity | Area | Finding | Current disposition |
 |---|---|---|---|---|
-| AUD-001 | P1 — implementation blocker | Database types | The schema uses 10 status types plus one action type that are absent from the canonical enum catalogue | Open |
+| AUD-001 | Closed (documentation) | Database types | 65 canonical enum types and 65 ownership mappings; schema type references reconciled | Runtime validation pending |
 | AUD-002 | P0 — live-payment hard stop | Legal / payments | The payment specifications require written Legal classification, but the production live-payment gate lists only Finance and Engineering sign-off | Open |
 | AUD-003 | P1 — feature-contract gap | Support API | PRD scope includes support requests/tickets, while the route inventory only defines platform-operator case operations | Open |
 | AUD-004 | P1 — persistence gap | Support data | The support runbook's required case history, messages, evidence, tasks and deadline data are not fully represented in the canonical schema | Open |
@@ -28,7 +28,7 @@ The audit found **six material implementation-readiness findings** and **one doc
 
 **Positive control:** a literal permission-key comparison found **131 unique permission keys** referenced by `API-ROUTES.md` and **131 unique keys** in `ROLE-PERMISSIONS-MATRIX.md`, with no set differences. That check does not replace runtime authorization tests.
 
-**Readiness conclusion:** the specifications are a useful implementation baseline, but database generation and the affected support/payment capabilities should not proceed until their P0/P1 findings and associated decisions are closed with recorded evidence.
+**Readiness conclusion:** the specifications are a useful implementation baseline. The enum vocabulary is now reconciled at the documentation level, but database generation still requires actual Prisma/SQL validation and the remaining decision gates. Affected support/payment capabilities should not proceed until their P0/P1 findings and associated decisions are closed with recorded evidence.
 
 ## 2. Audit scope and method
 
@@ -57,51 +57,41 @@ This audit did **not** run a TypeScript build, Prisma validation, SQL migration,
 
 ## 3. Findings register
 
-### AUD-001 — Canonical enum catalogue omits types used by schema columns
+### AUD-001 — Canonical enum catalogue omitted custom types used by schema columns
 
-<badge color="danger">P1 — implementation blocker</badge>
+<badge color="success">Closed — documentation contract</badge>
 
-**Sources**
+**Sources updated**
 
-- `DATABASE-SCHEMA.md` §4 — Proposed enum catalogue.
-- `DATABASE-SCHEMA.md` §§3.2–3.6 and §12 — typed table definitions and enum/state alignment.
-- `DATABASE-CONSTRAINTS.md` — persistence and migration verification requirements.
+- `DATABASE-SCHEMA.md` §4 now defines 65 canonical enum types with explicit values.
+- `DATABASE-SCHEMA.md` §12.12 now maps all 65 enum types to their column usage and owning lifecycle/domain document.
+- `STATE-MACHINES.md` §10 defines auxiliary lifecycles for assignment, owner transfer, moderation, document/media publication, adjustments, credit notes, financial periods, plan catalogue, actor attribution and classifications.
+- `DATABASE-CONSTRAINTS.md` §21.9 adds enum/type existence, ownership, migration compatibility and test requirements.
 
-**Evidence**
+**Resolution**
 
-The schema uses the following custom status types in column definitions, but they are not listed in §4's canonical enum catalogue:
+The original review excerpt identified 11 missing status/action types. A complete custom-type scan found 16 additional enum definitions missing from the original catalogue; the canonical catalogue is now expanded from 49 to 65 types.
 
-| Type referenced by a column | Example schema location |
-|---|---|
-| `account_status` | §12 platform/account tables |
-| `adjustment_status` | §12 financial adjustments |
-| `assignment_status` | §12 property assignments |
-| `credit_note_status` | §12 credit notes |
-| `financial_period_status` | §12 financial periods |
-| `moderation_action_status` | §12 moderation actions |
-| `moderation_case_status` | §12 moderation reports |
-| `ownership_transfer_status` | §12 ownership transfers |
-| `plan_status` | §12 subscription plans |
-| `settlement_status` | §12.8 gateway settlements |
+Three misleading types were removed rather than given invented lifecycle values:
+- `accounts.status` now reuses `record_status`; no separate `account_status` is defined.
+- `signer_type` is a controlled `VARCHAR(60)` until Legal/Product approve the exact party-role catalogue.
+- `proration_method` is a controlled nullable `VARCHAR(40)` until billing policy approves the allowed methods.
 
-The schema also types a moderation action column as `moderation_action_type`, which is not defined in the Section 4 catalogue.
+Other flexible identifiers (such as `adjustment_type`, `agreement_type`, `document_type`, source/reference types, event/resource/target keys, provider keys and MIME types) remain controlled strings, not invented enums. Settlement values are now explicit and aligned with STATE-MACHINES §7.4; `not_applicable` is derived rather than stored on a gateway-settlement row.
 
-The settlement omission has an additional cross-document consequence: `STATE-MACHINES.md` §7.4 describes the settlement lifecycle (`not_applicable`, `pending`, `partially_settled`, `settled`, `settlement_exception`), while `DATABASE-SCHEMA.md` §12.8 and its §12.12 matrix reference `settlement_status` without defining it in §4.
+**Why this closes the documentation finding**
 
-**Why it matters**
+Every declared enum now has an explicit value set and an ownership/use mapping. The schema no longer references the removed `account_status`, `signer_type` or `proration_method` custom types. The constraint checklist prevents future undocumented types and unreviewed enum migrations.
 
-An ORM/schema implementation cannot safely infer the intended database type or allowed values from a column name. Different engineers may invent incompatible enum names or state sets. This undermines generated types, validation, migrations, constraints and state-machine parity.
+**Remaining implementation verification — not yet complete**
 
-**Required remediation**
+- [ ] Extract actual Prisma/SQL enum declarations once implementation schema exists and compare them against all 65 types.
+- [ ] Run ORM/schema validation and clean-install migration tests.
+- [ ] Add positive/negative persistence tests for enum values and lifecycle guards.
+- [ ] Confirm decision-gated values and omit optional types from migrations until their feature decisions are approved.
 
-1. Add every intentionally enum-backed type to the canonical catalogue with approved values and a link to its owning lifecycle.
-2. For any type that should instead be text plus a check constraint or a lookup table, change the column contract explicitly and document the enforcement model.
-3. Define the settlement state values in the canonical catalogue and align them with STATE-MACHINES §7.4 and the reconciliation model.
-4. Add an automated documentation/schema check that fails when a custom enum-typed column lacks a catalogue definition or the owning state machine.
-5. Do not generate Prisma models or migrations until the final type inventory is reviewed.
-
-**Accountable owners:** Backend / Database owner; domain owners for Finance, Platform Governance and Marketplace.  
-**Closure evidence:** approved type inventory, updated schema and state machine, migration review, generated-client validation and positive/negative persistence tests.
+**Accountable owners:** Backend / Database owner, with domain owners for Finance, Platform Governance, Marketplace, Product and Legal.  
+**Status meaning:** Closed as a documentation-consistency defect only. This does not claim Prisma models, SQL enums, migrations or runtime validation have been implemented.
 
 ### AUD-002 — Live-payment production gate does not explicitly require Legal sign-off
 
@@ -345,7 +335,7 @@ Do not resolve a finding by adding a note to only one document. Changes affectin
 
 | Finding | Primary owner | Dependency | Status |
 |---|---|---|---|
-| AUD-001 | Backend / Database | Domain state owners | OPEN |
+| AUD-001 | Backend / Database | Domain state owners | CLOSED — documentation contract; runtime validation pending |
 | AUD-002 | Legal / Finance / Product / Engineering | Written fund-flow and entity classification | OPEN — live-payment hard stop |
 | AUD-003 | Product / Backend API / Security | Approved channels and requester model | OPEN |
 | AUD-004 | Backend / Database / Privacy | Approved case/event/evidence model | OPEN |
