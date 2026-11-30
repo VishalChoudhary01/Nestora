@@ -375,7 +375,7 @@ sequenceDiagram
   Finance->>API: Confirm or reject
   API->>Auth: Verify confirmer and maker-checker policy
   Auth-->>API: Authorized decision
-  API->>DB: Create confirmed payment + approved allocations + journal + audit/outbox; mark submission confirmed
+  API->>DB: Create confirmed payment + approved allocations + journal + audit/outbox and mark submission confirmed
   DB-->>API: Committed result
   API-->>UI: Confirmed or rejected
 ~~~
