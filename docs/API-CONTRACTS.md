@@ -1675,3 +1675,87 @@ Until decisions are approved, use the safe defaults above and keep affected endp
 - [ ] Contract tests cover concealment, step-up, approval, stale-version, idempotency, revocation and races.
 - [ ] Implementation status is verified from runtime code/tests, not inferred from documentation.
 
+
+---
+
+# 40. Customer support requester API DTO contract
+
+This contract applies only to authenticated requester routes in `API-ROUTES.md` §16.1. It does not define anonymous/public intake, attachments, proxy participants or statutory grievance filing.
+
+## 40.1 Create case request
+
+```ts
+type CreateSupportCaseRequest = {
+  category: "account" | "workspace" | "marketplace" | "application" |
+    "tenancy" | "billing" | "payment" | "maintenance" | "subscription" | "other";
+  subject: string;       // trimmed, 5–180 characters
+  description: string;   // plain text, bounded by server policy
+  relatedResource?: {
+    type: "organization" | "listing" | "application" | "tenancy" |
+      "invoice" | "payment" | "maintenance";
+    id: string;          // UUID; relationship checked server-side
+  };
+  locale?: string;       // allow-listed BCP-47 value
+};
+```
+
+Required headers: authenticated session, CSRF token for cookie-authenticated mutation, `Idempotency-Key`, `Content-Type: application/json`. The server derives requester, initial status, priority, complaint/statutory classification, queue and timestamps. These are not request fields.
+
+## 40.2 Case summary response
+
+```ts
+type CustomerSupportCaseSummary = {
+  id: string;
+  reference: string;
+  subject: string;
+  category: string;
+  customerStatus: "open" | "in_progress" | "waiting_for_you" | "resolved" | "closed";
+  createdAt: string;
+  updatedAt: string;
+  lastCustomerVisibleActivityAt: string | null;
+  canReply: boolean;
+  canRequestReopen: boolean;
+};
+```
+
+The server may map internal states to a customer-safe status. Do not expose internal queue, assignment, priority, severity, statutory flags, staff notes, access grants, internal audit events or raw linked-resource details. `canReply` and `canRequestReopen` are advisory UI affordances; server-side policy is authoritative.
+
+## 40.3 Message request and response
+
+```ts
+type CreateCustomerSupportMessageRequest = { body: string };
+type CustomerSupportMessage = {
+  id: string;
+  sender: "you" | "nestora_support";
+  body: string;
+  createdAt: string;
+};
+```
+
+The requester cannot set sender, visibility, recipient, case status or attachment references. Internal notes are excluded by the data query and DTO projection. Message bodies are untrusted text and must be escaped on output. No raw HTML rendering.
+
+## 40.4 Reopen request
+
+```ts
+type ReopenSupportCaseRequest = { reason: string };
+```
+
+The server accepts this only when the case is `resolved` and an approved reopen policy is active. No customer reopen of `closed` cases. The exact reopen time window remains unresolved; do not hard-code a duration.
+
+## 40.5 Error behavior
+
+| Condition | HTTP / public code | Behavior |
+|---|---|---|
+| Missing/expired session | 401 / AUTHENTICATION_REQUIRED | No case data |
+| Foreign or missing case | 404 / RESOURCE_NOT_FOUND | Identical response |
+| Invalid body, unknown privileged fields | 400 / VALIDATION_ERROR | No mutation |
+| Rate limit exceeded | 429 / RATE_LIMITED | Retry guidance; no duplicate |
+| Case does not allow reply/reopen | 409 / RESOURCE_CONFLICT | State unchanged |
+| Same idempotency key, different body | 409 / IDEMPOTENCY_KEY_REUSED | No second message/case |
+| Storage/evidence upload before approval | 404/409 per published capability contract | No upload intent or object key accepted |
+
+## 40.6 Runtime schema and contract-test requirements
+
+The implementation must provide strict runtime schemas (for example, Zod) matching these DTOs. Unknown keys are rejected; TypeScript interfaces alone are not validation.
+
+Contract tests must prove requester identity is server-derived; foreign-case IDs and absent IDs are indistinguishable; cursor tokens cannot cross requester scopes; idempotency binds the normalized request; content is bounded and safely rendered; CSRF/rate limits apply; and unsupported attachment/participant fields cannot be smuggled into requests.
