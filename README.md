@@ -51,12 +51,12 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**Error handling and failure semantics**](docs/ERROR-HANDLING.md) — canonical error taxonomy and HTTP mapping, safe response details, domain/infrastructure translation, retry rules, payment unknown outcomes, worker/frontend recovery, request correlation and test requirements.
 - [**Complete API route specification**](docs/API-ROUTES.md)
 - [**API business logic and application use cases**](docs/API-BUSINESS-LOGIC.md)
-- [**Role and permissions matrix**](docs/ROLE-PERMISSIONS-MATRIX.md) — platform vs organization roles, permission catalogue, property scopes, sensitive approvals, and authorization tests.
+- [**Role and permissions matrix**](docs/ROLE-PERMISSIONS-MATRIX.md) — platform vs organization roles, complete API permission catalogue, property/resource scopes, custom-role grant ceilings, delegation, upload/document boundaries, sensitive approvals and route-registry drift tests.
 - [**Authentication and account security**](docs/AUTHENTICATION.md) — mandatory mobile registration, phone verification, password/session security, CSRF, recovery, contact changes, and account lifecycle.
 - [**Verification flows and OTP security**](docs/VERIFICATION-FLOWS.md) — OTP lifecycle, delivery ambiguity, resend/lockout, phone/email changes, recovery, tenant linking, and invitation verification.
 - [**Platform admin governance**](docs/ADMIN-GOVERNANCE.md) — privileged grants, MFA/step-up, dual approval, break-glass, support access, suspension, moderation, appeals, audit, and emergency revocation.
 - [**Audit logging and activity history**](docs/AUDIT-LOGGING.md) — attributable organization/platform events, sensitive-read auditing, atomic writes, append-only controls, tamper-evident archives, scoped audit access, retention, and incident investigation.
-- [Authorization](docs/AUTHORIZATION.md)
+- [**Authorization architecture and enforcement**](docs/AUTHORIZATION.md) — trusted actor context, security planes, RBAC/ABAC/ReBAC, organization/property/tenant/applicant scope, support access, transaction-time checks, step-up/approval, revocation, worker identity, document access, RLS considerations and test strategy.
 - [**Security engineering specification**](docs/SECURITY.md) — threat model, trust boundaries, identity/session hardening, tenant isolation, API and file security, payment/webhook integrity, secrets, infrastructure, secure SDLC, monitoring, incident response, security tests and production release gates.
 - [**Data lifecycle, retention and privacy operations**](docs/DATA-LIFECYCLE.md) — data inventory, classification, India DPDP phased-readiness, account/organization closure, legal holds, rights requests, anonymization, deletion propagation, processor copies, backup tombstones and retention controls.
 
