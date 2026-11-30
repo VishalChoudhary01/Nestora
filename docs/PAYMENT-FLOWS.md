@@ -1009,8 +1009,10 @@ Critical database/concurrency tests must run against PostgreSQL. Provider behavi
 
 ### 22.1 Release gate
 
-Do not enable live collections until:
-- provider test/live credentials and merchant account are approved and isolated;
+Do not enable live collections until the capability-specific legal and operational release packet is complete. Sandbox certification or a successful provider test does not authorize live collection.
+
+- a dated written Indian counsel classification approves the exact legal entity, activity, merchant-of-record, provider and funds-flow arrangement, including the current RBI PA Direction and PA marketplace-business restriction;
+- the applicable LEG-DEC-004 through LEG-DEC-007 and LEG-DEC-017 decisions have documented outcomes and evidence;
 - raw-body webhook verification and durable inbox are proven;
 - unknown outcome recovery is tested end-to-end;
 - payment/allocation/journal finalization is idempotent under duplicate delivery;
@@ -1019,6 +1021,9 @@ Do not enable live collections until:
 - refund and dispute procedures are approved and tested;
 - settlement reconciliation and financial exception ownership exist;
 - finance/accounting approves chart and posting mappings;
+- Finance/CA approves the merchant, settlement, refund, tax and reconciliation treatment;
+- Security, Engineering and Product approve the exact capability, server-side live gate, provider account and customer disclosures;
+- the approval packet is linked to the exact release SHA, legal entity, provider account, environment and capability flags; an unresolved or materially changed classification keeps that flow disabled;
 - monitoring, runbooks, backups and restore-gap reconciliation are ready;
 - security and production readiness gates pass.
 
