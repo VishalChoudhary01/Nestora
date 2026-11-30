@@ -3,6 +3,7 @@
 **Status:** Expanded target domain contract; accounting policy and statutory treatment require qualified Finance/Accounting approval  
 **Product:** Multi-tenant rental property management SaaS with integrated marketplace  
 **Initial market:** India · Default currency INR · Default organization timezone Asia/Kolkata  
+**Display localization:** See `LOCALIZATION-AND-I18N.md`; user locale never determines source currency, money precision, rounding, tax or due-date semantics.
 **Persistence target:** PostgreSQL NUMERIC and Prisma Decimal; immutable source records and double-entry journals  
 **Financial domains:** Rental receivables/collections · Security deposits · Property expenses · Nestora SaaS billing (separate)  
 **Related specifications:** PRD.md, BUSINESS-RULES.md, STATE-MACHINES.md, DATABASE-SCHEMA.md, DATABASE-CONSTRAINTS.md, DATABASE-MIGRATIONS.md, PAYMENT-FLOWS.md, PAYMENT-INTEGRATION.md, PAYMENT-RESILIENCE-AND-RECOVERY.md, WEBHOOKS-AND-IDEMPOTENCY.md, API-CONTRACTS.md, AUTHORIZATION.md, AUDIT-LOGGING.md and TESTING.md
