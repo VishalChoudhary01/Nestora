@@ -126,27 +126,40 @@ stateDiagram-v2
 
 Challenge verification and message delivery are separate dimensions. A provider timeout can leave delivery status unknown even though the SMS reached the handset. Therefore a valid OTP must remain verifiable while the challenge is otherwise active, including when delivery status is unknown.
 
+**Challenge verification lifecycle (security state):**
+
 ~~~mermaid
 stateDiagram-v2
-    [*] --> Created
-    Created --> DeliveryPending: send requested
-    DeliveryPending --> Sent: provider accepted
-    DeliveryPending --> DeliveryUnknown: provider timeout
-    DeliveryPending --> DeliveryFailed: definitive failure
-    Sent --> Verified: valid code
-    Sent --> Expired: expiry reached
-    Sent --> Locked: attempts exhausted
-    Sent --> Superseded: new challenge replaces it
-    DeliveryUnknown --> Sent: provider status confirms acceptance
-    DeliveryUnknown --> Verified: valid code received despite timeout
-    DeliveryUnknown --> Expired: expiry reached
-    DeliveryUnknown --> Locked: attempts exhausted
-    DeliveryUnknown --> Superseded: new challenge replaces it
-    DeliveryFailed --> Superseded: resend creates new challenge
+    [*] --> Pending
+    Pending --> Verified: valid purpose-bound proof consumed
+    Pending --> Expired: TTL reached
+    Pending --> Locked: attempt limit reached
+    Pending --> Superseded: replacement challenge created
     Verified --> [*]
     Expired --> [*]
     Locked --> [*]
     Superseded --> [*]
+~~~
+
+**Delivery lifecycle (operational state):**
+
+~~~mermaid
+stateDiagram-v2
+    [*] --> Queued
+    Queued --> Processing: worker claims delivery
+    Processing --> Sent: provider accepted
+    Processing --> DeliveryUnknown: provider outcome ambiguous
+    Processing --> FailedRetryable: transient definitive failure
+    Processing --> FailedTerminal: permanent rejection
+    DeliveryUnknown --> Sent: provider lookup/callback confirms acceptance
+    DeliveryUnknown --> FailedRetryable: provider confirms retryable non-acceptance
+    DeliveryUnknown --> FailedTerminal: provider confirms terminal non-acceptance
+    Sent --> Delivered: provider delivery receipt
+    FailedRetryable --> Queued: bounded retry after backoff
+    Queued --> Cancelled: challenge superseded/expired before send
+    Delivered --> [*]
+    FailedTerminal --> [*]
+    Cancelled --> [*]
 ~~~
 
 | Transition | Guard / behavior |
@@ -160,7 +173,7 @@ stateDiagram-v2
 | Sent/DeliveryUnknown → Locked | Attempt limit reached |
 | Active challenge → Superseded | Controlled resend/rotation creates a new challenge and invalidates old code under the selected policy |
 
-**Modeling note:** The diagram shows a combined lifecycle for readability. Prefer persisting challenge verification state separately from delivery status in the final schema. For example, challenge state may be pending, verified, expired, locked, or superseded, while message delivery is queued, accepted, unknown, failed, or delivered. A later failed delivery receipt must never undo a successful verification.
+**Canonical persistence rule:** Challenge state and delivery state are separate columns/dimensions. Challenge uses `verification_challenge_state`; message delivery uses `delivery_status`. A provider callback mutates delivery evidence only and never changes challenge verification state.
 
 **Invariants:**
 - Only one successful verification consumes a challenge.
@@ -228,17 +241,15 @@ Canonical membership states: active, suspended, revoked. Invitation lifecycle is
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Invited
-    Invited --> Active: invite accepted
-    Invited --> Revoked: inviter cancels
-    Invited --> Expired: invite expires
+    [*] --> Active: invitation accepted or approved direct add
     Active --> Suspended: temporary access restriction
-    Suspended --> Active: reinstated
+    Suspended --> Active: reinstated by authorized actor
     Active --> Revoked: member removed
     Suspended --> Revoked: removed
     Revoked --> [*]
-    Expired --> [*]
 ```
+
+An invitation is a separate aggregate and has its own lifecycle in Section 4.3. A membership row does not exist in an invited state.
 
 - Membership activation requires a valid invitation acceptance or approved direct-add command, verified user identity, and organization policy. The invited state belongs to the invitation, not the membership row.
 - Suspending/revoking membership blocks subsequent protected requests immediately after the state change commits.
@@ -551,22 +562,20 @@ Derived payment state:
 - `overdue`: due date has passed and outstanding balance is positive.
 - `overdue_partially_paid`: optional display combination, not a separate financial source of truth.
 
-```mermaid
+**Persisted invoice document lifecycle (\`invoice_document_status\`):**
+
+~~~mermaid
 stateDiagram-v2
     [*] --> Draft
-    Draft --> Issued: issue invoice
-    Draft --> Voided: discard before issue
-    Issued --> PartiallySettled: valid allocation/credit applied
-    Issued --> Settled: balance reaches zero
-    Issued --> Voided: controlled cancellation/credit policy
-    PartiallySettled --> Settled: balance reaches zero
-    PartiallySettled --> PartiallySettled: additional partial allocation
-    PartiallySettled --> Credited: full credit/approved adjustment
-    Issued --> Credited: full credit/approved adjustment
-    Settled --> PartiallySettled: refund/reversal affects allocation under policy
+    Draft --> Issued: issue immutable invoice snapshot
+    Draft --> Voided: discard draft with reason/history
+    Issued --> Voided: controlled void with reason and accounting policy
+    Issued --> Credited: full credit under approved credit-note model
     Voided --> [*]
     Credited --> [*]
-```
+~~~
+
+**Settlement state is derived, not part of \`invoice_document_status\`:** unpaid, partially_paid, paid, and overdue are projections from immutable issued totals, valid allocations/credits/adjustments, due date and organization business date. Partial credits do not move the document state backward. A refund does not automatically reopen an invoice.
 
 The diagram illustrates financial outcome changes; implementation should keep invoice document lifecycle separate from settlement calculation where possible. Prefer immutable invoice plus credit/adjustment and allocation records rather than mutating the original invoice total/status backwards.
 
@@ -585,35 +594,7 @@ Rules:
 
 Payment attempt is distinct from confirmed payment and from gateway settlement.
 
-```mermaid
-stateDiagram-v2
-    [*] --> Created
-    Created --> OrderCreationPending: request order
-    OrderCreationPending --> OrderCreated: provider confirms order
-    OrderCreationPending --> OutcomeUnknown: timeout/ambiguous response
-    OrderCreationPending --> Failed: definitive provider rejection
-    OutcomeUnknown --> OrderCreated: provider lookup finds order
-    OutcomeUnknown --> AwaitingReconciliation: status cannot yet be confirmed
-    OrderCreated --> AwaitingCustomer: checkout available
-    AwaitingCustomer --> ProviderProcessing: customer submits payment
-    AwaitingCustomer --> Cancelled: user/provider cancels
-    AwaitingCustomer --> Expired: attempt expiry
-    ProviderProcessing --> Captured: verified provider success
-    ProviderProcessing --> Failed: verified failure
-    ProviderProcessing --> OutcomeUnknown: ambiguous provider outcome
-    OutcomeUnknown --> Captured: verified event/status success
-    OutcomeUnknown --> Failed: definitive provider failure
-    OutcomeUnknown --> AwaitingReconciliation: unresolved beyond threshold
-    AwaitingReconciliation --> Captured: reconciliation confirms success
-    AwaitingReconciliation --> Failed: reconciliation confirms failure
-    AwaitingReconciliation --> ManualReview: cannot safely determine
-    ManualReview --> Captured: reviewed evidence confirms success
-    ManualReview --> Failed: reviewed evidence confirms failure
-    Captured --> [*]
-    Failed --> [*]
-    Cancelled --> [*]
-    Expired --> [*]
-```
+The online attempt lifecycle uses the canonical `payment_attempt_status` values and transition table in Section 16.20. This workflow separates provider order creation from the later customer payment outcome.
 
 Rules:
 - Persist attempt and idempotency key before provider interaction.
@@ -662,28 +643,7 @@ Suggested states: `recorded_pending_confirmation`, `confirmed`, `rejected`, `rev
 
 ## 7.6 Refund lifecycle
 
-```mermaid
-stateDiagram-v2
-    [*] --> Requested
-    Requested --> PendingApproval: approval required
-    Requested --> ProviderSubmissionPending: auto-approved policy
-    Requested --> Rejected: invalid/not approved
-    PendingApproval --> ProviderSubmissionPending: approved
-    PendingApproval --> Rejected: rejected
-    ProviderSubmissionPending --> Submitted: provider accepts request
-    ProviderSubmissionPending --> OutcomeUnknown: timeout
-    ProviderSubmissionPending --> Failed: definitive rejection
-    OutcomeUnknown --> Submitted: provider lookup finds refund
-    OutcomeUnknown --> Failed: provider confirms no refund/rejection
-    OutcomeUnknown --> ManualReview: unresolved
-    Submitted --> Succeeded: verified provider success
-    Submitted --> Failed: verified provider failure
-    ManualReview --> Succeeded: verified evidence
-    ManualReview --> Failed: verified evidence
-    Succeeded --> [*]
-    Rejected --> [*]
-    Failed --> [*]
-```
+The refund lifecycle uses the canonical `refund_status` values and transition table in Section 16.21. An unknown provider result remains reserved and is reconciled against the same provider refund identity.
 
 - Requested refund references a captured payment and remaining refundable value.
 - Approval rules are checked before provider call.
