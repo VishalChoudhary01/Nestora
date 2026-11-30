@@ -292,11 +292,12 @@ Suggested error categories:
 | Category | Example codes | HTTP mapping |
 |---|---|---:|
 | Input | VALIDATION_ERROR, INVALID_PHONE, INVALID_AMOUNT | 400 or 422 per contract |
-| Authentication | UNAUTHENTICATED, SESSION_EXPIRED, ACCOUNT_SUSPENDED | 401 |
-| Authorization | FORBIDDEN, PROPERTY_ACCESS_DENIED | 403 or non-disclosing 404 |
+| Authentication | AUTHENTICATION_REQUIRED, SESSION_EXPIRED, SESSION_REVOKED | 401 |
+| Authorization | PERMISSION_DENIED | 403 when disclosure is safe; concealed resources use RESOURCE_NOT_FOUND (404) |
+| Step-up/approval | STEP_UP_REQUIRED | 403; APPROVAL_REQUIRED, APPROVAL_INVALID | 409 |
 | Resource | RESOURCE_NOT_FOUND | 404 |
-| Conflict | DUPLICATE_PHONE, INVALID_STATE_TRANSITION, TENANCY_OVERLAP, IDEMPOTENCY_CONFLICT | 409 |
-| Preconditions | VERIFICATION_REQUIRED, AGREEMENT_REQUIRED, PAYMENT_CONFIRMATION_REQUIRED | 412 or 409 by contract |
+| Conflict | RESOURCE_CONFLICT, INVALID_STATE_TRANSITION, TENANCY_DATE_CONFLICT, IDEMPOTENCY_KEY_REUSED, OPERATION_IN_PROGRESS | 409 |
+| Preconditions | PRECONDITION_REQUIRED | 428 when required precondition is missing; VERSION_CONFLICT | 412 when stale |
 | Rate limit | RATE_LIMITED, OTP_COOLDOWN | 429 |
 | External dependency | OTP_PROVIDER_UNAVAILABLE, PAYMENT_PROVIDER_UNAVAILABLE | 502/503/504 |
 | Internal | INTERNAL_ERROR | 500 |
@@ -519,7 +520,7 @@ Search indexing failure does not rollback the DB publication. Retry index job; p
 
 ## 10.3 Unpublish/pause/archive listing
 
-- Require listing.manage or higher permission.
+- Require the exact command permission (`listing.pause`, `listing.unpublish`, `listing.archive`, or `listing.update`) plus property scope. Publishing requires `listing.publish`; do not use an umbrella `listing.manage` permission.
 - Validate allowed transition and reason.
 - Change listing state and audit in transaction.
 - Outbox removes from active search.
@@ -575,7 +576,7 @@ Search indexing failure does not rollback the DB publication. Retry index job; p
 
 ## 11.1 Create tenant profile
 
-- Require tenant.create or tenancy.manage permission.
+- Require `tenant.create` for tenant-profile creation or the exact tenancy command permission (`tenancy.create`, `tenancy.update`, etc.). Do not use an umbrella `tenancy.manage` permission.
 - Validate minimum information and organization scope.
 - Check possible duplicates using verified contact; do not auto-merge ambiguous candidates.
 - Create profile with unverified/pending status as appropriate.
@@ -627,7 +628,7 @@ Transaction:
 9. Commit.
 
 Failure:
-- If overlap constraint fails, return TENANCY_OVERLAP conflict.
+- If the approved overlap constraint fails, return canonical `TENANCY_DATE_CONFLICT` (409); do not disclose another tenancy's private dates or tenant identity.
 - If another guard fails, leave tenancy unchanged.
 - Notification/search failure after commit retries independently.
 - No invoice is generated unless billing schedule and period policy require it.
@@ -760,13 +761,13 @@ Flow:
 3. Load canonical invoice balance and currency.
 4. Validate amount is positive and not above permitted payable amount; apply approved split/multi-invoice policy.
 5. Begin short DB transaction.
-6. Insert payment_attempt with internal ID, amount, currency, provider, request hash, idempotency and state order_creation_pending.
+6. Insert payment_attempt with internal ID, amount, currency, provider, request hash, idempotency and state `order_requested`.
 7. Persist provider-order creation command/outbox or a durable work item.
 8. Commit.
 9. Worker/application adapter calls provider outside DB transaction with internal attempt reference.
-10. Persist provider order ID and order_created/awaiting_customer on verified response.
-11. If response times out ambiguously, set outcome_unknown and schedule provider lookup/reconciliation; do not create another attempt automatically.
-12. Return attempt/order DTO to client when ready, or a stable processing response if asynchronous creation is used.
+10. Persist the verified provider order ID and transition to `order_created`; when checkout configuration is available, transition to `checkout_pending`.
+11. If order creation is ambiguous, transition to `provider_order_outcome_unknown` and query the same provider/account/attempt identity; do not create another attempt/order automatically.
+12. Return safe checkout DTO when ready, or a durable 202 attempt/operation reference while creation is unresolved. Reauthorize each status read.
 
 Provider adapter must isolate Razorpay SDK types. Domain uses stable internal result:
 - accepted with provider order/reference;
@@ -811,7 +812,7 @@ Failure:
 - Unknown attempt: retain event for investigation; never create an unlinked payment from untrusted data.
 - Amount/currency mismatch: quarantine for manual review; do not allocate.
 - DB transaction failure: durable event remains unprocessed/retryable; idempotent retry.
-- Provider says captured but allocation is impossible because invoice was paid separately: preserve capture; keep unallocated/suspense balance or exception per approved policy. Never discard money or over-settle the invoice.
+- If provider evidence confirms capture but allocation is impossible because an invoice was separately paid, preserve provider evidence and confirmed collection. Keep funds unapplied/in suspense or in an exception workflow under the approved policy; never discard money or over-settle the invoice.
 - Receipt failure: retry independently; payment remains successful.
 
 ## 14.4 Poll provider status / reconcile unknown outcome
@@ -820,14 +821,14 @@ Failure:
 - Query provider status outside database transaction.
 - Authenticate provider response through adapter credentials/TLS and validate merchant, amount, currency and references.
 - Apply only allowed monotonic/verified state transition.
-- Never downgrade captured to failed because a stale event arrives later.
+- Never downgrade a verified collection/attempt success to failure because a stale event arrives later.
 - If still pending/unknown, retain state and schedule bounded retry.
-- If status cannot be established within policy threshold, move to manual_review and alert operations.
+- If status cannot be established within the approved reconciliation window, transition to `review_required`, preserve evidence/reservations, create an operator-visible case and alert finance/on-call.
 - Do not ask user to pay again until original attempt is resolved or safely closed under provider evidence.
 
 ## 14.5 Allocate payment
 
-- Only confirmed/captured eligible payment can be allocated.
+- Only a persisted confirmed `payments` collection record can be allocated. Attempt `succeeded` means provider collection is verified and local finalization committed; a raw provider capture not yet finalized is not allocatable.
 - Use transaction with row locks in deterministic order (payment then invoice IDs sorted).
 - Recompute available payment amount and invoice outstanding balance under lock.
 - Validate same organization and currency.
@@ -847,7 +848,7 @@ Record:
 - If pending, no invoice settlement/ledger income until confirmed.
 
 Confirm:
-- Require payment.confirm or owner permission.
+- Require `payment.confirm` and any configured independent approval/step-up. An Owner role label is not a substitute for a registered permission key.
 - Apply separation-of-duties/threshold policy if configured.
 - Lock payment and invoice rows.
 - Validate payment data and balances.
@@ -941,7 +942,7 @@ Deposit status may be a projection; transaction history is authoritative. No aut
 ## 16.2 Maintenance
 
 - Tenant request verifies linked tenant/tenancy and unit relationship.
-- Staff create/update requires maintenance.manage and property assignment.
+- Staff create/update requires `maintenance.create` or `maintenance.update` plus property assignment; assignment, resolution and reopen use their own exact permission keys.
 - Assignment only to active staff with relevant property scope.
 - Status transitions go through state machine; internal notes separate from tenant-visible comments.
 - Mark unit unavailable only through explicit inventory availability command, not implicit side effect of opening a maintenance ticket.
@@ -1156,7 +1157,7 @@ Domain events represent committed facts, not requested commands. Examples:
 - TenancyEnded
 - RentScheduleVersionActivated
 - InvoiceIssued
-- PaymentCaptured
+- PaymentCaptured (only after verified collection and atomic local finalization)
 - OfflinePaymentConfirmed
 - PaymentAllocated
 - RefundSucceeded
@@ -1311,7 +1312,7 @@ A use case is complete only when:
 - [Payment Flows](PAYMENT-FLOWS.md)
 - [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
 
-**Next recommended document:** ROLE-PERMISSIONS-MATRIX.md. Define every platform and organization role against stable permission keys and resource scopes before implementing authorization middleware/policies.
+**Next recommended work:** implement a vertical-slice use case only after the required product decisions, TypeScript/module baseline, persistence/migrations and test infrastructure are approved. Recommended first slice: create property → create unit → create listing draft → publish listing, with real PostgreSQL tenant-scope and authorization tests. Do not mark this specification implemented until code, migrations, tests and deployment evidence exist.
 
 
 ---
