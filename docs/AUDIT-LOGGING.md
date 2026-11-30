@@ -808,6 +808,14 @@ When a conflict is found, update the canonical owning document and record the de
 
 ---
 
+## 25.1 Offline payment submission audit contract — ADR-020
+
+Audit each `offline_submission_created`, `offline_submission_confirmed`, `offline_submission_rejected`, `offline_submission_duplicate_flagged`, `offline_submission_exception_resolved`, `confirmed_payment_created_from_submission`, allocation, receipt dispatch and payment reversal.
+
+Record organization/property, submission/payment IDs, actor and permission, submitter/confirmer separation, policy version, method, amount/currency, reference fingerprint, evidence ID/checksum, reason, idempotency hash, correlation ID and timestamp. Do not log UPI PIN, OTP, account login credentials, full bank statements, signed URLs or unnecessary raw bank data.
+
+Confirmation, payment creation, allocation, journal, audit event and outbox intent share one transaction. A rolled-back command must not leave a success audit event; failed attempts belong in the separate security event channel without asserting a financial state transition.
+
 ## 26. Support conversation, assignment and evidence audit contract
 
 The canonical support data model is `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md`. Audit events complement the case/message/event tables; they do not replace them.
