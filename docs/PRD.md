@@ -92,6 +92,8 @@ Nestora should:
 - Phone numbers: store normalized international format (E.164); collect a required mobile number at registration and verify it with OTP.
 - Addresses: support Indian state, city, PIN code, and locality fields while keeping the model extensible.
 - Date/time: store timestamps in UTC; render according to the organization timezone. Rental billing dates are calendar/business dates and must not be shifted by UTC conversion.
+- Language/locale: English (India) is the initial source-language proposal; additional Indian languages require an approved product and translation plan. UI locale, organization timezone and source currency are separate settings.
+- Localization: display formatting must not change persisted money, currency, UTC instants, business dates, E.164 phone values or legal document snapshots. See [LOCALIZATION-AND-I18N.md](LOCALIZATION-AND-I18N.md).
 
 The product must not assume that every future organization is in India, but India is the initial product and compliance context.
 
