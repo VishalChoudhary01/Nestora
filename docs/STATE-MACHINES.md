@@ -707,36 +707,35 @@ Suggested gateway settlement states:
 
 A captured payment can be valid even while settlement is pending. Gateway fee and net settlement are separately recorded accounting facts.
 
-## 7.5 Offline payment lifecycle
+## 7.5 Offline payment submission lifecycle
 
-Offline collection persistence is decision-gated. The canonical schema supports one of two alternatives; select one before Prisma generation and do not maintain two independently mutable pending/confirmed states.
+ADR-020 selects Option B. A pending owner-direct cash, bank-transfer or UPI claim is an `offline_payment_submissions` aggregate, not a row in `payments`.
 
-- **Option A:** `payments.status = pending_confirmation` plus a related `offline_payment_confirmations` record. No allocation, confirmed receipt or collection journal before confirmation.
-- **Option B:** a separate `offline_confirmation_status` intent/record; create the confirmed `payments` collection record only after approval.
-
-Conceptual lifecycle:
-
-~~~mermaid
+```mermaid
 stateDiagram-v2
     [*] --> PendingConfirmation
-    PendingConfirmation --> Confirmed: authorized confirmation and evidence pass
+    PendingConfirmation --> Confirmed: authorized verification
     PendingConfirmation --> Rejected: authorized rejection with reason
-    Confirmed --> Reversed: explicit reversal/adjustment command
+    PendingConfirmation --> Cancelled: permitted cancellation
+    Confirmed --> [*]: linked payment owns financial lifecycle
     Rejected --> [*]
-    Reversed --> [*]
-~~~
+    Cancelled --> [*]
+```
 
-The conceptual states map to the selected storage option; do not assume `recorded_pending_confirmation` is a persisted enum value.
+Persisted enum: `offline_submission_status = pending_confirmation | confirmed | rejected | cancelled`. Cancellation is available only if its command/policy is implemented. Do not add `reversed` to this enum. A confirmed submission remains historically confirmed even when its linked canonical payment is later reversed.
 
 Rules:
-- Record method, amount, currency, received date, tenant/tenancy/invoice intent, submitter, reference and evidence.
-- Confirmation checks actor separation/threshold under the approved role policy.
-- Only confirmed collection may be allocated, included in invoice settlement or posted as collection in the ledger.
-- Rejected pending record remains auditable and creates no confirmed financial effect.
-- Correction of confirmed record uses reversal/adjustment, never deletion.
-- Duplicate command uses idempotency; duplicate external reference is an investigation/conflict signal, not proof of duplicate payment.
+- Pending/rejected/cancelled submission has no canonical payment row, allocation, collection journal, invoice settlement effect or payment receipt.
+- Confirmation creates exactly one canonical `payments` row with `status = confirmed`, linked by unique `offline_payment_submission_id`.
+- Confirmation, approved allocations, balanced journal, audit and outbox intent commit atomically.
+- Rejection preserves actor, reason and evidence; it creates no confirmed financial effect.
+- A later reversal uses the canonical payment reversal workflow and never rewrites the submission.
+- Submission actor cannot self-confirm by default. Any owner exception requires explicit approved policy and step-up evidence.
+- Bank/UPI verification follows recipient-side evidence policy; payer screenshot or typed reference alone is not independent proof.
+- Duplicate references trigger review; similarity is not proof of duplicate.
+- Exact role grants, monetary thresholds, cash custody, overpayment/unapplied funds and deposit treatment remain Product/Finance decisions.
 
-**Decision required:** Whether authorized owner entry confirms immediately or all offline payments start pending; second-approval threshold; accepted evidence per method; select Option A or B.
+See `OFFLINE-PAYMENT-CONFIRMATION-AND-RECONCILIATION.md` for API, transaction, evidence, migration, reconciliation and test details.
 
 ## 7.6 Refund lifecycle
 
