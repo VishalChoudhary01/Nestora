@@ -8,11 +8,11 @@
 **Architecture:** Next.js API/application use cases · PostgreSQL source of truth · durable webhook inbox/outbox · separate worker
 
 **Authority boundaries**
-- \`FINANCIAL-DOMAIN.md\` owns money, invoice balance, allocation, refund, deposit, expense and ledger rules.
-- \`STATE-MACHINES.md\` owns canonical persisted state names and permitted transitions.
-- \`PAYMENT-INTEGRATION.md\` owns provider adapter, API calls, checkout fields, signature verification and provider mapping.
-- \`PAYMENT-RESILIENCE-AND-RECOVERY.md\` owns failure windows, reconciliation, retry and incident recovery.
-- \`WEBHOOKS-AND-IDEMPOTENCY.md\` owns inbox/outbox, deduplication, event processing and replay.
+- `FINANCIAL-DOMAIN.md` owns money, invoice balance, allocation, refund, deposit, expense and ledger rules.
+- `STATE-MACHINES.md` owns canonical persisted state names and permitted transitions.
+- `PAYMENT-INTEGRATION.md` owns provider adapter, API calls, checkout fields, signature verification and provider mapping.
+- `PAYMENT-RESILIENCE-AND-RECOVERY.md` owns failure windows, reconciliation, retry and incident recovery.
+- `WEBHOOKS-AND-IDEMPOTENCY.md` owns inbox/outbox, deduplication, event processing and replay.
 
 > This document connects user, API, provider, database and worker interactions. It is a target behavior specification, not evidence that the payment gateway, routes, ledger, webhook endpoint or worker has been implemented. Do not invent final refund/allocation/settlement policy where a decision is marked pending.
 
@@ -78,53 +78,53 @@ Rules:
 
 ### 3.1 Online payment attempt
 
-Use the exact persisted \`payment_attempt_status\` values from \`STATE-MACHINES.md\` Section 7.3 and \`DATABASE-SCHEMA.md\`:
+Use the exact persisted `payment_attempt_status` values from `STATE-MACHINES.md` Section 7.3 and `DATABASE-SCHEMA.md`:
 
 | State | Meaning in the user/system flow |
 |---|---|
-| \`created\` | Nestora has persisted the logical attempt |
-| \`order_requested\` | Provider order creation was requested |
-| \`order_created\` | Matching provider order reference is persisted |
-| \`provider_order_outcome_unknown\` | Provider may have created an order but response is ambiguous |
-| \`checkout_pending\` | Checkout details are safely available to the tenant |
-| \`payment_outcome_unknown\` | Tenant may have completed checkout; collection is not yet authoritative locally |
-| \`awaiting_reconciliation\` | Automatic event/lookup window has not resolved the outcome |
-| \`review_required\` | Evidence conflicts or needs authorized operator review |
-| \`succeeded\` | Collection verified and local financial finalization committed |
-| \`failed\` | Authoritative evidence proves no collection |
-| \`cancelled\` | Cancellation is accepted under provider/policy evidence |
-| \`expired\` | Expiry is safe after provider outcome checks |
+| `created` | Nestora has persisted the logical attempt |
+| `order_requested` | Provider order creation was requested |
+| `order_created` | Matching provider order reference is persisted |
+| `provider_order_outcome_unknown` | Provider may have created an order but response is ambiguous |
+| `checkout_pending` | Checkout details are safely available to the tenant |
+| `payment_outcome_unknown` | Tenant may have completed checkout; collection is not yet authoritative locally |
+| `awaiting_reconciliation` | Automatic event/lookup window has not resolved the outcome |
+| `review_required` | Evidence conflicts or needs authorized operator review |
+| `succeeded` | Collection verified and local financial finalization committed |
+| `failed` | Authoritative evidence proves no collection |
+| `cancelled` | Cancellation is accepted under provider/policy evidence |
+| `expired` | Expiry is safe after provider outcome checks |
 
-The value \`succeeded\` means verified collection and committed local finalization. It does not mean the gateway has settled funds to a bank account.
+The value `succeeded` means verified collection and committed local finalization. It does not mean the gateway has settled funds to a bank account.
 
 ### 3.2 Offline collection
 
 The canonical conceptual lifecycle is:
 
-- \`pending_confirmation\`
-- \`confirmed\`
-- \`rejected\`
-- \`reversed\` only through an explicit correction/reversal action.
+- `pending_confirmation`
+- `confirmed`
+- `rejected`
+- `reversed` only through an explicit correction/reversal action.
 
 The schema supports two alternative persistence designs. Product/Finance must select one before Prisma generation:
-- payment row with \`pending_confirmation\` plus a related confirmation record; or
+- payment row with `pending_confirmation` plus a related confirmation record; or
 - separate pending confirmation intent and create the canonical confirmed payment only after approval.
 
 Do not create two independent mutable state machines that can disagree. No allocation or collection journal is allowed before confirmation.
 
 ### 3.3 Refund
 
-Use exact persisted \`refund_status\` values:
+Use exact persisted `refund_status` values:
 
-- \`requested\`
-- \`pending_approval\`
-- \`provider_submission_pending\`
-- \`submitted\`
-- \`outcome_unknown\`
-- \`succeeded\`
-- \`failed\`
-- \`rejected\`
-- \`review_required\`
+- `requested`
+- `pending_approval`
+- `provider_submission_pending`
+- `submitted`
+- `outcome_unknown`
+- `succeeded`
+- `failed`
+- `rejected`
+- `review_required`
 
 Provider order, payment, settlement and webhook inbox statuses are separate dimensions.
 
@@ -246,17 +246,17 @@ sequenceDiagram
 - The checkout response contains only public key ID, provider order ID, amount, currency and approved display fields.
 - Never expose secret key, webhook secret, raw SDK response or internal authorization context.
 
-Exact provider API body, signature fields, timeout mapping and current Razorpay behavior belong to \`PAYMENT-INTEGRATION.md\`; do not duplicate provider implementation details here.
+Exact provider API body, signature fields, timeout mapping and current Razorpay behavior belong to `PAYMENT-INTEGRATION.md`; do not duplicate provider implementation details here.
 
 ### 5.3 Ambiguous order creation
 
 A timeout does not prove that the provider failed to create an order.
 
 1. Keep the same Nestora attempt.
-2. Mark \`provider_order_outcome_unknown\`.
+2. Mark `provider_order_outcome_unknown`.
 3. Query provider using a documented stable reference where supported.
 4. Attach a unique matching order only after amount, currency and account checks.
-5. If evidence is conflicting/multiple, move to \`review_required\`.
+5. If evidence is conflicting/multiple, move to `review_required`.
 6. Retry only under a documented safe strategy using the same logical attempt.
 7. Never create a second independent attempt/order because the UI timed out.
 
@@ -265,7 +265,7 @@ A timeout does not prove that the provider failed to create an order.
 The browser checkout result is a UX signal and may include provider identifiers/signature data for server verification. It is not the final source of payment success.
 
 After possible checkout completion:
-- show \`Payment verification pending\`;
+- show `Payment verification pending`;
 - fetch Nestora's scoped attempt status;
 - accept server-side status only;
 - do not create a fresh attempt while the existing attempt remains unknown;
@@ -325,7 +325,7 @@ sequenceDiagram
 9. Ensure a durable scanner/outbox can discover the event if Redis publication fails after inbox commit.
 10. Process business effects asynchronously and idempotently.
 
-Provider-specific response codes, raw-body details and current delivery retry expectations are owned by \`PAYMENT-INTEGRATION.md\` and \`WEBHOOKS-AND-IDEMPOTENCY.md\`.
+Provider-specific response codes, raw-body details and current delivery retry expectations are owned by `PAYMENT-INTEGRATION.md` and `WEBHOOKS-AND-IDEMPOTENCY.md`.
 
 ### 6.3 Finalization transaction
 
@@ -335,13 +335,13 @@ After authoritative evidence verifies a capture, one short PostgreSQL transactio
 2. Verify provider account, order ID, payment ID, amount and currency.
 3. Check the provider payment has not already been mapped to a canonical Nestora payment.
 4. Check the attempt is eligible; late/contradictory events enter the review path.
-5. Create/confirm exactly one \`payments\` record.
+5. Create/confirm exactly one `payments` record.
 6. Create only valid allocations; do not exceed payment or invoice eligible balance.
 7. Record unapplied funds/review exception when confirmed funds cannot be allocated safely.
 8. Post the approved balanced ledger transaction with a unique source/idempotency reference.
 9. Write required audit and outbox events.
 10. Mark the inbox event processed in the same atomic boundary where possible.
-11. Transition the attempt to \`succeeded\` only when provider collection is verified and local finalization has committed.
+11. Transition the attempt to `succeeded` only when provider collection is verified and local finalization has committed.
 12. Commit.
 
 If any local financial write fails, all local effects in the transaction roll back. The external capture remains real; retry the same finalization from durable inbox/provider evidence. Never charge again.
@@ -563,7 +563,7 @@ flowchart TD
 
 ### 10.2 Required behavior
 
-- Client sees \`Payment verification pending\`.
+- Client sees `Payment verification pending`.
 - Client status refresh is read-only and rate-limited.
 - Server queries provider using stored attempt/order references.
 - Do not create a second attempt/charge because the client timed out.
@@ -571,7 +571,7 @@ flowchart TD
 - Unknown remains unknown until authoritative evidence or controlled review.
 - If provider confirms success, use the same idempotent finalization.
 - If provider definitively confirms no capture, apply the allowed failure transition.
-- If provider lookup is still ambiguous, retain \`awaiting_reconciliation\` or \`review_required\`.
+- If provider lookup is still ambiguous, retain `awaiting_reconciliation` or `review_required`.
 - Escalation deadlines and polling schedule are owned by the resilience/operations documents.
 
 ### 10.3 Late success after expiry/cancellation/failure
@@ -580,7 +580,7 @@ A locally expired/cancelled/failed attempt may later receive contradictory provi
 
 - Never discard the event.
 - Preserve the provider evidence and map it to the existing attempt where safe.
-- Move to \`review_required\` under the canonical state machine.
+- Move to `review_required` under the canonical state machine.
 - Do not automatically over-allocate a previously settled invoice.
 - Record confirmed funds as unapplied/review-required where approved.
 - Resolve through authorized reconciliation, allocation, credit or refund policy.
@@ -644,8 +644,8 @@ sequenceDiagram
 4. Persist requester, approver and reason.
 5. Call provider outside transaction only after approval.
 6. Store provider refund ID and normalized state.
-7. Timeout becomes \`outcome_unknown\`; query the same refund identity.
-8. Only authoritative provider evidence moves to \`succeeded\` or \`failed\`.
+7. Timeout becomes `outcome_unknown`; query the same refund identity.
+8. Only authoritative provider evidence moves to `succeeded` or `failed`.
 9. On success, commit the approved allocation/credit treatment and balanced journal exactly once.
 10. Queue customer notification after financial commit.
 11. Preserve original payment and journal history.
@@ -790,7 +790,7 @@ Match:
 
 Illustrative relationship only:
 
-\`gross capture = provider fees + applicable fee taxes + net settlement\`
+`gross capture = provider fees + applicable fee taxes + net settlement`
 
 The exact fee/tax treatment must come from provider evidence and approved accountant mapping. Do not alter gross captured payment to force it to equal net bank settlement.
 
@@ -910,7 +910,7 @@ All multi-row balance limits require concurrency control and PostgreSQL integrat
 
 ## 19. Required API and operation responsibilities
 
-Exact paths and permission keys remain in \`API-ROUTES.md\`. The flow-level responsibilities are:
+Exact paths and permission keys remain in `API-ROUTES.md`. The flow-level responsibilities are:
 
 | Operation | Principal | Core requirement |
 |---|---|---|
@@ -1024,16 +1024,16 @@ Do not enable live collections until:
 
 ## 23. Related documents and ownership
 
-- \`FINANCIAL-DOMAIN.md\` — source facts, balance formulas, money, allocation, refunds, deposits, ledger and finance decisions.
-- \`STATE-MACHINES.md\` — persisted payment-attempt, offline confirmation, refund and settlement lifecycle states.
-- \`PAYMENT-INTEGRATION.md\` — Razorpay adapter, order creation, checkout callback, raw-body signature, webhook intake, provider API and settlement integration.
-- \`PAYMENT-RESILIENCE-AND-RECOVERY.md\` — unknown outcomes, provider recovery, crash windows, duplicate charge/refund, reconciliation, runbooks and disaster recovery.
-- \`WEBHOOKS-AND-IDEMPOTENCY.md\` — durable inbox/outbox, unique identities, replay, event versioning and worker consumer semantics.
-- \`DATABASE-SCHEMA.md\` and \`DATABASE-CONSTRAINTS.md\` — persisted entities, keys, constraints, allocation/refund caps and ledger integrity.
-- \`API-ROUTES.md\`, \`API-CONTRACTS.md\`, \`API-BUSINESS-LOGIC.md\` — exact routes, DTOs, errors, permissions and use-case transaction boundaries.
-- \`AUTHORIZATION.md\` and \`ROLE-PERMISSIONS-MATRIX.md\` — tenant, organization, platform and workload permissions.
-- \`AUDIT-LOGGING.md\` — actor-attributed financial actions and evidence.
-- \`TESTING.md\` — factories, database concurrency, failure injection and E2E strategy.
-- \`PRODUCTION-READINESS-CHECKLIST.md\` and \`INCIDENT-RUNBOOKS.md\` — launch approval and operator recovery.
+- `FINANCIAL-DOMAIN.md` — source facts, balance formulas, money, allocation, refunds, deposits, ledger and finance decisions.
+- `STATE-MACHINES.md` — persisted payment-attempt, offline confirmation, refund and settlement lifecycle states.
+- `PAYMENT-INTEGRATION.md` — Razorpay adapter, order creation, checkout callback, raw-body signature, webhook intake, provider API and settlement integration.
+- `PAYMENT-RESILIENCE-AND-RECOVERY.md` — unknown outcomes, provider recovery, crash windows, duplicate charge/refund, reconciliation, runbooks and disaster recovery.
+- `WEBHOOKS-AND-IDEMPOTENCY.md` — durable inbox/outbox, unique identities, replay, event versioning and worker consumer semantics.
+- `DATABASE-SCHEMA.md` and `DATABASE-CONSTRAINTS.md` — persisted entities, keys, constraints, allocation/refund caps and ledger integrity.
+- `API-ROUTES.md`, `API-CONTRACTS.md`, `API-BUSINESS-LOGIC.md` — exact routes, DTOs, errors, permissions and use-case transaction boundaries.
+- `AUTHORIZATION.md` and `ROLE-PERMISSIONS-MATRIX.md` — tenant, organization, platform and workload permissions.
+- `AUDIT-LOGGING.md` — actor-attributed financial actions and evidence.
+- `TESTING.md` — factories, database concurrency, failure injection and E2E strategy.
+- `PRODUCTION-READINESS-CHECKLIST.md` and `INCIDENT-RUNBOOKS.md` — launch approval and operator recovery.
 
 This document owns the interaction sequence and actor handoffs. It must not redefine canonical states, money rules, provider algorithms or accounting decisions already owned by the linked documents.
