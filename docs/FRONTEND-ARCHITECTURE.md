@@ -9,7 +9,7 @@
 **Server state:** TanStack Query where client-side caching and interaction are needed
 **Forms:** React Hook Form + Zod
 **Client state:** React state/context by default; Redux Toolkit only for justified cross-feature client state
-**Related documents:** PRD.md, ADR.md, ARCHITECTURE.md, FOLDER-STRUCTURE.md, UI-ROUTES-AND-NAVIGATION.md, FRONTEND-STATE-MANAGEMENT.md, SEARCH-AND-MARKETPLACE.md, API-CONTRACTS.md, API-ROUTES.md, API-BUSINESS-LOGIC.md, AUTHENTICATION.md, AUTHORIZATION.md, ROLE-PERMISSIONS-MATRIX.md, ADMIN-GOVERNANCE.md, BUSINESS-RULES.md, STATE-MACHINES.md, PAYMENT-INTEGRATION.md, PAYMENT-RESILIENCE-AND-RECOVERY.md, FILE-STORAGE.md, NOTIFICATIONS.md, AUDIT-LOGGING.md, DATA-LIFECYCLE.md, PERFORMANCE-AND-SCALING.md, OBSERVABILITY.md, TESTING.md, DEPLOYMENT.md
+**Related documents:** PRD.md, ADR.md, ARCHITECTURE.md, FOLDER-STRUCTURE.md, UI-ROUTES-AND-NAVIGATION.md, FRONTEND-STATE-MANAGEMENT.md, SEARCH-AND-MARKETPLACE.md, API-CONTRACTS.md, API-ROUTES.md, API-BUSINESS-LOGIC.md, AUTHENTICATION.md, AUTHORIZATION.md, ROLE-PERMISSIONS-MATRIX.md, ADMIN-GOVERNANCE.md, BUSINESS-RULES.md, STATE-MACHINES.md, PAYMENT-INTEGRATION.md, PAYMENT-RESILIENCE-AND-RECOVERY.md, FILE-STORAGE.md, NOTIFICATIONS.md, AUDIT-LOGGING.md, DATA-LIFECYCLE.md, PERFORMANCE-AND-SCALING.md, OBSERVABILITY.md, TESTING.md, DEPLOYMENT.md, LOCALIZATION-AND-I18N.md
 
 ---
 
@@ -462,6 +462,8 @@ Do not move sensitive data to client components merely to make it interactive. D
 
 Initial market defaults:
 - Locale: English (India) initially; design for additional Indian languages later.
+- Resolve locale from an allow-listed route/user preference/device fallback; keep user language distinct from organization timezone and record currency.
+- Use the shared translation catalogue, glossary, locale negotiation and formatting rules in LOCALIZATION-AND-I18N.md. Do not infer currency from language or device region.
 - Currency: INR for the initial product market.
 - Timezone: Asia/Kolkata for organization-local date/time defaults unless the organization model later supports another timezone.
 - Phone: display and accept India-friendly input while storing normalized E.164.
