@@ -5,11 +5,15 @@
 **Runtime:** Next.js App Router / TypeScript strict · PostgreSQL / Prisma · Redis-backed queue · separate TypeScript worker · private S3-compatible storage  
 **Initial payment provider:** Razorpay behind a provider adapter  
 **Security model:** Separate platform and organization control planes  
-**Related specifications:** PRD, ARCHITECTURE, DEPLOYMENT, SECURITY, AUTHENTICATION, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, ADMIN-GOVERNANCE, AUDIT-LOGGING, DATA-LIFECYCLE, OBSERVABILITY, BACKUP-AND-DISASTER-RECOVERY, DATABASE-MIGRATIONS, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, FILE-STORAGE, NOTIFICATIONS, FINANCIAL-DOMAIN, TESTING
+**Related specifications:** PRD, ARCHITECTURE, DEPLOYMENT, SECURITY, AUTHENTICATION, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, ADMIN-GOVERNANCE, AUDIT-LOGGING, DATA-LIFECYCLE, OBSERVABILITY, BACKUP-AND-DISASTER-RECOVERY, DATABASE-MIGRATIONS, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, FILE-STORAGE, NOTIFICATIONS, FINANCIAL-DOMAIN, TESTING, LEGAL-AND-COMPLIANCE-CHECKLIST
 
 > This document defines operational procedures to implement and rehearse. It is not evidence that 24/7 on-call, alerting, an incident-management platform, alternate provider, or any recovery infrastructure is already deployed. Response targets, severity thresholds, statutory notification requirements and escalation contacts must be approved before production.
 
 ---
+
+## 0.1 Statutory and contractual notification decisions
+
+Use `LEGAL-AND-COMPLIANCE-CHECKLIST.md` for the current legal-source register and notification applicability framework. For each incident, the Legal/Privacy owner must assess CERT-In, DPDP (including commencement), RBI/payment-provider, consumer, contractual and law-enforcement triggers independently. Preserve the decision and source version. A single regulator/customer notification must not be assumed to satisfy another regime.
 
 ## 1. Purpose
 
