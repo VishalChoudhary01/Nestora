@@ -65,6 +65,7 @@ If qualified counsel determines that a Nestora legal entity is an intermediary f
 Under the consolidated Rules updated 10 February 2026:
 
 - **Rule 3(2)(a)(i) — ordinary intermediary grievance:** the appointed Grievance Officer must acknowledge a covered complaint within **24 hours** and resolve it within **seven days from receipt**.
+- **Rule 3(2)(a)(ii) — authority order/notice acknowledgement:** the Grievance Officer must receive and acknowledge orders, notices or directions issued by the Appropriate Government, a competent authority or a court of competent jurisdiction. This clause states no numeric acknowledgement period; do not invent one. Record the source, receipt, acknowledgement and any connected action separately.
 - **Rule 3(2)(a)(i), first proviso — specified content-removal complaint:** a complaint requesting removal of information or a communication link relating to Rule 3(1)(b), except sub-clauses (i), (iv) and (xi), must be acted upon as expeditiously as possible and resolved within **36 hours of reporting**. This is a defined subset, not a universal 36-hour takedown deadline.
 - **Rule 3(2)(b) — specified individual-content complaint:** on receipt of a complaint by an individual or a person on their behalf about content prima facie exposing that individual's private area, showing the individual in full or partial nudity or a sexual act/conduct, or impersonating the individual electronically (including artificially morphed images), the intermediary must take all reasonable and practicable measures to remove or disable access within **two hours of receipt**. This is an urgent containment/action requirement for the specified content, not a general two-hour resolution period for every grievance.
 
@@ -73,6 +74,7 @@ G.S.R. 120(E), dated 10 February 2026, came into force on **20 February 2026**. 
 | IT Rules process | Required action / clock | Scope and guardrail |
 |---|---|---|
 | Rule 3(2)(a)(i) | Acknowledge within 24 hours; resolve within 7 days from receipt | Only where the entity/service is an intermediary and the complaint falls within Rule 3(2)(a) |
+| Rule 3(2)(a)(ii) | Receive and acknowledge the specified Government/competent-authority/court order, notice or direction | No numeric time period stated in this clause; record promptly under the approved operating procedure without inventing a statutory timer |
 | Rule 3(2)(a)(i), first proviso | Act expeditiously and resolve within 36 hours of reporting | Only the specified Rule 3(1)(b) removal requests, excluding sub-clauses (i), (iv) and (xi) |
 | Rule 3(2)(b) | Take all reasonable and practicable measures to remove/disable access within 2 hours of receipt | Only the enumerated individual privacy/nudity/sexual-act/impersonation complaint category; not a universal complaint-resolution clock |
 | Rule 3(1)(d) | Remove/disable access as early as possible and no later than 3 hours after actual knowledge | Only the specified court order or reasoned written intimation by the properly authorised Government/agency officer; not a user complaint clock |
@@ -85,7 +87,7 @@ The 2026 IT amendment also changed other intermediary due-diligence requirements
 
 Under Rule 3(1)(g), where information is removed or access is disabled following actual knowledge under Rule 3(1)(d), voluntarily on a Rule 3(1)(b) violation, or on a grievance under Rule 3(2), preserve the information and associated records for **180 days** for investigation, or longer where required by a court or lawfully authorised Government agency. The preservation control must protect evidence integrity and be coordinated with legal holds and privacy minimisation; do not interpret normal account-erasure or case-closure policy as permission to purge it early.
 
-Rule 3A also provides an appeal route to the Grievance Appellate Committee: a person aggrieved by a Grievance Officer decision, or whose grievance is not resolved within the applicable Rule 3(2)(a)(i), Rule 3(2)(b) or Rule 4A(11) period, may appeal under Rule 3A(3) within the period stated there; the Committee must endeavour to resolve an appeal finally within **30 calendar days** of receipt under Rule 3A(4). The exact appeal-start trigger for an unresolved/no-communication case and the applicable filing procedure should be confirmed against the current Rule text by counsel. The intermediary must comply with a Committee order and upload its compliance report as Rule 3A(7) requires. The Committee's 30-calendar-day target is the Committee's process, not an extension of the intermediary's original grievance deadlines.
+Rule 3A also provides an appeal route to the Grievance Appellate Committee: a person aggrieved by a Grievance Officer decision, or whose grievance is not resolved within the applicable Rule 3(2)(a)(i), Rule 3(2)(b) or Rule 4A(11) period, may appeal under Rule 3A(3) within **30 days from receipt of communication from the Grievance Officer**. Where a grievance is not resolved and no communication is received, the precise filing trigger must be settled by counsel rather than inferred. Rule 3A(6) requires the appeal mechanism to be an **online dispute resolution mechanism**, with the entire process from filing to decision conducted digitally. The Committee must endeavour to resolve an appeal finally within **30 calendar days** of receipt under Rule 3A(4). The intermediary must comply with a Committee order and upload its compliance report as Rule 3A(7) requires. The Committee's 30-calendar-day target is the Committee's process, not an extension of the intermediary's original grievance deadlines.
 
 Legal must separately assess the remaining Rule 3 duties, Rule 3(1)(b) categories and any other content-specific obligations before an affected content service is enabled.
 
@@ -417,6 +419,8 @@ Required event keys include:
 - `complaint_received`;
 - `intermediary_complaint_acknowledged`;
 - `intermediary_complaint_resolved`;
+- `intermediary_authority_order_notice_received`;
+- `intermediary_authority_order_notice_acknowledged`;
 - `specified_rule_3_1_b_removal_report_received`;
 - `specified_rule_3_1_b_removal_resolved`;
 - `specified_rule_3_2_b_individual_content_report_received`;
@@ -514,6 +518,7 @@ The following are logical application commands. Exact routes and permission keys
 - `recordExternalEscalation`
 - `recordDeadlineBreach`
 - `recordIntermediaryOrderResponse` — validates the court/authority, written delegation, issuing-officer rank, statutory particulars and exact content locator.
+- `acknowledgeIntermediaryAuthorityNotice` — records receipt and acknowledgement of a Rule 3(2)(a)(ii) order/notice/direction without inventing a numeric deadline.
 - `completeIntermediaryOrderRemoval`
 - `recordIntermediaryPreservation`
 - `registerGrievanceAppellateCommitteeAppeal`
@@ -592,6 +597,7 @@ Every report states effective date, policy version, time zone, as-of time, data 
 - a Rule 3(2)(a)(i) 36-hour resolution clock is not applied to excluded Rule 3(1)(b) sub-clauses (i), (iv) or (xi);
 - Rule 3(1)(d) order response is separately evidenced and met within three hours of the validated actual-knowledge event; written intimations must pass written-delegation/rank, police-DIG and required-content checks;
 - Rule 3(1)(g) preservation is applied for 180 days to the specified removed information/associated records or longer where lawfully required;
+- Rule 3A appeals are filed/processed through the fully digital mechanism; communication-based 30-day filing and any unresolved/no-communication trigger are correctly handled;
 - Rule 3A appeal and Committee-order compliance facts are recorded without overwriting the original grievance outcome;
 - from 1 January 2027, applicable amended Rule 4(5) workflow requires a recorded complaint copy and stores hash/dispatch evidence;
 - support response, supplier contact, ticket closure or refund initiation alone cannot mark redressed;
