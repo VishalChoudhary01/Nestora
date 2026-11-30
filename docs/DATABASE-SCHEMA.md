@@ -1528,7 +1528,7 @@ Always index FK columns used in joins/authorization queries. Add composite index
 | Multiple rent schedules | rent_schedules | Start with one clearly defined primary schedule only if product owner approves |
 | Billing/proration/late fees/tax | schedule and invoice items | No invented tax rate or proration formula |
 | Credit note and refund impact | invoice/credit/payment allocation | Keep documents and settlement projections separate |
-| Offline confirmation | payments/offline confirmations | Preserve actor and confirmation evidence; optional pending table |
+| Offline confirmation | `offline_payment_submissions` plus canonical `payments` after confirmation | **RESOLVED — ADR-020 Option B.** Pending claims never enter `payments`; create one confirmed payment only after authorized confirmation. Do not add a pending payment row or optional parallel confirmation table. |
 | Deposit multiplicity and dispute | deposit tables | Append-only transactions; no destructive balance edits |
 | Chart of accounts and period close | accounting | Do not post journals until accountant-approved policy |
 | Support elevation | support grants | No broad or implicit support access |
