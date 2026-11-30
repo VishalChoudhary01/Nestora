@@ -1294,25 +1294,6 @@ A use case is complete only when:
 - Documentation and roadmap are updated.
 - Typecheck, lint, test and build pass.
 
-# 27. Related documentation and next step
-
-- [Canonical Product Requirements](PRD.md)
-- [API Route Inventory](API-ROUTES.md)
-- [API Contracts](API-CONTRACTS.md)
-- [Backend/System Architecture](ARCHITECTURE.md)
-- [Folder Structure](FOLDER-STRUCTURE.md)
-- [Business Rules](BUSINESS-RULES.md)
-- [State Machines](STATE-MACHINES.md)
-- [Database Schema](DATABASE-SCHEMA.md)
-- [Database Constraints](DATABASE-CONSTRAINTS.md)
-- [Database Migrations](DATABASE-MIGRATIONS.md)
-- [Authentication](AUTHENTICATION.md)
-- [Authorization](AUTHORIZATION.md)
-- [Financial Domain](FINANCIAL-DOMAIN.md)
-- [Payment Flows](PAYMENT-FLOWS.md)
-- [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
-
-**Next recommended work:** implement a vertical-slice use case only after the required product decisions, TypeScript/module baseline, persistence/migrations and test infrastructure are approved. Recommended first slice: create property → create unit → create listing draft → publish listing, with real PostgreSQL tenant-scope and authorization tests. Do not mark this specification implemented until code, migrations, tests and deployment evidence exist.
 
 
 ---
@@ -1856,3 +1837,24 @@ Related source-of-truth documents:
 - [WEBHOOKS-AND-IDEMPOTENCY.md](WEBHOOKS-AND-IDEMPOTENCY.md)
 - [TESTING.md](TESTING.md)
 
+---
+
+# 29. Related documentation and next steps
+
+- [Canonical Product Requirements](PRD.md)
+- [API Route Inventory](API-ROUTES.md)
+- [API Contracts](API-CONTRACTS.md)
+- [Backend/System Architecture](ARCHITECTURE.md)
+- [Folder Structure](FOLDER-STRUCTURE.md)
+- [Business Rules](BUSINESS-RULES.md)
+- [State Machines](STATE-MACHINES.md)
+- [Database Schema](DATABASE-SCHEMA.md)
+- [Database Constraints](DATABASE-CONSTRAINTS.md)
+- [Database Migrations](DATABASE-MIGRATIONS.md)
+- [Authentication](AUTHENTICATION.md)
+- [Authorization](AUTHORIZATION.md)
+- [Financial Domain](FINANCIAL-DOMAIN.md)
+- [Payment Flows](PAYMENT-FLOWS.md)
+- [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
+
+**Next recommended implementation slice:** create property → create rental unit → create listing draft → publish listing, after the product/schema decisions and TypeScript module baseline are approved. Require real PostgreSQL tenant-scope and authorization tests, API contract tests, audit/outbox verification, and evidence from the exact implementation commit before marking this slice complete.
