@@ -62,6 +62,7 @@ Security planes are separate authorization contexts, not levels in one hierarchy
 | Platform | Super Admin | Active platform grant, strong MFA/step-up and governance | Explicit platform permission |
 | Platform | Platform Admin | Active platform grant | Exact assigned platform permissions |
 | Platform | Support Agent | Platform grant plus assigned case and separate support access grant | Case-scoped minimum customer data |
+| Customer self-service support | Authenticated user | Current user is the case requester; no platform grant | Own support case and customer-visible messages only |
 | Platform | Finance Operations | Platform grant | Nestora SaaS finance scope only |
 | Platform | Trust & Safety Moderator | Platform grant | Listing reports and moderation actions |
 | Organization | Primary Owner | Current owner relationship and active membership | One organization |
@@ -80,6 +81,9 @@ Prohibitions:
 - Tenant status does not imply organization staff privileges.
 - Co-occupancy does not grant access to every occupant's private records.
 - Support access does not make the agent the customer.
+- Customer support self-service is not platform support access: `/me/support-cases` is scoped by `requester_user_id = current authenticated user` and cannot read internal notes or linked customer business records.
+- A customer-supplied organization/resource ID is routing context only; validate the caller's current relationship before creating a typed case link.
+- Case requester ownership does not confer access to another participant, proxy or co-occupant; those relationships require an approved participant policy.
 - A job payload does not become a human actor or prove authorization by itself.
 
 ## 4. Trusted actor context
