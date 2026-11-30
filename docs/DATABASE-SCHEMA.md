@@ -814,6 +814,7 @@ Before migrations:
 - [State Machines](STATE-MACHINES.md)
 - [Entity Relationship Diagram](ERD.md)
 - [Database Constraints](DATABASE-CONSTRAINTS.md)
+- [SaaS Subscriptions, Plans and Entitlements](SAAS-SUBSCRIPTIONS.md)
 - [Database Migration Plan](DATABASE-MIGRATIONS.md)
 - [Authentication](AUTHENTICATION.md)
 - [Authorization](AUTHORIZATION.md)
@@ -1254,6 +1255,8 @@ These are later-phase tables. Keep them logically and financially separate from 
 - `subscription_payments`: `id`, `organization_id`, `subscription_invoice_id`, `payment_attempt_id UUID NULL`, `amount NUMERIC(19,4)`, `currency CHAR(3)`, `status payment_status`, `provider_payment_id VARCHAR(160) NULL`, `received_at NULL`, timestamps.
 - `support_tickets`: `id`, `requester_user_id`, `organization_id UUID NULL`, `category VARCHAR(80)`, `priority VARCHAR(30)`, `status support_ticket_status`, `subject VARCHAR(180)`, `description TEXT`, `assigned_platform_admin_grant_id UUID NULL`, timestamps.
 - `support_access_grants`: `id`, `support_ticket_id`, `platform_admin_grant_id`, `organization_id`, `scope JSONB`, `reason TEXT`, `approved_by_platform_admin_grant_id UUID NULL`, `starts_at`, `expires_at`, `revoked_at NULL`, `created_at`. Build only if the support-access decision is approved; grant expiry and scope must be enforced on each use.
+
+**Subscription schema refinement required before migration generation:** this first-pass list is not sufficient to preserve grandfathered commercial terms. Add an immutable `subscription_plan_versions` identity and bind `plan_entitlements` and `subscriptions` to the exact version (or an immutable equivalent snapshot). Add subscription invoice items with immutable price/quantity/period snapshots and a unique subscription-period charge identity. Add a dedicated subscription payment-attempt identity linked to a subscription invoice; do not use an untyped polymorphic payable ID that can point to either a rent invoice or subscription invoice. Add deduplicated usage-event identity and period counters/reservations if metered quotas are approved. Add scheduled plan-change history and explicit current-subscription uniqueness only after product decisions settle those semantics. Detailed requirements are in `SAAS-SUBSCRIPTIONS.md`. This is a proposed refinement, not an applied migration.
 
 ## 12.12 Canonical enum and state alignment
 
