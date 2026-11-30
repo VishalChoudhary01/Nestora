@@ -166,7 +166,7 @@ The original route inventory defined platform operator case operations but not c
 2. Decide public intake, email/phone ingestion, guest applicant access and participant/proxy rules. These are not included in the authenticated baseline.
 3. Obtain approval for the documented AUD-004 case/message/event/evidence/assignment/retention model, then complete its actual Prisma/SQL migration, backfill and PostgreSQL tests before enabling support persistence.
 4. Add runtime DTO schemas, route-to-permission drift tests, abuse/rate-limit tests, PostgreSQL authorization tests and implementation evidence.
-5. Keep attachments, anonymous intake and statutory grievance registration disabled until their separate legal/security/operational decisions are approved.
+5. Keep attachments, anonymous intake and statutory grievance registration disabled until their separate Product/Legal/Security/Privacy/Operations decisions and implementation-specific release gates are approved and evidenced.
 
 **Accountable owners:** Product / Support Operations; Backend API; Security / Authorization; Legal for public notices and statutory intake.
 
