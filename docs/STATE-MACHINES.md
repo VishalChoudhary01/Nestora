@@ -1066,7 +1066,7 @@ Critical scenario matrix:
 | SM-DEC-011 | Agreement signature provider/evidence | Agreement |
 | SM-DEC-012 | Proration, billing day fallback, late fee/grace policy | Rent schedule/invoice |
 | SM-DEC-013 | Invoice credit-note and refund impact on settlement | Invoice/payment |
-| SM-DEC-014 | Offline payment confirmation/second approval | Offline payment |
+| SM-DEC-014 | Offline confirmer roles, owner self-confirm exception, evidence and second-approval policy (persistence fixed by ADR-020) | Offline payment |
 | SM-DEC-015 | Refund approval and retry policy | Refund |
 | SM-DEC-016 | Deposit deduction/dispute/settlement policy | Deposit |
 | SM-DEC-017 | Expense approval thresholds | Expense |
