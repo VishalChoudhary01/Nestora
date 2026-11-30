@@ -534,4 +534,14 @@ Keep the frontend dependent on documented API contracts; never move business or 
 
 - Added `BACKEND-ARCHITECTURE.md` on `docs/architecture-baseline`. It defines Nestora's modular-monolith boundaries, inward dependency direction, domain/application/infrastructure separation, module ownership, suggested module layout, server-derived actor context, request pipeline, scoped repository contracts, transaction ownership, financial write path, provider ports/adapters, durable outbox/inbox, idempotency, read models, error handling, audit/observability, caching, security, testing, failure recovery, implementation sequence, and open decisions.
 - The document explicitly distinguishes the proposed target architecture from the inspected root-level Next.js repository. It does not claim that Prisma, Redis, workers, provider integrations, or the proposed module folders are already implemented.
-- Cross-document reconciliation work is now recorded in `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `API-ROUTES.md`, `API-CONTRACTS.md`, `AUTHORIZATION.md`, `ROLE-PERMISSIONS-MATRIX.md`, `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, and `API-BUSINESS-LOGIC.md`. The next documentation task is to make `IMPLEMENTATION-ROADMAP.md` trace each milestone to these contracts and evidence gates.
+- Cross-document reconciliation work is now recorded in `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `API-ROUTES.md`, `API-CONTRACTS.md`, `AUTHORIZATION.md`, `ROLE-PERMISSIONS-MATRIX.md`, `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, and `API-BUSINESS-LOGIC.md`. The milestone traceability expansion is now recorded in `IMPLEMENTATION-ROADMAP.md` Section 11. The next documentation task should be selected from the remaining documentation inventory after reviewing the actual README and roadmap; do not create a duplicate implementation plan.
+
+
+### Implementation roadmap execution-matrix expansion
+
+- Expanded `IMPLEMENTATION-ROADMAP.md` with an evidence-driven M0–M11 execution matrix.
+- Mapped milestone families to canonical BUSINESS-RULES identifiers, STATE-MACHINES sections and unresolved SM-DEC gates, API-ROUTES groups/representative permissions, API-BUSINESS-LOGIC use-case families, DATABASE-SCHEMA logical data groups and DATABASE-MIGRATIONS phases.
+- Added milestone-by-milestone implementation order, minimum unit/integration/contract/E2E and failure-injection tests, acceptance evidence, and rollback/forward-fix boundaries.
+- Added a required evidence packet for every vertical slice, shared migration/release/recovery policy, dependency and parallel-work constraints, blocking-decision index, and source-to-code drift control.
+- Preserved M0–M11 and the existing status evidence table. The roadmap remains a target execution specification: no milestone is marked accepted or released by this documentation-only change.
+- No application code, database migration, CI workflow, infrastructure, provider integration or production environment was changed or claimed as implemented.
