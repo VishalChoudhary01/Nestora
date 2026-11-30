@@ -807,3 +807,347 @@ Authorization is ready only when:
 - [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
 
 **Next recommended document:** expand AUTHENTICATION.md and create VERIFICATION-FLOWS.md. The required mobile registration contract needs phone/email change, delivery ambiguity, rate limits, account recovery, resend, replay, lockout and session lifecycle specifications.
+
+
+---
+
+# 18. Route-catalogue reconciliation and missing permission keys
+
+The initial route inventory uses the following organization-scoped keys that were not represented in the earlier permission tables. These keys are now part of the proposed canonical permission registry and must be added to the typed permission catalogue before API implementation.
+
+| Permission key | Purpose | Owner | Manager | Accountant | Operations | Additional guard |
+|---|---|:---:|:---:|:---:|:---:|---|
+| `amenity.read` | Read allowed global/workspace amenity catalogue | ✓ | Assigned | — | Assigned | Catalogue visibility and organization scope |
+| `amenity.manage` | Create/manage workspace amenities | ✓ | Config/Assigned | — | — | Global catalogue is platform-owned |
+| `billing.run.read` | Read recurring billing run history | ✓ | Config/Assigned | ✓ | — | Organization scope; no unrelated tenant records |
+| `billing.run.preview` | Preview eligible billing periods without mutation | ✓ | Config/Assigned | Config | — | Read-only calculation; no invoice side effect |
+| `billing.run.execute` | Execute an approved/manual recurring billing run | Protected | —/Config | Config/approval | — | Server-computed periods, idempotency, audit and invoice uniqueness |
+| `document.read` | Read/download an authorized organization document | ✓ | Config/Assigned | — | — | Resource-specific policy; tenant identity/agreement docs use dedicated tenant-document checks |
+| `maintenance.attachment.upload` | Create private maintenance attachment upload intent | ✓ | Assigned | — | Assigned | Request and property scope; tenant uploads use tenant relationship policy |
+| `media.delete` | Detach/archive eligible media from its parent | ✓ | Assigned/Config | — | — | Cannot delete executed agreement or financial evidence |
+| `media.upload.complete` | Complete a previously authorized media upload intent | ✓ | Config/Assigned | — | Assigned only for permitted maintenance target | Must match the original upload intent, parent and uploader; not a standalone attachment permission |
+| `member.invitation.read` | Read invitation history and pending invitations | ✓ | — | — | — | Organization member administration scope |
+| `member.manage` | Reinstate a suspended membership where policy allows | ✓ | — | — | — | Cannot reinstate a platform grant or override account suspension |
+| `property.media.upload` | Create property-media upload intent | ✓ | Assigned | — | — | Property assignment and private/public media policy |
+| `unit.media.upload` | Create rental-unit media upload intent | ✓ | Assigned | — | — | Parent unit must resolve to assigned property |
+
+The table uses the existing conservative role baseline. `Config` means an explicit permission grant by an authorized role administrator; it is not implied by a role title. Protected billing-run execution requires its independent approval/step-up policy to be decided before enablement.
+
+### 18.1 Upload intent and completion rules
+
+- `property.media.upload`, `unit.media.upload`, and `maintenance.attachment.upload` authorize creation of an upload intent for the specific parent resource.
+- `media.upload.complete` is evaluated against the persisted upload intent. It does not allow an actor to choose a different parent, organization, visibility, or storage key during completion.
+- The completing actor must be the original authorized uploader or a separately authorized service principal, according to the upload workflow.
+- A completion request must re-check that the parent still exists, remains in scope, and permits the media category/visibility.
+- `media.delete` is detach/archive permission, not permission to delete the underlying object if another historical record references it.
+- Private agreement, tenant identity and financial evidence downloads require their own relationship/purpose authorization even when an organization document permission is present.
+
+### 18.2 Billing-run rules
+
+- `billing.run.read` does not authorize execution or mutation.
+- `billing.run.preview` must be read-only and disclose only periods/resources in the actor's scope.
+- `billing.run.execute` is a high-impact command. It must use server-calculated eligibility, stable billing keys, safe catch-up bounds, idempotency, invoice uniqueness and audit.
+- A billing-run permission does not permit editing an issued invoice or changing rent schedule terms.
+- Manual billing execution must not bypass the tenancy state, effective-dated schedule, organization timezone or invoice period rules.
+
+---
+
+# 19. Effective permission grant model
+
+A permission assignment is not simply a string on a role. The effective grant must retain enough context to answer who can do what, to which resource, in which organization, under which grant version, and whether the grant can still be delegated.
+
+Recommended conceptual model:
+
+~~~ts
+type SecurityPlane = "platform" | "organization";
+
+type OrganizationPermissionKey =
+  | "organization.read"
+  | "organization.settings.read"
+  | "organization.settings.update"
+  | "organization.owner.transfer"
+  | "member.read"
+  | "member.invite"
+  | "member.invitation.read"
+  | "member.manage"
+  | "member.suspend"
+  | "member.remove"
+  | "role.read"
+  | "role.assign"
+  | "role.manage"
+  | "property.read"
+  | "property.create"
+  | "property.update"
+  | "property.archive"
+  | "property.restore"
+  | "property.assignment.read"
+  | "property.assignment.manage"
+  | "property.media.upload"
+  | "unit.read"
+  | "unit.create"
+  | "unit.update"
+  | "unit.archive"
+  | "unit.restore"
+  | "unit.availability.manage"
+  | "unit.media.upload"
+  | "amenity.read"
+  | "amenity.manage"
+  | "listing.read"
+  | "listing.create"
+  | "listing.update"
+  | "listing.publish"
+  | "listing.pause"
+  | "listing.unpublish"
+  | "listing.archive"
+  | "listing.media.manage"
+  | "application.read"
+  | "application.review"
+  | "application.approve"
+  | "application.note"
+  | "viewing.read"
+  | "viewing.manage"
+  | "viewing.confirm"
+  | "tenant.read"
+  | "tenant.create"
+  | "tenant.update"
+  | "tenant.invite"
+  | "tenant.archive"
+  | "tenant.document.read"
+  | "tenant.document.upload"
+  | "tenant.document.verify"
+  | "tenancy.read"
+  | "tenancy.create"
+  | "tenancy.update"
+  | "tenancy.submit"
+  | "tenancy.approve"
+  | "tenancy.activate"
+  | "tenancy.move_in"
+  | "tenancy.notice"
+  | "tenancy.move_out"
+  | "tenancy.terminate"
+  | "tenancy.occupant.manage"
+  | "agreement.read"
+  | "agreement.create"
+  | "agreement.version.create"
+  | "agreement.issue"
+  | "agreement.signature.record"
+  | "agreement.execute"
+  | "agreement.void"
+  | "document.read"
+  | "media.upload.complete"
+  | "media.delete"
+  | "rent_schedule.read"
+  | "rent_schedule.create"
+  | "rent_schedule.update"
+  | "rent_schedule.version.create"
+  | "rent_schedule.activate"
+  | "rent_schedule.end"
+  | "billing.run.read"
+  | "billing.run.preview"
+  | "billing.run.execute"
+  | "invoice.read"
+  | "invoice.create"
+  | "invoice.update"
+  | "invoice.issue"
+  | "invoice.void"
+  | "invoice.credit"
+  | "invoice.notify"
+  | "payment.read"
+  | "payment.initiate"
+  | "payment.record_offline"
+  | "payment.confirm"
+  | "payment.allocate"
+  | "payment.allocate.reverse"
+  | "payment.reverse"
+  | "refund.read"
+  | "refund.request"
+  | "refund.approve"
+  | "refund.cancel"
+  | "reconciliation.read"
+  | "reconciliation.create"
+  | "reconciliation.resolve"
+  | "reconciliation.close"
+  | "deposit.read"
+  | "deposit.manage"
+  | "deposit.receive"
+  | "deposit.deduct"
+  | "deposit.refund"
+  | "expense.read"
+  | "expense.create"
+  | "expense.update"
+  | "expense.submit"
+  | "expense.approve"
+  | "expense.mark_paid"
+  | "expense.reverse"
+  | "expense.category.manage"
+  | "maintenance.read"
+  | "maintenance.create"
+  | "maintenance.update"
+  | "maintenance.assign"
+  | "maintenance.resolve"
+  | "maintenance.close"
+  | "maintenance.reopen"
+  | "maintenance.comment"
+  | "maintenance.attachment.upload"
+  | "notification.read"
+  | "notification.retry"
+  | "notification.preference.read"
+  | "notification.preference.update"
+  | "report.read"
+  | "report.occupancy.read"
+  | "report.financial.read"
+  | "report.expense.read"
+  | "report.operations.read"
+  | "export.create"
+  | "export.read"
+  | "export.download"
+  | "subscription.read"
+  | "subscription.manage"
+  | "subscription.invoice.read"
+  | "subscription.payment.read"
+  | "audit.read";
+
+type GrantScope =
+  | { kind: "organization"; organizationId: string }
+  | { kind: "assigned_properties"; organizationId: string; propertyIds: readonly string[] }
+  | { kind: "single_property"; organizationId: string; propertyId: string };
+
+interface EffectiveOrganizationGrant {
+  grantId: string;
+  userId: string;
+  organizationId: string;
+  membershipId: string;
+  permission: OrganizationPermissionKey;
+  scope: GrantScope;
+  grantedByMemberId: string;
+  grantVersion: number;
+  grantedAt: string;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  delegationAllowed: boolean;
+}
+~~~
+
+This is an illustrative contract, not a complete permission list for application code. The implementation must generate the union from one canonical registry (or derive it from a const registry) and validate that every route permission exists. Do not independently maintain the same list in frontend, backend and docs.
+
+### 19.1 Permission registry metadata
+
+Each key must have registry metadata:
+
+| Field | Meaning |
+|---|---|
+| key | Immutable namespaced capability |
+| securityPlane | `organization` or `platform`; never both |
+| resourceType | Resource family evaluated by the policy |
+| action | Read/create/update/transition/download/admin action |
+| sensitivity | Routine, sensitive, high-risk or critical |
+| defaultRoleGrants | Explicit role templates; default deny when absent |
+| delegable | Whether a permitted role administrator may grant it |
+| scopeMode | Organization, assigned property, relationship, own resource, or platform |
+| stepUpClass | Optional action class for fresh authentication |
+| approvalPolicy | Optional maker-checker/independent approval policy |
+| auditRequired | Whether every allow/deny or completed sensitive action is recorded |
+| version | Registry version for auditing and cache invalidation |
+
+A permission key is not a UI navigation flag. UI may use effective capabilities to hide unavailable actions, but every backend request re-evaluates the actual policy.
+
+---
+
+# 20. Role templates, grant ceilings and delegation
+
+## 20.1 Role template constraints
+
+- Built-in role templates are code-owned and versioned. Organization administrators cannot mutate the meaning of a system role.
+- Custom roles are data-defined bundles limited to organization permission keys.
+- Custom roles cannot contain `platform.*`, ownership designation, platform-grant management, or privileged support access.
+- A custom role cannot exceed the delegator's effective permission set and delegation ceiling.
+- A role can narrow scope from organization to assigned properties; it cannot expand the delegator's scope.
+- A grant must never create circular delegation where two users grant each other permissions neither is authorized to delegate.
+- Removing a permission from a role must invalidate effective cached grants and affect subsequent requests.
+- Role version changes must be audited with before/after permission diffs.
+
+## 20.2 Delegation ceiling algorithm
+
+A role administrator may grant permission `p` to target member `m` only when all conditions hold:
+
+1. Actor has `role.assign` for the target organization and role-management scope.
+2. Actor has `p` as an effective permission.
+3. Registry marks `p` as delegable by this actor class.
+4. Requested resource scope is a subset of actor's own scope.
+5. `p` is not in the protected/forbidden delegation set.
+6. Target member is active in the same organization.
+7. Target role is not a platform or primary-owner role.
+8. No explicit deny, organization suspension or approval restriction blocks the change.
+
+A manager's grant ceiling is not “all permissions in the Manager role” unless the owner explicitly configured that delegation policy. Delegation authority is a separate capability.
+
+## 20.3 Permission removal and downgrade
+
+- Revoking a grant does not delete its history.
+- Removing a property assignment removes all access that depends on that assignment, even if the base role still includes the permission.
+- Role downgrade must be atomic with grant version invalidation.
+- If a member is removed/suspended, all organization membership-derived access is denied, including cached server actions and future worker/user requests.
+- Active exports, signed download links and long-running jobs must re-check authorization at download/commit boundaries or use an explicitly approved immutable authorization snapshot with expiry.
+- Revoking access does not retroactively erase audit attribution.
+
+---
+
+# 21. Route permission coverage and registry drift
+
+Every authenticated route in `API-ROUTES.md` must reference either:
+- one registered permission key;
+- an explicit relationship-based self-service policy;
+- an explicit public allow-list policy;
+- a verified provider identity policy;
+- a workload identity and narrow job scope.
+
+No route may rely on “authenticated” alone when it accesses organization, tenant, platform or financial resources.
+
+The API route inventory and matrix permission catalogue must be checked in CI. A simple static test can compare route metadata permission strings to the registry key set. Fail CI when:
+- a route references an unknown key;
+- a registered permission has no owner/security plane;
+- a platform key appears in an organization role;
+- a permission is added without a scope policy;
+- a high-risk permission lacks step-up/approval metadata as required.
+
+Do not auto-grant newly added permissions to all roles. Unknown or missing permission metadata means deny.
+
+---
+
+# 22. Additional authorization decision register
+
+This section supplements RBAC-DEC-001..015; it does not silently resolve them.
+
+| ID | Decision | Blocks |
+|---|---|---|
+| RBAC-DEC-016 | Do predefined role templates ship as immutable permission bundles or owner-editable templates? | Role registry/schema |
+| RBAC-DEC-017 | Are billing-run execution rights Owner-only or delegable to Accountant/Manager? | Recurring billing command |
+| RBAC-DEC-018 | Who may upload/delete property, unit and maintenance media? | Media endpoints |
+| RBAC-DEC-019 | Can Operations Staff read applicant contact details and upload maintenance evidence? | Application/privacy scope |
+| RBAC-DEC-020 | Does document.read cover only generic organization documents, or are agreement/tenant document permissions fully separate? | Document download policy |
+| RBAC-DEC-021 | Which actions require audit on denied attempts vs completed sensitive actions only? | Audit volume/privacy |
+| RBAC-DEC-022 | Revocation propagation target for server caches, queued exports and signed downloads? | Cache/worker controls |
+| RBAC-DEC-023 | Can a delegated role administrator create another role administrator? | Delegation chain |
+| RBAC-DEC-024 | Who may reinstate membership and under which suspension reason classes? | Member lifecycle |
+| RBAC-DEC-025 | Which sensitive permission grants require maker-checker even when owner performs them? | Separation of duties |
+
+---
+
+# 23. Role matrix acceptance checklist
+
+- [ ] Every permission used by API routes exists in the registry.
+- [ ] Every permission has one security plane and one resource/scope policy.
+- [ ] Platform roles and organization roles remain separate.
+- [ ] Baseline role grants are explicit and conservative.
+- [ ] `Config` grants are explicit, bounded and audited.
+- [ ] Custom roles cannot contain platform/primary-owner/protected governance permissions.
+- [ ] Grant ceiling is enforced against delegator's current effective permission and scope.
+- [ ] Property assignment further restricts Manager/Operations/Config grants.
+- [ ] Tenant/applicant access is relationship-based, not organization staff RBAC.
+- [ ] Upload intent completion cannot change the original target or scope.
+- [ ] Document read never bypasses sensitive-document relationship policies.
+- [ ] Billing-run preview is read-only; execution is separately protected/idempotent.
+- [ ] Role/assignment revocation invalidates access promptly.
+- [ ] Export and background jobs re-check authority at the specified boundary.
+- [ ] Authorization registry drift tests run in CI.
+- [ ] Every sensitive operation has positive, negative, cross-scope and concurrency tests.
