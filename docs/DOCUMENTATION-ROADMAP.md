@@ -72,9 +72,9 @@ These documents contain decisions that can materially change the database, autho
 |---|---|---|
 | `AUTHENTICATION.md` | Expanded | Registration, required mobile, phone/email verification policy, password/session security, CSRF, recovery, contact changes, account closure, platform-admin authentication and security tests |
 | `VERIFICATION-FLOWS.md` | Authored | Phone OTP, email verification, resend, cooldown, attempts, expiry, provider failure/unknown delivery, replay, contact changes, recovery, tenant linking, and invitation acceptance |
-| `ROLE-PERMISSIONS-MATRIX.md` | Authored | Platform and organization roles, permission catalogue, scope rules, protected actions, delegation and authorization tests |
+| `ROLE-PERMISSIONS-MATRIX.md` | Expanded and reconciled on `docs/architecture-baseline` | Platform/organization role baselines, route-permission gap closure (13 missing keys), effective grant model, registry metadata, role ceilings/delegation, upload/document rules, billing-run guards, route drift checks and expanded authorization tests |
 | `ADMIN-GOVERNANCE.md` | Authored | Platform grants, MFA/step-up, independent approvals, break-glass, case-scoped support access, suspension, moderation/appeals, audit, and revocation; policy decisions remain open |
-| `AUTHORIZATION.md` | Expand existing | Policy evaluation algorithm, ownership/membership consistency, active organization resolution, property assignment, tenant relationship checks, and deny-by-default tests |
+| `AUTHORIZATION.md` | Expanded on `docs/architecture-baseline` | 28-section server-side authorization contract: trusted actor context, security planes, RBAC/ABAC/ReBAC, resource ancestry, tenant/applicant/public relationships, support access, use-case and repository enforcement, step-up/approval, revocation/cache freshness, worker identity, uploads/documents, RLS considerations, denial semantics and authorization tests |
 
 ### P0.4 Payments and financial correctness
 
@@ -373,6 +373,13 @@ These documents are specifications, not implemented functionality. Reconcile the
 - Verified and cross-referenced `API-BUSINESS-LOGIC.md`, `API-ROUTES.md`, `STATE-MACHINES.md`, `FINANCIAL-DOMAIN.md`, `PAYMENT-RESILIENCE-AND-RECOVERY.md`, `AUTHENTICATION.md`, and data/database specifications. No application feature is claimed as implemented.
 - Updated the roadmap and README index. No code, migration, or live database was changed.
 
+### Authorization and permission-matrix reconciliation progress
+
+- Expanded `ROLE-PERMISSIONS-MATRIX.md` with the route-catalogue reconciliation addendum, all 13 previously missing permission keys, role baseline/scope guidance, upload-intent completion boundaries, billing-run preview/execute controls, a typed organization permission union example, registry metadata, delegation ceiling algorithm, revocation behavior, route-registry drift CI requirements and extra product decision gates.
+- Audited permission strings in `API-ROUTES.md` against the role matrix: all 166 extracted route permission keys are now represented in the matrix. Updated `API-ROUTES.md` section 19 to include the additional permission families so its catalogue no longer omits keys used by its own route tables.
+- Expanded `AUTHORIZATION.md` from a short overview into a 28-section enforcement contract: trusted actor discriminated unions, security planes, RBAC/ABAC/ReBAC, resource ancestry and scope resolution, tenant/applicant/public access, platform support boundaries, decision results, transaction-time checks, repository scoping, delegation, step-up/approval, revocation/cache freshness, worker/service identities, upload/document policies, suspension behavior, API pipeline, audit, optional RLS, test strategy and unresolved decisions.
+- The documents remain proposed specifications. No permission source code, authorization middleware, role seed, migration, RLS policy or automated test was added by this documentation change.
+
 ### Database migration expansion progress
 
 - Expanded `DATABASE-MIGRATIONS.md` from an ordered phase list into a 25-section operational specification covering migration governance/status, change classification, preflight SQL and stop conditions, PostgreSQL lock/validation strategy, concurrent index failure handling, resumable backfills, mixed web/worker compatibility, CI migration test architecture, staging rehearsal, production execution, unknown outcomes, recovery/forward-fix/restore, post-migration evidence, enum/money/tenant/financial special cases, least-privilege access, policy decision gates and a migration PR template.
@@ -392,7 +399,7 @@ These documents are specifications, not implemented functionality. Reconcile the
 
 ## Next recommended authoring task
 
-Reconcile and expand the existing `ROLE-PERMISSIONS-MATRIX.md` and `AUTHORIZATION.md` against the newly mapped business-rule families and API route permission keys. Ensure every sensitive use case has a least-privilege permission, organization/property/tenant scope, platform-plane boundary, grant ceiling, denial behavior, and positive/negative authorization test. Do not create a duplicate role matrix.
+Expand the existing `API-CONTRACTS.md` to make authorization outcomes part of the stable wire contract: 401/403/non-disclosing 404 behavior, step-up and approval preconditions, stale-version conflicts, support-grant expiry, tenant/applicant relationship denials, rate limits, and safe error metadata. Align examples with AUTHORIZATION.md and API-ROUTES.md; do not create a duplicate error catalogue.
 
 ### Frontend documentation sequence:
 1. `FRONTEND-ARCHITECTURE.md` — authored on this branch; defines App Router topology, Server/Client Component boundaries, feature ownership, API integration, caching, security, accessibility, performance and test gates.
