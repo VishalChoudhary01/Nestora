@@ -9,7 +9,7 @@
 **Object storage:** Private S3-compatible storage  
 **Payments:** Razorpay behind provider adapter  
 **Initial market defaults:** India · INR · Asia/Kolkata  
-**Related specifications:** PRD.md, ARCHITECTURE.md, IMPLEMENTATION-ROADMAP.md, FOLDER-STRUCTURE.md, DATABASE-SCHEMA.md, DATABASE-CONSTRAINTS.md, DATABASE-MIGRATIONS.md, BACKGROUND-JOBS.md, FILE-STORAGE.md, PAYMENT-INTEGRATION.md, PAYMENT-RESILIENCE-AND-RECOVERY.md, WEBHOOKS-AND-IDEMPOTENCY.md, OBSERVABILITY.md, SECURITY.md, BACKUP-AND-DISASTER-RECOVERY.md, INCIDENT-RUNBOOKS.md, TESTING.md and ERROR-HANDLING.md.
+**Related specifications:** PRD.md, ARCHITECTURE.md, IMPLEMENTATION-ROADMAP.md, FOLDER-STRUCTURE.md, DATABASE-SCHEMA.md, DATABASE-CONSTRAINTS.md, DATABASE-MIGRATIONS.md, BACKGROUND-JOBS.md, FILE-STORAGE.md, PAYMENT-INTEGRATION.md, PAYMENT-RESILIENCE-AND-RECOVERY.md, WEBHOOKS-AND-IDEMPOTENCY.md, OBSERVABILITY.md, SECURITY.md, BACKUP-AND-DISASTER-RECOVERY.md, INCIDENT-RUNBOOKS.md, TESTING.md and ERROR-HANDLING.md and MOBILE-APP-ARCHITECTURE.md.
 
 > **Repository reality check:** At the time this document was expanded, the inspected branch had a root package.json with npm scripts dev/build/start/lint, Next.js 16.4.6, React 19.3.0 and Tailwind CSS 4.3.3. Prisma, Redis, a worker package, GitHub Actions workflows, vercel.json and .env.example were not present in the inspected repository paths. The deployment topology below is the target architecture. It is not evidence of deployed infrastructure.
 
