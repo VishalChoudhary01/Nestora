@@ -1,0 +1,600 @@
+# Nestora — Statutory Grievance and Regulatory Deadline Controls
+
+**Status:** Proposed compliance operations and software-control specification  
+**Review baseline:** 30 November 2026  
+**Jurisdiction focus:** India; entity/service/state coverage must be confirmed by qualified counsel  
+**Primary source of truth:** This document governs statutory consumer-grievance classification, receipt evidence, statutory clocks, escalation, and redressal evidence. It does not replace the official legal instruments or legal advice.
+
+> This specification does not conclude that Nestora is an e-commerce entity, marketplace e-commerce entity, seller, intermediary, or covered “consumer” service provider. Applicability depends on the actual legal entity, platform conduct, transaction, supplier, consumer and complaint. Do not enable statutory classification or public claims until qualified Indian counsel has signed the applicable decision record.
+
+---
+
+## 1. Purpose and non-negotiable distinction
+
+Nestora must distinguish these workflows:
+
+1. **Ordinary support case:** product/account/workspace assistance, without a confirmed statutory consumer-grievance trigger.
+2. **Consumer complaint under an applicable e-commerce regime:** a complaint received by a covered e-commerce entity or covered seller that triggers the designated grievance-officer process.
+3. **Other statutory/regulatory complaint:** for example, an intermediary notice, privacy/data-protection request, payment complaint, telecom complaint, employment complaint, property/tenancy authority complaint or law-enforcement request. Each has its own legal test, recipient, clock and evidence.
+4. **Consumer Commission/National Consumer Helpline escalation:** a separate external channel or process. It is not a substitute for the entity’s own grievance officer workflow.
+5. **Security incident, safety allegation or owner–tenant dispute:** a separate specialist workflow may run in parallel. It does not extinguish an applicable consumer grievance.
+
+A generic support ticket, an automated acknowledgement, an internal support SLA, a provider complaint or case closure is not automatically a statutory acknowledgement or redressal.
+
+## 2. Legal source and effective-date register
+
+### 2.1 Consumer Protection (E-Commerce) Rules, 2020 — current baseline
+
+The Gazette notification G.S.R. 462(E), dated 23 July 2020, states that the Rules apply, subject to their text and exceptions, to goods and services bought or sold over digital/electronic networks, including marketplace and inventory models. It defines an e-commerce entity and marketplace e-commerce entity. The applicability of those definitions to Nestora’s actual rental marketplace, legal entity and supplier relationships requires counsel review.
+
+For a covered e-commerce entity, the original Rule 4 provides, among other things:
+
+- Rule 4(4): establish an adequate grievance redressal mechanism having regard to the number of grievances ordinarily received from India; appoint a grievance officer; display the officer’s name, contact details and designation.
+- Rule 4(5): ensure the grievance officer acknowledges receipt of a consumer complaint within 48 hours and redresses it within one month from the date of receipt.
+- Rule 4(7): under the original text, make best efforts to become a partner in the National Consumer Helpline convergence process.
+- Rule 5(3)(b): a marketplace e-commerce entity must provide a ticket number for each complaint through which the consumer can track status.
+- Rule 6(4)(b): a seller offering goods/services through a marketplace has its own seller-side grievance-officer requirement in the circumstances described by that Rule; counsel must classify the landlord/service-provider population and applicability.
+
+### 2.2 Consumer Protection (E-Commerce) (Amendment) Rules, 2026 — future-effective baseline
+
+The Gazette notification G.S.R. 789(E), dated 9 September 2026, states that the amendment comes into force on **1 January 2027**. As at this document’s review date, 30 November 2026, that commencement date is still in the future.
+
+From 1 January 2027, the amended Rule 4 text:
+
+- revises Rule 4(2) platform disclosures, including legal name, principal geographic address of headquarters and branches, website details, and customer-care/grievance-officer contact details;
+- revises Rule 4(5) to retain the 48-hour acknowledgement and one-month redressal requirements and additionally require the grievance officer to provide the complainant a copy of the complaint as recorded by the officer; and
+- replaces the best-efforts wording in Rule 4(7) with a requirement that every e-commerce entity become a partner in the National Consumer Helpline convergence process.
+
+The 2026 amendment also introduces further marketplace/product disclosure and dark-pattern obligations outside the primary scope of this deadline-control document. Legal must assess those obligations in the broader marketplace release review.
+
+### 2.3 Effective-date rule
+
+| Rule set | Effective period | 48-hour acknowledgement | One-month redressal | Copy of complaint as recorded | NCH partnership |
+|---|---|---|---|---|---|
+| Original 2020 Rules | 23 July 2020 through 31 December 2026, subject to other applicable amendments | Required for covered cases | Required for covered cases | Not added by the 2026 amendment until its commencement | Best-efforts wording |
+| 2026 Amendment | From 1 January 2027 | Required | Required | Required | Mandatory wording |
+
+Do not use a single static rule description for all time. Store the instrument/version, effective-from/effective-to, applicability decision and policy version used for each grievance. For a complaint received near a commencement boundary, Legal must decide the applicable transitional rule; Engineering must not infer it from a database date comparison.
+
+**Official primary sources**
+
+- Consumer Protection (E-Commerce) Rules, 2020, G.S.R. 462(E), 23 July 2020: [Official Gazette PDF](https://consumeraffairs.gov.in/public/upload/files/E%20commerce%20rules_1732703966.pdf)
+- Consumer Protection (E-Commerce) (Amendment) Rules, 2026, G.S.R. 789(E), 9 September 2026: [Official Gazette PDF](https://egazette.gov.in/WriteReadData/2026/276125.pdf?v=20261117060048)
+- Department of Consumer Affairs announcement, 10 September 2026: [Press Information Bureau release](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2308759&lang=2&reg=48)
+- Consumer Protection Act, 2019 and definitions: [India Code portal](https://www.indiacode.nic.in/)
+
+Legal must verify the current consolidated text and any Gazette amendments immediately before a release or material policy change. A search snippet, blog summary or this specification is not a substitute for the Gazette.
+
+## 3. Applicability decisions — no global assumption
+
+### 3.1 Required classification dimensions
+
+Legal must create a written applicability decision for each relevant combination of:
+
+- legal entity that owns/operates/manages the digital facility;
+- product surface and activity (public listing, search, application, viewing, rental contract, payment/collection, subscription, tenant portal or other);
+- marketplace/inventory/agency/service-provider role;
+- supplier/landlord/agent identity and whether that supplier is a seller/service provider for the relevant rule;
+- consumer/user class and whether the person acts for a covered personal purpose or another capacity;
+- actual transaction, contract and consideration flow;
+- receipt channel and the entity/officer to whom the complaint is made;
+- jurisdiction and applicable instrument/version;
+- effective date of the activity and complaint; and
+- any statutory exclusions, transitional provisions or regulator-specific directions.
+
+The legal entity operating the marketplace, the landlord/service provider, any property manager/agent, Nestora’s SaaS supplier entity and a payment provider must not be treated as one interchangeable legal actor.
+
+### 3.2 Required applicability outcomes
+
+For each scoped combination, the legal decision must be one of:
+
+- `applicable` — the identified obligation applies, with a named legal entity, officer, scope, instrument version and policy;
+- `not_applicable` — a reasoned legal conclusion with evidence and review date; or
+- `under_review` — facts or legal interpretation remain unresolved.
+
+`under_review` is not permission to ignore a complaint. Route a potentially covered complaint immediately to the interim Legal owner, preserve receipt evidence and apply the approved protective operational escalation. Do not label an internal protective target as a statutory deadline. Do not mark a record `not_applicable` because the customer used an ordinary support form or because the team did not recognize the legal term.
+
+### 3.3 Supplier and seller-side review
+
+For every marketplace category, Legal must determine whether a landlord, property owner, property manager, broker, agent or other supplier is a seller/service provider for the applicable Rule and whether the individual-person exclusion or other facts change the result. Where seller-side duties apply, Nestora’s platform duties and the seller’s own duties remain distinct. Do not promise a consumer that Nestora has redressed a seller’s obligation merely because the seller was contacted.
+
+## 4. Complaint classification and intake trigger
+
+### 4.1 What must be screened
+
+An intake must be screened for a possible statutory consumer complaint where it alleges or requests action about, for example:
+
+- misleading or materially inaccurate property/service information;
+- an unavailable or misrepresented rental service;
+- a platform or supplier unfair trade practice;
+- an application, booking, cancellation, fee, refund or payment representation;
+- failure to disclose the actual supplier, required seller details or relevant charges;
+- a grievance about a service offered or facilitated through a covered e-commerce platform; or
+- another allegation counsel has included in the approved classification matrix.
+
+The list is an operational screening aid, not a legal definition. A complaint can trigger review even if the user calls it “support”, “feedback”, “refund request”, “report” or “dispute”.
+
+### 4.2 Intake channels
+
+For every channel that Legal approves, define who receives the complaint on behalf of the relevant entity and how the receipt instant is evidenced:
+
+- authenticated in-product support form;
+- designated grievance email address;
+- customer-care phone/call-centre intake;
+- written postal or branch receipt;
+- National Consumer Helpline forwarding/convergence channel;
+- regulator/authority forwarding; or
+- another specifically approved channel.
+
+Only channels actually operated and staffed may be published as available. This document does not authorize public intake, email ingestion, call recording, NCH integration or external vendor intake. Each needs its own API/provider, privacy, security, staffing and retention decision.
+
+### 4.3 Receipt semantics
+
+The statutory clock must anchor to the legally defined receipt event for the applicable entity/channel—not to the time a Support Agent opens, assigns, classifies, forwards or accepts the case.
+
+Persist separately:
+
+- `source_received_at`: timestamp asserted by the originating channel or sender, if present;
+- `received_at`: authoritative timestamp when the complaint is legally received by the covered entity/designated channel under counsel-approved rules;
+- `ingested_at`: timestamp when Nestora’s system durably records the intake;
+- `recorded_by_officer_at`: time the grievance officer records or adopts the complaint, if distinct;
+- `source_timezone` and source reference/evidence; and
+- `receipt_basis_key` plus the policy/legal decision defining the receipt trigger.
+
+If the channel is temporarily unavailable or intake is captured outside the system, an approved manual continuity procedure must preserve the original receipt evidence and back-enter it without replacing the original timestamp. A delayed data entry must never reset the clock.
+
+For forwarded National Consumer Helpline or regulator complaints, Legal must determine whether receipt by the external channel, receipt by the entity, or another event controls. Store both timestamps until that rule is approved; do not guess.
+
+## 5. Statutory deadline policy
+
+### 5.1 Conditional statutory clocks
+
+For an applicable E-Commerce Rules grievance, the documented statutory periods are:
+
+- acknowledgement: within 48 hours of receipt; and
+- redressal: within one month from the date of receipt.
+
+The exact calculation convention, time boundary, applicable entity timezone, commencement treatment and any interpretation of “date of receipt” must be approved by counsel and stored in a versioned rule policy. Do not convert one calendar month into 30 days or a fixed number of seconds.
+
+### 5.2 Policy representation
+
+The configuration must support, at minimum:
+
+| Policy field | Example for covered E-Commerce Rules case | Approval requirement |
+|---|---|---|
+| `instrument_key` | `consumer_protection_ecommerce_rules` | Legal |
+| `instrument_version` | Original 2020 text or 2026 amended text | Legal |
+| `effective_from` | 23 July 2020 or 1 January 2027 as applicable | Verify Gazette |
+| `effective_to` | Day before superseding policy, if any | Legal |
+| `acknowledgement_period_kind` | `elapsed_hours` | Legal |
+| `acknowledgement_period_value` | 48 | Legal |
+| `redressal_period_kind` | `calendar_months_from_receipt_date` | Legal |
+| `redressal_period_value` | 1 | Legal |
+| `calendar_timezone` | Counsel-approved zone for the entity/receipt channel | Legal |
+| `deadline_boundary_rule` | Versioned rule for exact due instant and inclusive/exclusive boundary | Legal |
+| `receipt_trigger_key` | Counsel-approved channel-specific event | Legal |
+| `required_ack_evidence` | Officer acknowledgement; recorded-complaint copy from 1 Jan 2027 | Legal |
+| `required_redressal_evidence` | Decision, action and complainant communication required by policy | Legal |
+| `policy_version` | Immutable identifier | Legal + Engineering |
+
+An example config is not a legal conclusion. The values above must be activated only for an applicable, approved entity/service/channel and a policy effective on the complaint’s receipt date.
+
+### 5.3 No pause, reset or substitution
+
+After a statutory clock starts:
+
+- assignment, handoff, escalation or change of grievance officer does not reset it;
+- queue backlog, staff absence, vendor delay or system outage does not pause it;
+- awaiting seller/landlord response does not automatically pause it;
+- awaiting customer information does not automatically pause it;
+- payment-provider investigation, refund processing or bank settlement does not automatically pause it;
+- customer case reopen, ticket merge or ordinary support closure does not erase or restart it; and
+- an internal support SLA cannot extend, replace or satisfy the statutory period.
+
+Only a specific legal rule or counsel-approved interpretation may change a statutory deadline. Record the legal basis as a new event and preserve the prior calculation.
+
+### 5.4 Internal protective alerts are not statutory deadlines
+
+Support Operations may configure earlier internal warnings and escalation targets to create time for investigation and approval. Those are operational controls, not legal periods. Store them in `support_sla_instances` with a separate policy kind and label. Never display or report an internal target as the statutory due date.
+
+## 6. Grievance officer and governance
+
+Before enabling a covered workflow, the relevant legal entity must appoint the required grievance officer and define:
+
+- officer’s legal entity and role/designation;
+- published name and contact details required by the instrument effective at the time;
+- authorized deputy/continuity officer and succession protocol;
+- platform account, grant and exact permissions;
+- independence/approval boundaries for refund, settlement, legal admission and supplier action;
+- office hours and after-hours receipt coverage;
+- escalation to Legal, Product, Finance, Security, Trust & Safety and management;
+- workload/capacity plan based on expected grievance volume;
+- leave, departure, suspension and grant-expiry coverage; and
+- periodic review and attestation of published details.
+
+A generic Support Agent, Super Admin or platform administrator is not automatically the legally appointed grievance officer. The person must be formally appointed and given the precise authority required. No role should be able to edit its own legal appointment or silently change complaint deadlines.
+
+## 7. Acknowledgement and recorded complaint copy
+
+### 7.1 Acknowledgement
+
+For an applicable case, the acknowledgement command must:
+
+1. verify the acting officer/delegate and current legal appointment;
+2. load the original complaint and the applicable statutory policy version;
+3. prepare an acknowledgement without changing the complaint’s meaning;
+4. include the complaint reference/ticket number where required;
+5. record the message body/template version, dispatch channel and timestamp;
+6. persist provider/send and delivery evidence where available; and
+7. append an immutable statutory-clock event.
+
+A generic “we received your support request” notification is not sufficient evidence unless the legal officer’s approved acknowledgement requirements are met.
+
+### 7.2 Copy of complaint as recorded by officer — effective from 1 January 2027
+
+For cases governed by the amended Rule 4(5), the grievance officer must provide the complainant a copy of the complaint as recorded by the officer.
+
+The system must:
+- preserve the source complaint as received;
+- preserve the officer-recorded complaint snapshot as a separate immutable version;
+- record who adopted/edited the recorded version, when and under which authority;
+- show any normalization or transcription differences without silently rewriting the source;
+- generate a safe copy for the complainant;
+- record content hash, template/version, recipient/channel and send timestamp;
+- retain delivery/dispatch evidence and failed-delivery retries; and
+- provide a correction channel if the complainant disputes the recorded copy.
+
+Before 1 January 2027, the 2026 amendment’s new copy requirement is not yet effective. Nestora may adopt a copy as a voluntary control only after Legal approves its form and privacy implications; do not describe it as already mandated by the future rule.
+
+## 8. Investigation and supplier response
+
+A grievance officer may delegate factual investigation, but retains the entity’s accountability under the approved model.
+
+- Assign an investigator and due internal next action without changing the statutory receipt time.
+- Request supplier/landlord evidence under the applicable contract and privacy policy.
+- Preserve seller responses, property/listing version, application/tenancy references, communication and payment/provider facts.
+- Separate verified facts, customer allegations, supplier assertions and internal conclusions.
+- Do not disclose the complainant’s unnecessary personal data to the supplier.
+- Do not let a seller response automatically close the grievance.
+- Escalate safety, discrimination, fraud, identity compromise, data breach and financial loss to the specialist owner in parallel.
+- Do not make a refund, compensation, waiver, admission or tenancy/legal determination outside the responsible authority’s delegated power.
+
+## 9. Redressal, response and disposition
+
+### 9.1 Distinct events
+
+Keep these outcomes distinct:
+
+- `response_prepared`: draft exists;
+- `response_approved`: required legal/finance/product approval completed;
+- `response_sent`: a final response was dispatched;
+- `redressal_action_completed`: the promised action (for example, correction, cancellation, refund instruction, supplier remedy or other approved relief) has authoritative evidence;
+- `redressed`: the appointed/authorized officer records that the grievance has been redressed under the approved legal interpretation; and
+- `not_redressed_or_disputed`: the complainant remains dissatisfied or the issue is unresolved, requiring escalation/appeal/referral as applicable.
+
+The legal meaning of “redress” and acceptable closure evidence must be approved for the applicable instrument and issue type. Sending a reply, closing a support ticket, issuing a refund request or forwarding an issue to a landlord/provider is not automatically redressal.
+
+### 9.2 Required redressal evidence
+
+The record must link:
+- decision/outcome and reason;
+- facts/evidence considered;
+- responsible decision-maker and approvals;
+- corrective action and authoritative reference;
+- customer communication and dispatch evidence;
+- refund/payment references, if applicable, without changing payment source-of-truth;
+- supplier/landlord action and evidence, if relevant;
+- completion time and legal-policy version; and
+- any outstanding appeal, review or external forum path.
+
+Do not set `redressed_at` before the required action/evidence and officer decision are complete.
+
+### 9.3 No forced closure
+
+A statutory grievance record may remain open after the generic ticket is closed, and vice versa. Never close a statutory record solely because:
+- the support ticket is resolved/closed;
+- the supplier has been contacted;
+- an acknowledgement was sent;
+- the customer has not replied;
+- a refund has been requested but not completed; or
+- the case was merged into another ticket.
+
+## 10. National Consumer Helpline convergence
+
+The original Rule 4(7) uses best-efforts wording. The 2026 amendment replaces it with mandatory partnership wording from 1 January 2027 for every e-commerce entity covered by the Rules.
+
+Before the effective date and where applicable, Legal/Operations must:
+- determine the required NCH partner/convergence process;
+- identify the covered entity and responsible officer;
+- confirm available technical/operational onboarding and accepted formats;
+- map NCH complaint IDs to Nestora grievance references;
+- record source receipt timestamps and transmission timestamps separately;
+- reconcile status updates and outcome submissions;
+- prevent duplicate cases while preserving each external reference; and
+- define outage/manual fallback and evidence retention.
+
+The NCH process is not a replacement for Nestora’s own grievance officer, statutory acknowledgement or redressal obligations. NCH integration is disabled until the provider/process agreement, access, security, privacy, staffing and legal requirements are approved.
+
+## 11. Ticket number and public disclosures
+
+Where a covered marketplace e-commerce entity must provide a ticket number for each complaint under Rule 5(3)(b), use a stable, non-guessable public complaint reference. It is a tracking identifier, not an access credential.
+
+The public disclosure checklist must be versioned by effective date and entity. Include the information required by the then-effective Rules, including:
+- legal entity name;
+- principal geographic address of headquarters and branches;
+- website name/details;
+- customer-care and grievance-officer contact details;
+- grievance officer name/designation/contact details as required;
+- seller/service provider details where required; and
+- accessible complaint tracking/receipt mechanism.
+
+The 2026 amendment’s revised Rule 4(2) contact wording is effective from 1 January 2027. Legal must approve the exact content and placement before publication.
+
+## 12. Database and event model
+
+The canonical table details are in `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md`, `DATABASE-SCHEMA.md` and `DATABASE-CONSTRAINTS.md`. The statutory register must include, at minimum:
+
+- legal entity, service/activity scope, jurisdiction, supplier role where relevant;
+- applicable instrument, version, effective period and counsel decision reference;
+- applicability status (`under_review`, `applicable`, `not_applicable`) and reason;
+- appointed officer/delegate reference and appointment version;
+- source channel, external reference and source-received timestamp;
+- authoritative received timestamp, receipt basis and evidence;
+- original complaint snapshot reference/hash;
+- officer-recorded complaint snapshot reference/hash/version;
+- acknowledgement due/sent and copy-sent evidence, as required by the effective instrument;
+- redressal due, response sent, action completed and redressed evidence;
+- statutory clock policy and calculation version;
+- immutable clock events, prior calculations and corrections; and
+- retention/legal-hold references.
+
+The same case may have distinct statutory records for distinct entities/instruments only when legally required. Use a Legal-approved uniqueness key. The record must not use one global boolean to represent multiple legal regimes.
+
+## 13. Clock calculation and event ledger
+
+Every calculation event must preserve:
+- clock kind and legal instrument;
+- policy version and applicability decision;
+- input receipt timestamp and receipt-basis key;
+- timezone/calendar/boundary rule;
+- calculated due instant and human-readable date;
+- calculation code version;
+- calculation actor/worker and timestamp; and
+- prior calculation reference when correcting or superseding a value.
+
+Required event keys include:
+- `complaint_received`;
+- `applicability_review_started`;
+- `applicability_decided_applicable`;
+- `applicability_decided_not_applicable`;
+- `recorded_complaint_snapshot_created`;
+- `statutory_deadlines_calculated`;
+- `acknowledgement_sent`;
+- `recorded_complaint_copy_sent`;
+- `investigation_assigned`;
+- `supplier_response_received`;
+- `redressal_decision_recorded`;
+- `corrective_action_completed`;
+- `final_response_sent`;
+- `redressed`;
+- `not_redressed_or_disputed`;
+- `deadline_calculation_corrected`; and
+- `external_escalation_recorded`.
+
+Events are append-only. A correction creates a new calculation event with the legal reason and evidence; it does not overwrite an old timestamp or due date.
+
+## 14. Escalation and breach controls
+
+For every applicable grievance, configure internal monitoring for:
+- unassigned or unaccepted case;
+- applicability still under review;
+- no acknowledgement evidence;
+- deadline approaching under the approved policy;
+- acknowledgement not sent by statutory due;
+- redressal action blocked by supplier/provider;
+- redressal deadline approaching;
+- missed deadline;
+- outbound message dispatch/delivery failure;
+- designated officer/grant unavailable or expiring;
+- NCH/provider transmission failure; and
+- statutory record missing from daily compliance report.
+
+Internal warning buffers must be configured and approved by Support/Legal/Operations. This document does not invent a 24-hour, 7-day or other new statutory/internal threshold.
+
+A breach alert must create an accountable task/incident, preserve original due date, identify the officer and escalation chain, record mitigation and require a post-breach review. No automated status change may conceal a missed deadline.
+
+## 15. Role and permission boundaries
+
+- **Grievance Officer:** legally appointed decision owner; only this role or a validly appointed delegate may perform officer-only statutory commands.
+- **Support Agent:** collects facts, creates ordinary support cases, routes a potential complaint and communicates approved updates; cannot self-classify a statutory case as not applicable or record redressal unless separately appointed and authorized.
+- **Legal/Compliance Reviewer:** approves applicability, instrument version, deadline calculation policy, exception and legal response wording.
+- **Product/Operations:** maintains intake channel availability, staff coverage, customer-care disclosure and support queue.
+- **Finance:** approves financial remedy/refund only within delegated finance policy; it does not independently close statutory grievance.
+- **Security/Privacy:** reviews sensitive evidence, privacy incidents and restricted data access.
+- **Super Admin:** platform authority does not automatically make the holder the legally appointed grievance officer.
+
+Permissions must be command-specific and segregated. Appointment, deputy assignment, permission grant, policy publication and officer removal require audit evidence and appropriate independent approval.
+
+## 16. Privacy, evidence and retention
+
+- Preserve the original complaint and officer-recorded copy separately.
+- Collect only data necessary to assess and redress the complaint.
+- Keep internal legal advice, internal notes, other users’ personal data and sensitive supplier evidence out of the customer-visible complaint copy unless approved.
+- Restrict complaint/evidence reads to current case scope and purpose.
+- Log sensitive reads, exports, copies and disclosures without copying the full complaint into generic audit JSON.
+- Use private storage, content scanning and short-lived signed URLs for attachments.
+- Apply approved category-specific retention and legal holds; do not invent a statutory retention duration.
+- A legal hold must identify scope, authority, reason, owner, review date and release.
+- Account deletion or support-ticket closure must not cascade-delete a live statutory record or required complaint evidence.
+- Deletion workers must re-check holds and statutory/financial retention before purging bytes.
+
+## 17. API and service commands
+
+The following are logical application commands. Exact routes and permission keys must be registered in `API-ROUTES.md`, `ROLE-PERMISSIONS-MATRIX.md` and `API-CONTRACTS.md` before implementation.
+
+- `recordPotentialConsumerComplaint`
+- `classifyStatutoryApplicability`
+- `recordOfficerAppointment`
+- `recordComplaintReceipt`
+- `createOfficerRecordedComplaintCopy`
+- `calculateStatutoryDeadlines`
+- `sendStatutoryAcknowledgement`
+- `sendRecordedComplaintCopy`
+- `recordSupplierEvidence`
+- `recordRedressalDecision`
+- `recordCorrectiveAction`
+- `recordFinalResponse`
+- `markGrievanceRedressed`
+- `correctStatutoryDeadline`
+- `recordExternalEscalation`
+- `recordDeadlineBreach`
+- `revokeOfficerAppointment`
+
+Every command rechecks the current legal entity, effective policy, actor appointment, permission, case scope, version, deadline evidence and idempotency. A browser callback or ordinary support status update cannot mark a grievance acknowledged or redressed.
+
+## 18. Notification and delivery semantics
+
+- A queued notification is not an acknowledgement.
+- A provider accepting a message is not necessarily proof of delivery.
+- Record channel, template/policy version, recipient, dispatch attempt, provider reference, result and timestamp.
+- Preserve failed attempts and retries; do not create a new complaint or reset the clock when retrying.
+- When the customer’s channel fails, use an approved alternate channel and preserve proof.
+- Do not send full complaint details to push notifications or lock-screen previews.
+- Notify only the authorized complainant/representative; participant/proxy access remains approval-gated.
+- Do not expose internal legal classification or officer notes in customer notifications.
+
+## 19. Operational reports
+
+Restricted compliance dashboard/report should include:
+- complaints received by legal entity, activity, jurisdiction, channel and instrument version;
+- applicability decisions pending, applicable and not applicable with reason;
+- acknowledgement due/complete/breached;
+- recorded-copy delivery due/complete for the amended rule period;
+- redressal due/complete/breached;
+- open age against statutory and internal clocks separately;
+- officer/queue workload, unassigned cases and coverage;
+- supplier/provider dependencies and blocked remedies;
+- NCH references/partner transmission status where applicable;
+- external escalations and post-breach actions; and
+- evidence completeness, corrections and legal holds.
+
+Every report states effective date, policy version, time zone, as-of time, data completeness and whether it is statutory or internal. Never combine internal support SLA performance and statutory compliance into one percentage.
+
+## 20. Test requirements
+
+### Applicability and effective dates
+- same business facts plus different legal entity produce the correct scoped decision;
+- `under_review` is not silently treated as `not_applicable`;
+- complaint received 31 December 2026 uses the counsel-approved transitional policy;
+- complaint received 1 January 2027 uses the policy effective on that date where applicable;
+- a corrected policy does not overwrite prior complaint calculations;
+- seller-side and platform-side duties are tested independently.
+
+### Receipt and deadlines
+- system ingestion delay does not replace authoritative receipt time;
+- source timestamp and entity receipt timestamp remain separately preserved;
+- 48-hour calculation is tested at exact boundary and just before/after;
+- one-calendar-month calculation is tested across short/long months, month-end, leap year, timezone conversion and approved boundary rule;
+- a complaint received via an external NCH/authority channel follows the approved receipt rule;
+- daylight/timezone/library updates do not silently rewrite stored due instants.
+
+### Acknowledgement and redressal
+- queued, failed or provider-accepted-but-undelivered notification is not falsely recorded as sent/delivered;
+- current 2020 policy does not claim the future amended copy requirement as already in force;
+- from 1 January 2027, applicable amended Rule 4(5) workflow requires a recorded complaint copy and stores hash/dispatch evidence;
+- support response, supplier contact, ticket closure or refund initiation alone cannot mark redressed;
+- statutory clock does not pause when customer/supplier/provider is awaited;
+- closing a support ticket does not close an open statutory record.
+
+### Authorization and integrity
+- Support Agent without appointment cannot mark applicability, send officer-only statutory notice or mark redressed;
+- expired/revoked officer appointment blocks the next command;
+- no customer or supplier may alter receipt time, legal entity, instrument version or due date;
+- duplicate commands are idempotent and do not duplicate acknowledgements/redressal events;
+- external reference deduplication preserves distinct legal records where required;
+- legal correction appends a new calculation and preserves prior due date;
+- legal hold blocks evidence deletion and is replayed after restore.
+
+## 21. Decisions required before enablement
+
+| ID | Decision | Owner | Blocks |
+|---|---|---|---|
+| SG-DEC-001 | Is each Nestora legal entity/service an e-commerce entity or marketplace e-commerce entity for rental services? | Qualified Indian counsel / Board | Applicability |
+| SG-DEC-002 | Which user/consumer and transaction categories fall within the Rules? | Legal / Product | Complaint classifier |
+| SG-DEC-003 | Which landlord/owner/agent categories are seller/service providers with their own duties? | Legal / Marketplace | Seller grievance handoff |
+| SG-DEC-004 | Which complaint channels constitute receipt by each covered entity? | Legal / Operations | Clock start |
+| SG-DEC-005 | Who is the appointed grievance officer, deputy and continuity owner? | Board / Legal / HR | Public disclosure and officer commands |
+| SG-DEC-006 | Exact 48-hour and one-month calculation timezone/boundary and transitional treatment | Qualified Indian counsel | Deadline engine |
+| SG-DEC-007 | Meaning/evidence standard for redressal by issue category | Legal / Product / Finance | Redressal state |
+| SG-DEC-008 | Public legal entity/contact/officer disclosures and effective-date rollout | Legal / Product | Public release |
+| SG-DEC-009 | NCH partnership/convergence onboarding from 1 January 2027, if covered | Legal / Operations | 2027 readiness |
+| SG-DEC-010 | Whether/when seller, provider or NCH-originated complaints are ingested into Nestora | Legal / Support / Security | External intake |
+| SG-DEC-011 | Approved internal warning buffers and staffing rota | Support / Legal / Operations | Deadline monitoring |
+| SG-DEC-012 | Retention schedule and complaint/evidence legal-hold scope | Legal / Privacy | Data lifecycle |
+| SG-DEC-013 | Whether voluntary recorded-complaint copy is sent before 1 January 2027 | Legal / Privacy | Acknowledgement UX |
+| SG-DEC-014 | Final route, permission and maker-checker matrix for statutory commands | Security / Legal / Backend | API activation |
+| SG-DEC-015 | Exact 2026 Amendment changes beyond grievance redressal that affect marketplace launch | Legal / Product | E-commerce launch |
+
+No decision is approved by creating this document. Store the signed opinion, instrument copy/version, factual assumptions, approver, approval date, review date and release/capability scope in the legal decision register.
+
+## 22. Implementation and rollout sequence
+
+1. Obtain the legal entity/activity/supplier/consumer applicability opinion.
+2. Approve the officer appointment and deputy/continuity model.
+3. Approve channel-specific receipt semantics and effective-date policy.
+4. Approve complaint classification matrix, statutory redress meaning and internal warning policy.
+5. Confirm current and 1 January 2027 future-effective requirements; plan the commencement cutover.
+6. Extend support statutory record/event schema and PostgreSQL constraints.
+7. Register routes, command DTOs, exact permissions and notification templates.
+8. Implement idempotent receipt, classification, acknowledgement, recorded-copy, redressal and correction commands.
+9. Implement monitored worker/alerts/report with durable evidence and legal-hold checks.
+10. Complete operator training, public disclosure, seller handoff and NCH process where applicable.
+11. Run boundary, failure, duplicate, authorization and migration tests.
+12. Obtain Legal, Support Operations, Privacy/Security and Engineering sign-off before enabling the covered workflow.
+
+## 23. Release gates
+
+Do not enable a statutory grievance workflow for a legal entity/service until:
+
+- a dated signed counsel decision confirms applicability and identifies the instrument/version;
+- designated grievance officer and deputy are appointed and access-tested;
+- receipt channels are staffed and timestamp evidence is proven;
+- 48-hour and one-month calculations pass the approved boundary tests;
+- effective-date cutover for 1 January 2027 has been rehearsed;
+- recorded complaint copy and evidence are implemented for the amended period, where applicable;
+- public entity/officer/contact disclosures are approved and published;
+- seller responsibilities and NCH obligations are resolved where applicable;
+- redressal authority and finance remedy boundaries are configured;
+- deadline monitoring, escalation, continuity and breach runbooks are staffed;
+- retention, privacy, legal hold, export and restore controls pass;
+- production reports reconcile to underlying event records; and
+- a release evidence packet is signed by Legal, Support Operations, Privacy/Security and Engineering.
+
+If applicability is unresolved, keep the covered product/channel capability gated. Where a complaint may already have been received, preserve it and escalate to counsel immediately; a product feature flag is not a reason to ignore a real-world complaint.
+
+## 24. Cross-document ownership
+
+- `LEGAL-AND-COMPLIANCE-CHECKLIST.md` owns statutory source register, applicability questions and counsel decisions.
+- `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` owns support handling, triage, handoff and staffed procedure.
+- `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md` owns case/grievance persistence and integrity.
+- `DATABASE-SCHEMA.md` and `DATABASE-CONSTRAINTS.md` own field/FK/index/database enforcement.
+- `STATE-MACHINES.md` owns support aggregate lifecycle; this document owns statutory clock event semantics.
+- `API-ROUTES.md`, `API-CONTRACTS.md` and `ROLE-PERMISSIONS-MATRIX.md` own route, DTO and access implementation.
+- `NOTIFICATIONS.md` owns delivery adapters and preferences.
+- `DATA-LIFECYCLE.md`, `FILE-STORAGE.md` and `AUDIT-LOGGING.md` own retention, evidence and sensitive access records.
+- `PRODUCTION-READINESS-CHECKLIST.md` owns release sign-off and production evidence.
+- `IMPLEMENTATION-ROADMAP.md` owns milestone sequencing.
+
+When sources conflict, legal interpretation must be updated in the legal register; engineering policy and technical records must then be reconciled. Do not let a general support document or a UI label override the legal decision.
+
+## 25. AI coding agent and developer instructions
+
+- Never infer legal applicability from the fact that Nestora has a marketplace, support ticket or payment feature.
+- Never invent the grievance officer, legal entity, statutory clock, retention period or NCH integration.
+- Preserve current-vs-future effective dates; 1 January 2027 is a commencement boundary in the reviewed 2026 amendment.
+- Keep internal SLA targets separate from statutory periods.
+- Use immutable receipt, complaint snapshot and clock-event evidence.
+- Do not mark acknowledgement or redressal from UI state or provider queue acceptance alone.
+- Do not let ticket closure, reassignment, customer waiting, supplier delay or a payment-provider dispute pause a statutory clock.
+- No statutory workflow is complete without legal decision, officer appointment, event evidence, monitoring, release approval and tests.
+- This is a target specification only; do not claim legal compliance, a staffed grievance office, NCH partnership, production deadline monitor or deployed schema from this document.
