@@ -1,0 +1,192 @@
+# Nestora — Design System Repository Audit and Pre-Implementation Plan
+
+**Status:** Phase 1 repository audit complete; documentation-only  
+**Audit date:** 30 November 2026  
+**Branch inspected:** `docs/architecture-baseline`  
+**Design direction supplied:** Architectural Ink & Brass, Version 1.0  
+**Implementation status:** Not started; no source files or dependencies changed
+
+> This audit records the repository as inspected. It does not claim that the supplied brand design has been implemented, that the application is production-ready, or that accessibility conformance has been tested. The approved visual values in the supplied design prompt are inputs to the next design-specification phase; this report does not modify them.
+
+---
+
+## 1. Audit outcome
+
+The repository is a minimal root-level Next.js App Router starter, not an implemented Nestora frontend. The supplied design direction is compatible with the current Tailwind CSS v4 baseline, but there is no existing reusable component system, brand-token source of truth, explicit theme preference mechanism, Manrope font setup, or motion/icon library.
+
+The repository already has substantial frontend architecture, navigation, localization and accessibility documentation. Those documents define technical ownership and quality expectations, but none is currently the canonical visual brand/design-token specification.
+
+**Recommended approach:** create one canonical `DESIGN-SYSTEM.md` rather than ten overlapping visual documents. Keep `FRONTEND-ARCHITECTURE.md` as the technical component/rendering authority and `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` as the accessibility authority. Cross-link them to the single design-system document.
+
+---
+
+## 2. Repository and framework baseline observed
+
+| Area | Observed state | Audit implication |
+|---|---|---|
+| Application structure | Root-level `app/`; no `src/`, `apps/web/` or workspace directory | Preserve the current root app. Do not reorganize it for design-system work. |
+| App Router files | `app/layout.tsx`, `app/page.tsx`, `app/globals.css`, `app/favicon.ico` | These are the existing root layout, starter page and single global stylesheet. |
+| Next.js | `16.4.6` | Read the installed-version guidance in `AGENTS.md` before future code work. |
+| React | `19.3.0` / `react-dom 19.3.0` | Keep component implementation compatible with the installed version. |
+| Styling | Tailwind CSS `4.3.3` | The supplied CSS-first Tailwind v4 direction is compatible with the current major version. |
+| Tailwind integration | `app/globals.css` imports `tailwindcss`; uses `@theme inline`; `next.config.ts` configures the existing `@tailwindcss/turbopack` CSS loader | Preserve the installed integration; validate it before any styling configuration change. |
+| Tailwind config files | No root `tailwind.config.*` or `postcss.config.*` appeared in the inspected root listing | Do not introduce a second/incompatible configuration method. |
+| TypeScript | `strict: true`, but `allowJs: true`; root alias `@/* -> ./*` | Strict checking is enabled; the JavaScript allowance differs from the target TypeScript-only convention and should be handled separately, not silently changed by this design task. |
+| Lint/build scripts | `lint`, `build`, `dev`, `start`; no test script in the inspected manifest | Use existing checks only when implementation is later authorized; test tooling is a separate decision. |
+| Package manager | npm with `package-lock.json` | Do not migrate package managers or introduce a workspace for this task. |
+
+The inspected `package.json` declares only Next.js, React and React DOM as runtime dependencies. Tailwind, its existing Turbopack integration, TypeScript, ESLint and type packages are development dependencies.
+
+---
+
+## 3. Current styling, typography and theme
+
+### 3.1 Global stylesheet
+
+The current `app/globals.css` contains:
+- `@import "tailwindcss";`
+- two root variables: `--background` and `--foreground`;
+- an `@theme inline` block exposing background/foreground and Geist font variables;
+- one `prefers-color-scheme: dark` media query;
+- a body rule that explicitly sets Arial/Helvetica rather than the configured Geist variable.
+
+There are no Architectural Navy, Antique Brass, neutral, semantic, gradient, spacing, radius, elevation, border, responsive or motion tokens in the current stylesheet.
+
+### 3.2 Fonts
+
+The current root layout loads `Geist` and `Geist_Mono` through `next/font/google`. The body rule in the global stylesheet currently uses Arial/Helvetica. The public directory contains no supplied Manrope or Noto Sans Devanagari font assets.
+
+The supplied design direction requires Manrope with Devanagari fallback. Before implementation, decide whether the approved font files will be self-hosted or loaded through the supported Next.js font mechanism. Verify font licensing, weights, subsets and Devanagari glyph coverage. Do not claim Manrope is configured today.
+
+### 3.3 Theme behavior
+
+The only observed theme behavior is CSS adaptation to the operating system's `prefers-color-scheme`. The inspected app has:
+- no theme provider in the root layout;
+- no explicit light/dark/system selection UI;
+- no `class` or `data-theme` preference contract;
+- no documented preference-persistence mechanism;
+- no theme initialization strategy to prevent a flash or hydration mismatch.
+
+The supplied design requires both light and dark themes plus explicit user selection. One theme-selection source of truth and its persistence/bootstrap strategy must therefore be specified before implementation. Do not add a second provider or dependency by assumption.
+
+---
+
+## 4. Existing frontend structure and reusable components
+
+The inspected `app/` directory contains only the four starter files listed above. No shared `components/`, `providers/`, `features/`, `hooks/` or `lib/` directory exists in the current root listing. The starter `page.tsx` is still the default Create Next App page and uses starter-specific zinc/black colors, a Next.js logo and Vercel links.
+
+The `public/` directory contains the default Next.js/Vercel SVG assets and no Nestora brand assets or local fonts.
+
+No icon or animation library is declared. The package manifest also does not declare the proposed frontend form, schema, server-query or state libraries described by the target architecture documents. This audit does not authorize adding any of them.
+
+The existing `AGENTS.md` specifically instructs contributors to read the installed Next.js documentation under `node_modules/next/dist/docs/` before writing code because the installed Next.js release may contain breaking changes. Preserve and follow that instruction during any later implementation phase.
+
+---
+
+## 5. Existing documentation and ownership
+
+| Existing document | Current responsibility | Required design-system relationship |
+|---|---|---|
+| `FRONTEND-ARCHITECTURE.md` | App Router, rendering, component boundaries, feature ownership, styling centralization and responsive behavior | Link to `DESIGN-SYSTEM.md` for visual tokens and component appearance; keep rendering/architecture rules here. |
+| `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` | WCAG 2.2 AA engineering target, keyboard/focus, contrast, motion, forms and tests | Link to the canonical tokens/components; keep accessibility criteria here. It already states that visual tokens belong to design-token specifications. |
+| `LOCALIZATION-AND-I18N.md` | Locale selection, language catalogues, typography/script coverage and localized presentation | Cross-reference Manrope/Devanagari font coverage and typography rules without owning the brand palette. |
+| `UI-ROUTES-AND-NAVIGATION.md` | Public, workspace, tenant and platform route/screen map and responsive navigation | Consume shell/navigation visual patterns from the design system; retain route and capability ownership here. |
+| `FRONTEND-STATE-MANAGEMENT.md` | Server/cache, URL, form and client state ownership | Reference the selected theme preference state only after that decision is documented. |
+| `FOLDER-STRUCTURE.md` | Current root app versus staged target structure and component ownership | Use its existing component-boundary rules; do not create folders just to match a target tree. |
+| `IMPLEMENTATION-ROADMAP.md` | Milestones and acceptance | Add a design-system foundation task and acceptance evidence when the canonical spec is ready. |
+| `README.md` | Repository documentation index | Add the audit now; add the canonical design-system link after its specification exists. |
+
+No separate brand, color, typography, spacing, component-design, motion or design-governance document currently appears in the inspected `docs/` index.
+
+---
+
+## 6. Supplied visual direction to preserve
+
+The design prompt supplies the following approved values and constraints for the canonical design specification. This audit records them; it does not reselect or alter them.
+
+- Brand direction: **Architectural Ink & Brass**.
+- Primary navy: `#263B52`; navy scale from `#F1F5F9` through `#101B29`.
+- Brass accent: `#DAB878`; brass scale from `#FBF6EC` through `#39240B`.
+- Light and dark neutral surfaces and text values are specified in the supplied prompt.
+- Semantic success uses blue/cyan `#075B70`, not green; warning, danger, information and neutral values are also specified.
+- Prohibited brand colors: green, purple, violet and pink. The success semantic color is the explicitly approved blue/cyan exception to conventional green status styling.
+- Approved gradients: brand navy, brass, ambient navy radial and warm brass radial; no arbitrary multicolor gradients.
+- Typography: Manrope, with Noto Sans Devanagari fallback.
+- Base spacing: 4px.
+- Radius, shadows, borders, motion durations/easing and chart series are specified in the supplied prompt.
+- Both themes are mandatory. Dark theme is a designed token set, not a simple inversion.
+- Responsive breakpoints and owner/staff, tenant and marketplace presentation priorities are specified.
+- WCAG 2.2 AA is the engineering target; validate real foreground/background pairs in both themes and every relevant state.
+
+Do not copy these values into source files until the canonical design specification is reviewed and the implementation phase is explicitly authorized. Any contrast concern must be tested and resolved without silently changing the supplied brand values.
+
+---
+
+## 7. Gaps to resolve in the design specification
+
+1. **Canonical token naming:** map the supplied primitive palettes to semantic Tailwind v4 tokens without scattering raw values through components.
+2. **Theme preference model:** system default versus explicit user override, persistence, startup behavior, SSR/hydration and logout/multi-user behavior.
+3. **Font delivery:** Manrope and Devanagari font source, license, weights, subsets, loading strategy and fallback testing.
+4. **Contrast matrix:** calculate and record actual foreground/background pairs for normal, large, disabled, selected, hover, focus, error, semantic and gradient surfaces in both themes.
+5. **Icon policy:** choose a single consistent icon source and define sizing/stroke/accessibility; no icon package is currently installed.
+6. **Motion policy:** define CSS-only interaction motion versus a future library decision; no animation package is currently installed.
+7. **Component contracts:** button, inputs, select, textarea, checkbox, radio, badge, card, dialog, drawer, dropdown, tabs, tooltip, toast, alert, skeleton and table states.
+8. **Operational UI patterns:** dashboard density, financial summaries, payment unknown states, forms, action bars, empty/loading/error states, tables and confirmation flows.
+9. **Responsive shells:** owner/staff workspace, tenant portal and public marketplace share tokens but not necessarily the same navigation or density.
+10. **Design verification:** define contrast, keyboard, focus, zoom/reflow, reduced-motion, responsive and visual regression evidence without claiming tests have already run.
+
+---
+
+## 8. Files to update and files to create
+
+### Create
+
+| File | Purpose |
+|---|---|
+| `docs/DESIGN-SYSTEM.md` | One canonical visual source of truth: brand primitives, semantic tokens, gradients, typography, spacing, geometry, themes, responsive rules, components, motion, icon policy, accessibility pairings and governance. |
+| `docs/DESIGN-SYSTEM-IMPLEMENTATION-AUDIT.md` | This Phase 1 repository audit and implementation plan. |
+
+Do not create ten separate color/typography/spacing/component documents unless a later maintenance need proves that a split is beneficial. One source of truth prevents token drift.
+
+### Update existing documentation after the canonical specification is authored
+
+- `README.md`: index `DESIGN-SYSTEM.md` under Frontend architecture.
+- `FRONTEND-ARCHITECTURE.md`: define its relationship to the canonical visual system and theme/component boundaries.
+- `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md`: link token/component ownership and add the approved contrast-validation evidence reference; do not duplicate visual token values here.
+- `LOCALIZATION-AND-I18N.md`: reference typography/script coverage and locale-aware font fallback.
+- `IMPLEMENTATION-ROADMAP.md`: add design foundation sequencing and acceptance evidence.
+- `UI-ROUTES-AND-NAVIGATION.md`: reference shared shell, responsive navigation and role-specific visual patterns where needed.
+
+### Source files reserved for a later, explicitly authorized implementation phase
+
+- `app/globals.css`: one global stylesheet remains the token and Tailwind CSS v4 semantic-theme integration point.
+- `app/layout.tsx`: root font loading, document language/metadata and the single approved theme bootstrap/provider integration.
+- `app/page.tsx`: replace the Create Next App starter only when an actual screen/design scope is approved.
+- `public/` or the approved asset location: only licensed/approved brand and font assets, if a local-asset strategy is selected.
+- Shared UI/provider/component files: create only after the design specification and existing folder-ownership rules have been reconciled.
+
+No source file is changed by this audit. No component, theme provider, font asset, dependency, design token or UI page is created.
+
+---
+
+## 9. Recommended sequence
+
+| Phase | Deliverable | Gate |
+|---|---|---|
+| 1 — Repository audit | This report | Complete |
+| 2 — Canonical design specification | `DESIGN-SYSTEM.md` using the supplied exact brand values and documented open decisions | Review design tokens, theme, fonts and accessibility pairings |
+| 3 — Documentation reconciliation | Update frontend/accessibility/localization/roadmap/README references | Cross-document consistency review |
+| 4 — Styling foundation | Global CSS, Tailwind v4 token mapping, theme bootstrap and font loading | Requires explicit implementation authorization |
+| 5 — Shared components | Accessible primitives and component states | Requires approved component contracts and tests |
+| 6 — Operational patterns | Dashboard, forms, financial states, notifications, tables and responsive shells | Feature-level design/acceptance review |
+| 7 — Quality verification | Build, lint, visual, accessibility, responsive and reduced-motion evidence | No completion claim without actual results |
+
+---
+
+## 10. Audit conclusion
+
+The supplied visual direction is a coherent input for a reusable design system and is compatible with the repository's existing Next.js App Router and Tailwind CSS v4 baseline. The current app is still the default starter, so there are no existing Nestora components or theme implementation to preserve beyond the root layout and stylesheet conventions.
+
+The next documentation-only task is to author `DESIGN-SYSTEM.md` from the supplied Architectural Ink & Brass values, explicitly resolve or mark open the theme/font/icon/motion decisions, and reconcile the existing frontend and accessibility documents.
+
+**Implementation remains on hold.** Do not change `app/`, `public/`, `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, dependencies, migrations or infrastructure until the user explicitly ends the documentation-only phase.
