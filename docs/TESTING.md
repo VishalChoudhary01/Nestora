@@ -630,6 +630,22 @@ For each job type define:
 - template variables are escaped and links are allowlisted;
 - provider timeout is unknown where result cannot be determined.
 
+### 17.1 Live notification stream tests
+
+- Only an authenticated session can open the SSE stream; unauthenticated, expired and revoked sessions are rejected/closed.
+- Organization stream requires current membership and `notification.read`; a guessed organization ID cannot subscribe another workspace.
+- Tenant stream derives tenant identity from the session and relationship; client-supplied recipient/channel identifiers are ignored or rejected.
+- SSE emits generic invalidation events only; assert no title/body, amount, raw notification metadata, PII, access token or signed URL is present.
+- New committed notification publishes a recipient-scoped invalidation signal; the subsequent list/unread fetch returns the authoritative notification.
+- A Pub/Sub message missed during disconnect does not lose the notification; reconnect and initial sync recover it from PostgreSQL.
+- Publisher failure after notification commit does not roll back the notification or primary domain transaction; periodic reconciliation/fallback polling refreshes the browser.
+- Multiple tabs/devices receive independent signals; one recipient's notification is never broadcast to another recipient or tenant.
+- Event bursts are coalesced into bounded list/unread refreshes; test API request rate under load.
+- EventSource reconnects after function-duration close, network loss and deployment restart; the client resynchronizes state after reconnect.
+- Tab visibility/focus triggers a refresh; fallback polling is bounded, jittered and stopped/reduced when SSE is healthy.
+- Subscriber subscriptions/listeners are removed on stream abort; no unbounded Redis connection growth occurs.
+- Redis Pub/Sub outage does not break normal notification list/read APIs; session revocation closes streams within the documented revalidation window.
+
 ## 18. Frontend component and interaction tests
 
 Use React Testing Library to test behavior through accessible roles, labels and user actions rather than component internals.

@@ -1,6 +1,6 @@
 # Nestora — Background Jobs and Worker Architecture Specification
 
-**Status:** Proposed implementation contract; queue library, retry budgets, concurrency and operational thresholds require approval and load testing.
+**Status:** Proposed implementation contract; BullMQ 6.x + ioredis selected by ADR-021. Exact package patch, provider, retry budgets, concurrency and operational thresholds require implementation pinning and load testing.
 **Architecture:** Separate TypeScript worker runtime; modular monolith application/domain code remains shared with web runtime.
 **Durable source of truth:** PostgreSQL inbox/outbox and job-operation records
 **Delivery transport:** Redis-backed queue adapter
@@ -310,7 +310,47 @@ Proposed logical queues (final names are implementation decisions):
 | documents-exports | Document processing and exports | Longer-running, memory/file I/O |
 | maintenance | Cleanup, retention and non-critical maintenance | Low priority; must not starve financial work |
 
-These are logical workload partitions. Whether they map to separate Redis queues, worker pools or priority lanes depends on the selected queue library and deployment budget.
+These logical lanes map to BullMQ queue names. Deploy queue and worker processes independently; the queue names must be environment-isolated through the Redis endpoint/namespace and must never contain PII.
+
+### 9.1 Selected implementation: BullMQ 6.x + ioredis
+
+Use BullMQ `Queue`, `Worker` and `QueueEvents` behind the Nestora infrastructure queue port. Pin exact compatible package versions in the lockfile when implementation begins. Domain/application modules must not import BullMQ or ioredis types.
+
+Connection roles are distinct:
+
+| Role | Runtime | Required behavior |
+|---|---|---|
+| Queue producer | Outbox dispatcher / scheduler publisher | Fail promptly when Redis is unavailable; leave the PostgreSQL outbox row pending and retry later |
+| Worker consumer | Separate TypeScript worker | Auto-reconnect; use the BullMQ/ioredis worker connection settings, including `maxRetriesPerRequest: null` where required by the selected release |
+| Queue event reader | Worker operations/monitoring | Dedicated `QueueEvents` connection; consume cross-worker lifecycle events without becoming a business source of truth |
+| Realtime publisher/subscriber | Notification publisher and SSE Route Handler runtime | Dedicated Pub/Sub connections; never reuse a BullMQ blocking/worker connection for subscription mode |
+
+For ioredis, configure queue-producer connections to fail fast during outages (including disabling offline command queuing where required by BullMQ guidance). Worker connections should remain able to reconnect and resume. Test the exact settings against the pinned BullMQ/ioredis release; do not copy connection options between producer and worker roles without validation.
+
+Production Redis requirements:
+- Redis 6.2 or later as the compatibility baseline; validate the exact managed-provider version and BullMQ release in CI/staging.
+- `maxmemory-policy noeviction`; queue keys must not be arbitrarily evicted.
+- AOF persistence enabled where the provider supports it, with the provider's durability/failover mode documented and performance-tested.
+- Private networking, TLS, authentication and least-privilege ACLs.
+- Dedicated queue workload; do not put disposable cache keys on the same Redis memory/eviction domain.
+- Environment-specific endpoints or isolated namespaces and credentials. Pub/Sub channel names require explicit environment prefixes because Redis Pub/Sub is not isolated by logical database number.
+- Memory headroom, connection caps, replication/failover and provider maintenance behavior must be monitored and tested.
+
+Use a deterministic opaque job ID derived from the logical outbox/job identity (for example, a short SHA-256 digest with a safe non-colon prefix). A BullMQ job ID is not the durable idempotency key. PostgreSQL unique constraints and operation records remain authoritative, because job removal/retention can make an old ID addable again.
+
+Set bounded `attempts` and backoff per job category; use jitter where supported by the pinned release or a reviewed custom backoff strategy. Retain completed/failed jobs only for an approved bounded operational window. Before removing a terminal failed job from Redis, persist its failure classification, attempt history and protected evidence reference in the durable PostgreSQL operation/dead-letter record. Manual replay is an audited application command.
+
+BullMQ `QueueEvents` uses Redis Streams for cross-worker events. Use it for worker/queue dashboards and operations signals only. Its stream retention is bounded/trimmed, so it is not a durable notification feed, business event log or replacement for PostgreSQL inbox/outbox.
+
+### 9.2 Queue and application state boundaries
+
+- PostgreSQL outbox/inbox and job-operation rows are the recovery source; Redis queue state is a delivery/coordination layer.
+- Scheduler discovery creates deterministic PostgreSQL operation/outbox records first. BullMQ delayed/repeat schedulers may wake a process, but they do not define rent periods, payment obligations or other business truth.
+- A successful `Queue.add` does not mark business work complete. A dispatcher only marks the outbox publication state after the configured broker acknowledgement and must tolerate an ambiguous publish by safely republishing the same logical identity.
+- Queue events and job return values must not contain secrets, full domain records, OTP values, provider credentials, raw email/phone destinations or sensitive tenant/payment information.
+- Queue pause, provider outage or Redis maintenance must not prevent the API from committing unrelated domain operations whose outbox work can safely wait.
+
+
 
 Requirements:
 - Financial work must not starve behind bulk email/export tasks.
@@ -890,7 +930,7 @@ Run queue and database concurrency tests against the actual selected Redis/queue
 1. Inspect repository state, installed Next.js guidance, package manager, current runtime and chosen queue library before adding worker code.
 2. Finalize job envelope, naming, versioning, error taxonomy and idempotency requirements.
 3. Reconcile inbox/outbox/job-run/attempt/lease records against DATABASE-SCHEMA.md and DATABASE-CONSTRAINTS.md.
-4. Select queue library and define provider-neutral queue ports.
+4. Implement the selected BullMQ 6.x + ioredis adapter behind provider-neutral queue ports; pin versions and verify Redis command/ACL compatibility.
 5. Implement PostgreSQL-backed outbox/inbox scanner and dispatcher.
 6. Create worker bootstrap, dependency composition, configuration validation and graceful shutdown.
 7. Implement one low-risk notification processor to validate end-to-end queue operations.
@@ -907,6 +947,9 @@ Do not introduce a workspace monorepo, queue framework or multiple Redis cluster
 
 - [ ] Durable PostgreSQL outbox/inbox exists for required asynchronous work.
 - [ ] Redis queue is a transport, not the only durable record.
+- [ ] BullMQ producer/worker/QueueEvents connection roles and reconnect behavior are independently configured and tested.
+- [ ] Queue Redis uses noeviction, approved persistence, TLS/private networking and least-privilege ACLs.
+- [ ] Queue retention cannot delete the only copy of terminal failure/replay evidence.
 - [ ] Each job type has versioned Zod payload validation.
 - [ ] Every processor has a documented idempotency identity.
 - [ ] Worker calls application use cases; no duplicated domain rules.
@@ -926,7 +969,7 @@ Do not introduce a workspace monorepo, queue framework or multiple Redis cluster
 
 ## 29. Decisions requiring approval
 
-1. Queue implementation library and exact semantics/version; Redis remains the transport baseline but the job framework is not yet fixed.
+1. Pin exact BullMQ/ioredis package releases and verify provider Redis version, supported commands, ACLs, persistence, failover and maximum connections.
 2. Queue names/topology and whether financial/provider jobs use separate worker pools.
 3. PostgreSQL inbox/outbox/job-run schema consolidation versus separate execution-attempt tables.
 4. Retry budgets, backoff ranges, dead-letter thresholds and recovery SLAs by job type.
@@ -941,6 +984,7 @@ Do not introduce a workspace monorepo, queue framework or multiple Redis cluster
 13. Job cancellation semantics and which job types may safely be cancelled.
 14. Alert thresholds, ownership and incident response windows.
 15. Backup/restore procedure for inbox/outbox and schedule/run records.
+16. BullMQ queue retention windows and the PostgreSQL terminal-failure evidence retention policy.
 
 Record decisions in ADRs and update schema, job contracts, deployment and runbooks. Do not silently choose production retry/concurrency values or assume provider behavior.
 

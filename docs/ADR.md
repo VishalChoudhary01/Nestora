@@ -26,7 +26,8 @@ This document is the decision source of truth. Each ADR records the context, dec
 | Forms | React Hook Form + Zod |
 | Server state | TanStack Query where client-side fetching/caching is useful |
 | Shared client state | Local React state first; Redux Toolkit only for justified cross-feature state |
-| Jobs | Redis-backed durable queue + separately deployed TypeScript worker |
+| Jobs | BullMQ 6.x + ioredis over managed Redis; PostgreSQL inbox/outbox remains durable truth (ADR-021) |
+| Realtime notifications | Server-Sent Events (SSE) over authenticated Vercel Route Handlers; Redis Pub/Sub is a best-effort invalidation signal (ADR-022) |
 | Payments | Online and offline; Razorpay initially behind a provider adapter |
 | Offline persistence | Separate `offline_payment_submissions`; create confirmed `payments` only after authorized confirmation (ADR-020) |
 | File storage | Private S3-compatible object storage |
@@ -357,3 +358,94 @@ Select **Option B**. Persist unverified offline collection claims in `offline_pa
 - This is a technical persistence decision, not authorization for a regulated funds flow or a claim that the feature is implemented.
 - See `OFFLINE-PAYMENT-CONFIRMATION-AND-RECONCILIATION.md` for the complete operating and implementation contract.
 
+
+
+## ADR-021 — Use BullMQ with ioredis for Redis-backed background jobs
+
+**Status:** Accepted technical baseline; implementation and provider provisioning remain pending  
+**Decision date:** 2026-11-30
+
+### Context
+
+The background-job contract already requires a Redis-backed transport, durable PostgreSQL inbox/outbox records, a separately deployed TypeScript worker, at-least-once processing, idempotent consumers and safe recovery. The remaining open choice was the queue framework and its production connection/configuration semantics.
+
+### Decision
+
+Use **BullMQ 6.x with ioredis** as the initial Node.js/TypeScript queue implementation. Pin an exact compatible BullMQ and ioredis release in the application lockfile when worker code is introduced; do not install or claim the packages are present merely because this ADR is accepted.
+
+Use BullMQ `Queue`, `Worker` and `QueueEvents` through a Nestora-owned queue adapter. Keep domain/application code independent of BullMQ types and APIs. The selected logical queue lanes are:
+
+- `critical-financial`
+- `provider-events`
+- `scheduled-billing`
+- `notifications`
+- `documents-exports`
+- `maintenance`
+
+The PostgreSQL outbox/inbox, operation records, uniqueness constraints and domain state remain authoritative. BullMQ job IDs and Redis state are transport-level deduplication/coordination aids only. A job must be safe when delivered more than once, after a worker crash, or after the Redis queue is rebuilt.
+
+### Guardrails
+
+- Use a managed Redis service/version supported by the exact BullMQ release. Redis 6.2 or later is the minimum baseline for implementation compatibility; validate the selected provider and server version in CI and staging.
+- Production queue Redis must use `maxmemory-policy noeviction`, authenticated TLS/private networking, environment isolation, memory headroom alerts and persistence appropriate to the provider. Enable AOF persistence where available; benchmark the provider's durability mode and performance.
+- Queue producers must fail promptly during a Redis outage so PostgreSQL outbox rows remain pending and retryable. Worker connections must reconnect according to BullMQ/ioredis worker guidance; do not share producer and worker connection settings blindly.
+- Use separate least-privilege credentials/connections for producers, workers, operational event readers and realtime Pub/Sub roles.
+- Keep job payloads minimal and free of OTPs, credentials, raw contact destinations and unnecessary PII. Store stable record IDs and versioned metadata.
+- Use deterministic opaque BullMQ job IDs, bounded retry/backoff policies, explicit retention/removal, graceful shutdown and audited dead-letter replay. PostgreSQL uniqueness/idempotency remains the final correctness control.
+- BullMQ `QueueEvents` is for cross-worker job/operational event observation. Its Redis Stream retention is bounded and it is not the business notification store or a substitute for notification outbox records.
+- Do not use this queue as a direct substitute for a transactional outbox. Do not perform critical billing/payment/refund side effects from a Redis-only schedule or payload.
+- Keep Redis queue workload separate from disposable cache workload. Re-evaluate a separate realtime Pub/Sub Redis service only when measured memory, connection, latency or failure-isolation needs justify it.
+
+### Consequences
+
+BullMQ supplies mature job lifecycle, delayed work, retries, worker concurrency and cross-worker events. It adds Redis operations and library-version constraints. The system remains recoverable because required business work is reconstructible from PostgreSQL, not because Redis is assumed never to fail.
+
+### References
+
+- [BullMQ production guidance](https://docs.bullmq.io/guide/going-to-production)
+- [BullMQ connection guidance](https://docs.bullmq.io/guide/connections)
+- [BullMQ QueueEvents](https://docs.bullmq.io/guide/events)
+- [Redis BullMQ integration and compatibility](https://redis.io/docs/latest/integrate/bullmq/)
+
+---
+
+## ADR-022 — Use SSE for one-way in-app notification updates
+
+**Status:** Accepted technical baseline; implementation and production limits remain pending  
+**Decision date:** 2026-11-30
+
+### Context
+
+The in-app notification centre needs to update an already-open browser when a new notification is committed. This is a one-way server-to-browser signal. A persistent bidirectional WebSocket protocol would add client/server protocol and reconnect complexity that the notification centre does not require.
+
+Vercel Functions support SSE and WebSockets, but each streamed connection is bounded by the configured function maximum duration. SSE also has native browser reconnection behavior.
+
+### Decision
+
+Use **Server-Sent Events (SSE)** through authenticated, same-origin Next.js Route Handlers and the browser `EventSource` API for the initial web/PWA notification centre. Use Redis Pub/Sub as a best-effort, low-payload fan-out signal to the Route Handler instances. Do not use WebSockets for this one-way notification feature.
+
+The stream carries only invalidation signals such as `notification.changed` and `sync.required`. It does not carry notification bodies, financial values, contact details, tenant data, access tokens or authorization decisions. After every stream open/reconnect and every invalidation signal, the browser fetches the normal authenticated notification list and unread-count APIs; PostgreSQL remains authoritative.
+
+Redis Pub/Sub has at-most-once delivery semantics. A missed signal is acceptable because the client resynchronizes from PostgreSQL on reconnect, tab visibility/focus and a bounded low-frequency reconciliation interval. When SSE is unavailable, the client falls back to bounded, jittered API polling.
+
+### Guardrails
+
+- Stream authentication uses the existing secure same-origin session cookie. Resolve recipient and organization context on the server; never accept a recipient ID or Redis channel name from the browser.
+- Authorize the organization-scoped stream with the same active membership and `notification.read` permission as the notification list endpoint. Tenant self-service derives the tenant identity from the authenticated session.
+- Use environment-prefixed, HMAC-derived per-recipient Redis channel names. Use separate publisher and subscriber connections/ACL roles. Redis channel payloads contain only a generic invalidation kind and safe correlation metadata.
+- The SSE endpoint sends no private notification content. The client retrieves data through existing recipient-scoped, authorization-checked APIs.
+- Register the subscription before requesting the initial notification snapshot to avoid a connection-start race. Send a synchronization signal immediately after stream setup.
+- Use heartbeat comments, explicit stream cleanup on disconnect, per-user/IP connection limits, server-side session revalidation and graceful behavior during Redis reconnects.
+- Treat a Vercel function-duration close as expected. The browser reconnects, re-authenticates and reloads unread state; do not promise a permanent connection or rely on one function instance's in-memory state.
+- Do not depend on Redis Pub/Sub or an SSE `Last-Event-ID` for durable replay. Reconciliation always comes from PostgreSQL APIs.
+- Keep WebSocket support deferred unless a later feature requires sustained bidirectional messages (for example live collaboration or typing indicators).
+
+### Consequences
+
+SSE is simpler for server-to-browser notification invalidation and supports native browser reconnects. Redis Pub/Sub provides low-latency fan-out across function instances but is not durable. Reconnect/focus/poll reconciliation protects correctness, at the cost of occasional API refreshes and function/Redis connection usage.
+
+### References
+
+- [Vercel: WebSockets and choosing SSE](https://vercel.com/kb/guide/do-vercel-serverless-functions-support-websocket-connections)
+- [Redis Pub/Sub delivery semantics](https://redis.io/docs/latest/develop/pubsub/)
+- [BullMQ QueueEvents and real-time updates](https://docs.bullmq.io/guide/events)

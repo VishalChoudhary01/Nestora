@@ -484,6 +484,7 @@ Every route derives tenant identity from the authenticated user and active verif
 | GET | /tenant/me/maintenance-requests | Own tenancy-linked requests |
 | GET | /tenant/me/maintenance-requests/{requestId} | Own request detail; no staff-only notes |
 | GET | /tenant/me/notifications | Own notifications |
+| GET | /tenant/me/notifications/stream | Own notification SSE stream; session-derived recipient; emits invalidation signals only |
 | POST | /tenant/me/notifications/{notificationId}/read | Mark own notification read |
 | POST | /tenant/me/notifications/read-all | Mark own notifications read |
 | GET | /tenant/me/profile | Own tenant-linked profile |
@@ -498,10 +499,13 @@ The server must verify every requested resource is connected to the authenticate
 | Method | Route | Permission | Purpose / rules |
 |---|---|---|---|
 | GET | /organizations/{organizationId}/notifications | notification.read | Organization notifications for authorized user |
+| GET | /organizations/{organizationId}/notifications/stream | notification.read | Authorized organization notification SSE stream; emits invalidation signals only |
 | GET | /organizations/{organizationId}/notification-preferences | notification.preference.read | Read workspace/user notification preferences |
 | PATCH | /organizations/{organizationId}/notification-preferences | notification.preference.update | Update allowed preferences |
 | POST | /organizations/{organizationId}/notifications/{notificationId}/retry | notification.retry | Restricted operational retry; deduplication preserved |
 | GET | /organizations/{organizationId}/documents/{documentId}/download | document.read | Resolve document ownership and issue short-lived signed URL |
+
+Notification stream routes return `text/event-stream`, not the standard JSON response envelope. They use the authenticated same-origin session, derive the recipient server-side, and authorize the organization scope before opening the stream. Events carry generic invalidation signals only; clients fetch notification data through the normal scoped list/unread endpoints. The stream does not create or mutate notification state and must be treated as a GET-safe, bounded connection that reconnects and resynchronizes after disconnect.
 
 Sensitive document downloads must use resource-specific authorization and audit. Do not create a general public download route.
 

@@ -319,6 +319,59 @@ Minimum behavior:
 ### Read state
 Read state is per recipient. A notification sent to five organization members must not become read for all when one member opens it.
 
+### 12.1 Live in-app updates — Server-Sent Events
+
+**Selected protocol:** Server-Sent Events (SSE) over the authenticated, same-origin Next.js Route Handler. Use the browser `EventSource` API. The initial launch does not need WebSockets because notification updates flow from server to browser only.
+
+**Canonical stream routes** (the `/api/v1` prefix is applied by the versioned API mount):
+- `GET /tenant/me/notifications/stream` — tenant self-service stream; recipient identity is derived from the authenticated session and tenant-profile relationship.
+- `GET /organizations/{organizationId}/notifications/stream` — workspace stream; requires the same active organization membership and `notification.read` permission as the corresponding list endpoint.
+
+**Event contract**
+
+The stream is an invalidation channel, not a second notification API. It may emit:
+- `ready` — stream is authenticated and subscribed;
+- `notification.changed` — a notification may have been created or changed;
+- `sync.required` — client should refresh list and unread count;
+- periodic SSE comment heartbeats, which are not application events.
+
+Application event payloads are intentionally generic (for example, `{"kind":"sync_required"}`). Do not send title/body, resource details, payment amounts, tenant identifiers, phone/email, notification preference values or signed URLs over the stream. The client refreshes the existing authenticated, recipient-scoped list and unread-count endpoints after an event.
+
+**Server flow**
+
+1. Authenticate the secure same-origin session and derive the recipient ID server-side. Never accept a recipient ID, tenant profile ID, organization membership ID or Redis channel name from query parameters.
+2. For workspace streams, authorize current organization membership and `notification.read` before opening the stream.
+3. Derive an environment-prefixed per-recipient channel using an HMAC of the internal user ID, not a raw ID or contact value.
+4. Register the local SSE subscriber with Redis Pub/Sub before emitting the initial `ready` and `sync.required` events. This ordering closes the subscribe-versus-initial-fetch race.
+5. When a durable notification record commits, its post-commit publisher emits a small invalidation signal to the recipient channel. Failed Pub/Sub publication does not roll back the notification or primary business transaction.
+6. Send heartbeat comments at a bounded interval, clean up local listeners/subscriptions on disconnect/abort, and revalidate session validity during long-lived connections.
+7. Close the stream on session revocation, authorization loss, deployment shutdown or the platform function-duration boundary.
+
+**Delivery and recovery semantics**
+
+Redis Pub/Sub is at-most-once and messages can be lost while a subscriber or publisher is disconnected. It is only a wake-up hint:
+- on initial stream open and every reconnect, the client fetches the current notification list and unread count from PostgreSQL-backed APIs;
+- on every `notification.changed` or `sync.required` event, the client coalesces refresh requests and reads authoritative state from those APIs;
+- on browser tab visibility/focus restoration, refresh unread state;
+- run a bounded low-frequency reconciliation fetch even while SSE appears connected, so a missed Pub/Sub publish cannot leave the badge stale indefinitely;
+- while SSE is disconnected, use bounded polling with jitter until the stream is healthy again;
+- do not promise durable replay from Pub/Sub or treat `Last-Event-ID` as proof that no events were missed.
+
+**Browser behavior**
+
+Use one EventSource per active authenticated notification scope, not one per component. Share the connection at the application shell/provider boundary. Native EventSource reconnects after a stream drop; use the server's `retry` hint and client-side backoff/jitter for custom fallback polling. On reconnect, re-authenticate and refresh the initial snapshot. Coalesce bursts so a burst of events triggers one refresh rather than one HTTP request per message.
+
+**Runtime and security**
+
+- The browser connects to a same-origin API route using secure session cookies; no bearer token or session secret goes in the URL.
+- The Route Handler sends `Content-Type: text/event-stream`, disables intermediary buffering/caching where supported, and uses `Cache-Control: no-cache, no-transform`.
+- A Vercel Function stream ends at the configured platform maximum duration. Treat this as normal; EventSource reconnect and database resynchronization are mandatory, not optional. Configure a route-level duration supported by the selected Vercel plan and test it in the deployed environment.
+- Use a process-local subscriber hub to multiplex recipient subscriptions onto dedicated Redis subscriber connections per function instance. Do not create an unbounded Redis connection per notification or per React component. Instance-local memory is an optimization only; every instance receives the relevant Redis signal and reconnect resynchronizes from PostgreSQL.
+- Redis channels are environment-prefixed and HMAC-derived. Publisher/subscriber credentials use least-privilege ACLs. Pub/Sub messages contain only generic invalidation metadata.
+- Enforce connection admission/rate limits, session revalidation, organization scope checks, safe origin policy, heartbeat cleanup and metrics without high-cardinality user labels.
+
+The selected architecture provides near-real-time UI refresh, not a guarantee that a particular event is delivered to a browser. The durable notification record and the authorized list/unread APIs remain the correctness boundary.
+
 ## 13. Notification preferences API and user experience
 
 Expose authenticated endpoints through the existing `/api/v1` contract conventions. Exact paths must be reconciled with API-ROUTES.md before implementation.
@@ -327,6 +380,7 @@ Candidate operations:
 - retrieve current user's notification preferences;
 - update allowed preference fields;
 - list in-app notifications;
+- open the appropriate authenticated SSE notification stream for live invalidation updates;
 - retrieve unread count;
 - mark a notification read;
 - mark all notifications read;
@@ -664,6 +718,7 @@ Do not launch transactional notifications until:
 | NOTIF-OD-10 | Whether push is required for initial PWA launch | Product |
 | NOTIF-OD-11 | Organization-level digest and escalation rules | Product |
 | NOTIF-OD-12 | Provider failover rules and duplicate-send tolerance | Engineering/operations |
+| NOTIF-OD-13 | Per-user/per-IP SSE connection limits, heartbeat/reconciliation cadence and fallback polling interval after load testing | Product/engineering/operations |
 
 Do not mark these decisions complete based on assumptions. Record approved outcomes in ADRs and update this document and implementation contracts.
 
@@ -673,7 +728,8 @@ Do not mark these decisions complete based on assumptions. Record approved outco
 - AUTHENTICATION.md and VERIFICATION-FLOWS.md own OTP/security verification semantics.
 - AUTHORIZATION.md and ROLE-PERMISSIONS-MATRIX.md own who may view or administer notification data.
 - BUSINESS-RULES.md and STATE-MACHINES.md own domain state transitions that may emit events.
-- BACKGROUND-JOBS.md and WEBHOOKS-AND-IDEMPOTENCY.md own durable processing, retry and deduplication infrastructure.
+- BACKGROUND-JOBS.md and WEBHOOKS-AND-IDEMPOTENCY.md own durable processing, retry and deduplication infrastructure. ADR-021 selects BullMQ 6.x + ioredis for the queue adapter.
+- ADR-022 and this section own the initial SSE protocol and Redis Pub/Sub invalidation semantics; Redis Pub/Sub is best-effort and PostgreSQL APIs provide resynchronization.
 - DATABASE-SCHEMA.md owns final persistence fields, keys and indexes.
 - API-ROUTES.md owns exact route paths and authorization mapping.
 - SECURITY.md owns platform-wide security controls.

@@ -509,6 +509,20 @@ Critical distinction:
 - completed throughput tells whether the system is catching up;
 - durable outbox backlog tells whether work is waiting even if Redis is empty.
 
+### 13.1 Realtime notification stream observability
+
+Track SSE and Pub/Sub separately from external email/SMS delivery:
+- active SSE connections and connection admission rejections, by deployment/runtime only;
+- stream lifetime, disconnect and reconnect rates;
+- heartbeat write failures and aborted-stream cleanup failures;
+- Redis Pub/Sub publish failures, subscriber reconnects and subscription counts;
+- client resynchronization requests, failed notification list/unread refreshes and fallback polling volume;
+- event-to-client-refresh latency as an approximate signal, not a guaranteed delivery SLA.
+
+Do not use user IDs, organization IDs, channel names, notification IDs, email addresses or phone numbers as metric labels. Keep per-request correlation in access-controlled structured logs with redaction. A low Pub/Sub event count is not proof that no notifications were created; compare it with committed notification/outbox counts in PostgreSQL.
+
+Alert on sustained Pub/Sub publisher failure, subscriber disconnect loops, anomalous SSE connection growth, repeated resync failures, or fallback polling that risks overloading the API/database. If the stream is degraded, the API remains the correctness path and a notification centre must continue to load and mark notifications read.
+
 ### 13.1 Alert priority
 
 Create separate queue lanes/alerts for:

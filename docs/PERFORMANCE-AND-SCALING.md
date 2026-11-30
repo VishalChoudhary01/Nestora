@@ -488,9 +488,15 @@ Examples:
 - Apply rate limits and bounded concurrency during cache rebuild.
 - Do not cache authorization allow decisions beyond the approved permission/session validity model.
 
-### 8.5 Redis caching versus queue isolation
+### 8.5 Redis queue, realtime Pub/Sub and cache isolation
 
-If Redis serves both queue and cache, cache eviction/memory pressure must not disrupt critical jobs. Prefer separate instances/managed plans or strict memory/eviction isolation when measured workload and provider capabilities justify it. Queue durability still comes from PostgreSQL inbox/outbox, not Redis configuration.
+BullMQ queue Redis must use `noeviction` and must not share a disposable cache eviction domain. PostgreSQL inbox/outbox remains the durable source; Redis AOF/snapshots and provider replication only shorten recovery.
+
+For the initial notification rollout, Redis Pub/Sub may share the dedicated queue Redis service if measured connection count, memory, command latency, provider ACL support and failure isolation are acceptable. Use separate producer, worker, QueueEvents, Pub/Sub publisher and Pub/Sub subscriber connections/ACL roles. Do not use BullMQ's blocking worker connection for Pub/Sub subscription mode. Do not put cache keys on the queue/realtime Redis instance.
+
+SSE runs through authenticated Vercel Route Handlers. Each open stream consumes function resources for its bounded lifetime. Use one application-shell EventSource per active notification scope, coalesce burst events into one list/unread refresh, multiplex a process-local Redis subscriber across local stream listeners, and always re-synchronize from PostgreSQL on connect/reconnect/focus. Process-local maps are optimizations only and cannot be correctness state across Vercel instances.
+
+Scale or split realtime Pub/Sub to a separate Redis service when measured subscriber count, publish latency, worker queue latency, memory headroom, connection caps or recovery objectives justify it. Do not add separate Redis clusters pre-emptively without capacity evidence. If Redis Pub/Sub is unavailable, bounded API reconciliation keeps notification correctness; it must not turn into unbounded high-frequency polling.
 
 ## 9. Marketplace search and discovery
 

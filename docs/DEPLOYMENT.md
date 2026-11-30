@@ -381,7 +381,9 @@ The canonical target names, classifications, runtime ownership, schema examples,
 | Public origin | APP_BASE_URL, AUTH_TRUSTED_ORIGINS | Web/server | Non-secret configuration, still validated |
 | Database runtime | DATABASE_URL | Web/worker | Secret |
 | Database migration/admin | DIRECT_DATABASE_URL or provider-specific migration URL | Migration job only | High privilege secret |
-| Redis/queue | REDIS_URL | Web dispatcher/worker as required | Secret |
+| Redis queue | REDIS_QUEUE_URL | Outbox dispatcher and worker | Secret; queue-producer/worker ACL-scoped |
+| Redis realtime publisher | REDIS_REALTIME_PUBLISH_URL | Post-commit notification publisher | Secret; publish-only ACL where supported |
+| Redis realtime subscriber | REDIS_REALTIME_SUBSCRIBE_URL | SSE Route Handler runtime | Secret; subscribe-only ACL where supported |
 | Session/security | SESSION_HASH_KEY, OTP_HASH_KEY, CSRF_SECRET where applicable | Server only | High sensitivity secret |
 | Object storage | STORAGE_ENDPOINT, STORAGE_BUCKET, STORAGE_REGION | Server/worker | Configuration |
 | Object credentials | STORAGE_ACCESS_KEY_ID, STORAGE_SECRET_ACCESS_KEY | Server/worker | Secret |
@@ -625,16 +627,43 @@ Never put a direct unrestricted admin URL in the web runtime environment if a lo
 
 ## 16. Redis and queue operations
 
-- Use private networking/TLS and authentication/ACL.
-- Separate environments and avoid shared production/preview queue names.
-- Set memory/eviction/persistence policy appropriate to a queue transport.
-- PostgreSQL inbox/outbox/operation records remain durable truth.
-- Redis loss must be recoverable by rebuilding/dispatching from PostgreSQL records.
-- Monitor queue age, depth, retry count, worker concurrency, memory, evictions and dead-letter count.
-- Bound queue payload size; store references rather than large documents/PII.
-- Protect queue dashboards and replay tools with privileged authorization/audit.
+### 16.1 BullMQ queue Redis
+
+The selected queue framework is BullMQ 6.x with ioredis under ADR-021. The exact package patch and managed Redis provider/version are pinned and verified during implementation; the documentation does not imply the packages or service already exist.
+
+Production requirements:
+- Use a managed Redis release supported by the pinned BullMQ version; Redis 6.2+ is the minimum compatibility baseline.
+- Enable TLS and private networking. Require authentication and separate ACL credentials for queue producer and worker roles.
+- Set `maxmemory-policy noeviction`; arbitrary key eviction is incompatible with BullMQ queue correctness.
+- Enable AOF persistence where the provider supports it; document the provider failover/persistence contract and benchmark the selected configuration.
+- Reserve memory headroom, alert before exhaustion, monitor rejected writes/evictions and apply bounded job retention.
+- Keep disposable application cache workloads off the queue Redis memory/eviction domain.
+- Use environment-isolated endpoints/namespaces and credentials for Local, CI, Preview, Staging and Production.
+- Keep PostgreSQL inbox/outbox and job-operation records as the only durable business handoff. Redis snapshots/AOF shorten recovery; they do not replace PostgreSQL recovery records.
+- Store only minimal, versioned, non-sensitive IDs/metadata in BullMQ job data. Never put OTP values, session credentials, raw contact addresses, financial credentials or complete tenant/document records in jobs.
+- Use a distinct client/connection policy for queue producers, workers and QueueEvents. Producers fail promptly so outbox intent remains pending; workers reconnect and recover. Validate exact ioredis settings with the pinned BullMQ release.
 - Do not flush production Redis as a generic fix for stuck work.
-- Test total Redis loss and queue reconstruction before launch.
+
+Queue recovery must rebuild or republish eligible work from PostgreSQL with deterministic job identity and consumer idempotency. Before launch, test complete Redis loss, failover, queue corruption, duplicate enqueue, worker crash after an external effect and recovery under bounded load.
+
+### 16.2 Realtime Pub/Sub and SSE
+
+ADR-022 selects SSE for one-way notification updates. The initial deployment may use the same dedicated Redis service for low-volume Pub/Sub invalidation and BullMQ only when provider connection limits, ACLs and capacity support it; do not add cache workloads to that service. Use separate publisher/subscriber clients and least-privilege ACLs. Split realtime Pub/Sub onto a separate managed Redis service if measured throughput, connections, latency or failure isolation require it.
+
+Redis Pub/Sub is best-effort and at-most-once. It carries generic notification invalidation signals only; it is not a delivery ledger. The browser always re-fetches notification list/unread state through authenticated APIs on stream connect/reconnect, event, tab focus and periodic reconciliation.
+
+The SSE endpoint is a Next.js Route Handler on Vercel using the authenticated same-origin session and native browser EventSource. Configure a route-level `maxDuration` supported by the actual project plan and deployment runtime. Vercel closes streams at the configured function duration; EventSource reconnect and PostgreSQL resynchronization are required. Test actual maximum duration, concurrent connection capacity, billing/compute behavior, proxy buffering, session expiry and deployment shutdown in Preview/Staging. Do not assume an SSE connection is permanent or survives a deployment.
+
+Use environment-prefixed HMAC-derived Pub/Sub channel names, never raw user IDs, emails, phone numbers, organization names or tenant data. Pub/Sub payloads contain only generic event kind/correlation metadata. Do not accept channel names or recipient IDs from the browser. Enforce connection limits, heartbeat, disconnect cleanup, session revalidation and bounded fallback polling.
+
+Monitor:
+- Redis availability, latency, memory, evictions/rejected writes, connections and failover;
+- BullMQ queue depth, oldest eligible job age, retries, stalled jobs, worker count and dead letters;
+- PostgreSQL outbox backlog independently of Redis queue depth;
+- Pub/Sub publish failures/subscriber reconnects and active SSE connection counts;
+- client reconnect rate, stream lifetime, resync fetch failures and fallback polling volume.
+
+If realtime delivery fails, the notification centre must remain correct and usable from its normal PostgreSQL-backed list/unread endpoints.
 
 ## 17. Object storage deployment
 
