@@ -28,7 +28,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [Milestone implementation plan](docs/IMPLEMENTATION-ROADMAP.md)
 - [**Production readiness and release go/no-go checklist**](docs/PRODUCTION-READINESS-CHECKLIST.md) — evidence-based release gates for product scope, identity, tenant isolation, API, data integrity, marketplace, billing, payments, files, workers, security, performance, tests, monitoring, backup/DR, deployment, incident response and sign-off.
 - [**Canonical business rules**](docs/BUSINESS-RULES.md) — 40-section domain rulebook with module/use-case ownership, enforcement and test traceability, end-to-end workflows, cross-document decision gates, and business-rule change checklist.
-- [**State machines and lifecycle transitions**](docs/STATE-MACHINES.md) — states, guards, actors, side effects, retries, and terminal behavior.
+- [**State machines and lifecycle transitions**](docs/STATE-MACHINES.md) — canonical aggregate/version/signer states, challenge vs delivery, membership vs invitation, invoice document vs derived settlement, payment attempt/refund/offline lifecycles, maintenance, transition guards, actors, transaction side effects and race/recovery tests.
 - [**Documentation completion roadmap**](docs/DOCUMENTATION-ROADMAP.md) — current inventory, gaps, required next documents, platform/organization role hierarchy, payment resilience requirements, and authoring order.
 
 ### Architecture and data
@@ -50,7 +50,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**API contracts and DTO specification**](docs/API-CONTRACTS.md) — shared `/api/v1` wire conventions, TypeScript/Zod DTOs, canonical 401/403/concealed-404 outcomes, step-up and approval preconditions, safe error/retry metadata, tenant/applicant/support scope, ETag concurrency, idempotency, async-operation authorization, upload/webhook contracts and client recovery tests.
 - [**Error handling and failure semantics**](docs/ERROR-HANDLING.md) — canonical public error codes/status mapping, authentication vs authorization vs concealed-resource outcomes, step-up/approval errors, validation/domain/provider failures, safe retry rules, payment unknown outcomes, worker/frontend recovery, request correlation and tests.
 - [**Complete API route specification**](docs/API-ROUTES.md)
-- [**API business logic and application use cases**](docs/API-BUSINESS-LOGIC.md)
+- [**API business logic and application use cases**](docs/API-BUSINESS-LOGIC.md) — 29-section use-case contract with exact command permissions, actor/resource scope, legal state transitions, transaction/lock ownership, idempotency, provider recovery, transition/audit/outbox writes, decision gates, traceability matrix and implementation/test template.
 - [**Role and permissions matrix**](docs/ROLE-PERMISSIONS-MATRIX.md) — platform vs organization roles, complete API permission catalogue, property/resource scopes, custom-role grant ceilings, delegation, upload/document boundaries, sensitive approvals and route-registry drift tests.
 - [**Authentication and account security**](docs/AUTHENTICATION.md) — mandatory mobile registration, phone verification, password/session security, CSRF, recovery, contact changes, and account lifecycle.
 - [**Verification flows and OTP security**](docs/VERIFICATION-FLOWS.md) — OTP lifecycle, delivery ambiguity, resend/lockout, phone/email changes, recovery, tenant linking, and invitation verification.
