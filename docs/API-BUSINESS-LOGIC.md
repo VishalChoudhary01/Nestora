@@ -1904,7 +1904,7 @@ Related source-of-truth documents:
 
 # 30. Customer support self-service use cases — authenticated requester baseline
 
-This section defines the application behavior for the authenticated customer routes in `API-ROUTES.md` §16.1. It does not approve anonymous/public intake, email/phone ingestion, attachments, proxy participants, statutory grievance registration or a staffed support service. The canonical case/message persistence model remains subject to AUD-004.
+This section defines the application behavior for the authenticated customer routes in `API-ROUTES.md` §16.1. It does not approve anonymous/public intake, email/phone ingestion, attachments, proxy participants, statutory grievance registration or a staffed support service. The case/message/evidence persistence design is specified in `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md` and `DATABASE-SCHEMA.md` §12.12; approval, actual Prisma/SQL migration, backfill, tests and release evidence remain open under AUD-004.
 
 ## 30.1 Actor and repository scope
 
