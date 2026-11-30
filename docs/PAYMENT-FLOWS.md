@@ -13,6 +13,7 @@
 - `PAYMENT-INTEGRATION.md` owns provider adapter, API calls, checkout fields, signature verification and provider mapping.
 - `PAYMENT-RESILIENCE-AND-RECOVERY.md` owns failure windows, reconciliation, retry and incident recovery.
 - `WEBHOOKS-AND-IDEMPOTENCY.md` owns inbox/outbox, deduplication, event processing and replay.
+- `LEGAL-AND-COMPLIANCE-CHECKLIST.md` owns legal classification of marketplace/payment roles, PA boundary, merchant/fund-flow approval and statutory applicability; technical payment correctness does not establish regulatory permission.
 
 > This document connects user, API, provider, database and worker interactions. It is a target behavior specification, not evidence that the payment gateway, routes, ledger, webhook endpoint or worker has been implemented. Do not invent final refund/allocation/settlement policy where a decision is marked pending.
 
