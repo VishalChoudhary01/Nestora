@@ -528,7 +528,7 @@ Permission is necessary but not sufficient for sensitive commands.
 | Listing moderation removal | Trust & Safety permission, evidence, action scope/expiry and appeal policy |
 | Tenancy activation | Organization/property scope, exact permission, lifecycle guard and overlap control |
 | Invoice issue/void/credit | Billing permission, immutable snapshot, reason/accounting rule and idempotency |
-| Offline payment confirm | Payment confirmation permission, amount/reference validation, maker-checker if required |
+| Offline submission confirm/reject | Separate payment.confirm permission, current membership/property scope, evidence verification and maker-checker; submitter self-confirm denied by default |
 | Refund | Refund permission, refundable balance reservation, provider evidence and independent approval if required |
 | Deposit deduction/refund | Deposit permission, tenancy scope, evidence/reason and held-balance guard |
 | Ledger post/reversal | Accounting permission, balanced journal, immutable source and approval |
@@ -778,6 +778,8 @@ Use unit tests for policy logic, API tests for route wiring and real PostgreSQL 
 26. Expired/wrong-action step-up is rejected.
 27. Approval bound to a different amount/resource/payload is rejected.
 28. Requester cannot approve own maker-checker action.
+29. `payment.record_offline` cannot create a confirmed payment; `payment.confirm` is independently required.
+30. A pending offline submission has no payment/allocation/ledger/receipt side effect.
 29. Revocation racing a sensitive command follows deterministic transaction policy.
 30. Export creation and download each check current authority.
 31. Worker with forged resource/organization scope is rejected.
