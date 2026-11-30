@@ -3,7 +3,7 @@
 **Status:** Target architecture and implementation specification  
 **Applies to:** Web application, API, background workers, tenant portal, organization workspace, and platform operations  
 **Primary market:** India; INR; Asia/Kolkata  
-**Related specifications:** PRD, AUTHENTICATION, VERIFICATION-FLOWS, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, API-BUSINESS-LOGIC, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, FILE-STORAGE, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, SECURITY, DATABASE-SCHEMA, TESTING, DEPLOYMENT, MOBILE-APP-ARCHITECTURE
+**Related specifications:** PRD, AUTHENTICATION, VERIFICATION-FLOWS, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, API-BUSINESS-LOGIC, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, FILE-STORAGE, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, SECURITY, DATABASE-SCHEMA, TESTING, DEPLOYMENT, MOBILE-APP-ARCHITECTURE, LOCALIZATION-AND-I18N
 
 > This document specifies the intended notification system. It does not claim that providers, templates, queues, or delivery infrastructure are already implemented. Where a policy requires a product decision, it is marked **OPEN DECISION** rather than silently assumed.
 
@@ -12,6 +12,8 @@
 ## 1. Purpose
 
 Nestora needs reliable, secure, observable communication for account verification, rental operations, payments, maintenance, marketplace activity, and platform governance.
+
+Recipient language and template fallback follow `LOCALIZATION-AND-I18N.md`: use the approved recipient communication preference where available, retain template/version evidence, and never alter the legal or financial meaning of a message to fit a translation.
 
 The notification system must:
 - deliver the right message to the right verified destination;
