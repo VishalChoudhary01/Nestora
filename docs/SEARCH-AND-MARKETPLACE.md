@@ -7,7 +7,7 @@
 **Async updates:** PostgreSQL transactional outbox/inbox · Redis-backed worker transport  
 **Media:** Private source storage with separately approved public listing derivatives  
 **Initial market:** India · INR · Asia/Kolkata  
-**Related specifications:** PRD, BUSINESS-RULES, STATE-MACHINES, ERD, DATABASE-SCHEMA, DATABASE-CONSTRAINTS, API-ROUTES, API-BUSINESS-LOGIC, AUTHENTICATION, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, ADMIN-GOVERNANCE, FRONTEND-ARCHITECTURE, FRONTEND-STATE-MANAGEMENT, UI-ROUTES-AND-NAVIGATION, PERFORMANCE-AND-SCALING, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, FILE-STORAGE, NOTIFICATIONS, AUDIT-LOGGING, DATA-LIFECYCLE, OBSERVABILITY, TESTING, INCIDENT-RUNBOOKS
+**Related specifications:** PRD, BUSINESS-RULES, STATE-MACHINES, ERD, DATABASE-SCHEMA, DATABASE-CONSTRAINTS, API-ROUTES, API-BUSINESS-LOGIC, AUTHENTICATION, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, ADMIN-GOVERNANCE, FRONTEND-ARCHITECTURE, FRONTEND-STATE-MANAGEMENT, UI-ROUTES-AND-NAVIGATION, PERFORMANCE-AND-SCALING, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, FILE-STORAGE, NOTIFICATIONS, AUDIT-LOGGING, DATA-LIFECYCLE, OBSERVABILITY, TESTING, INCIDENT-RUNBOOKS, LOCALIZATION-AND-I18N
 
 > This document defines the target marketplace and search behavior. It does not claim that search indexing, location providers, listing ranking, applications, viewings or moderation workflows are implemented. Product decisions are marked explicitly; engineering agents must not silently invent application fees, guest-account rules, contact disclosure, ranking weights or reservation semantics.
 
@@ -421,6 +421,8 @@ Unpublish, moderation suspension/removal, archive, unit ineligibility or deletio
 - if public leakage risk is suspected, emergency deny/block at detail/API layer before waiting for index removal.
 
 ## 10. Listing detail and freshness
+
+Public listing localization follows `LOCALIZATION-AND-I18N.md`. Preserve owner-authored source text; translated content, if introduced, must be labeled and must not become a new legal representation. Localized public URLs, canonical/alternate-language metadata and search normalization require an approved SEO/search policy. Locale preference never changes listing identity, rent currency, location or availability.
 
 A listing detail request must:
 - resolve public identifier/slug safely;
