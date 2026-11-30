@@ -1107,3 +1107,533 @@ Do not migrate the repository to a monorepo or install a contracts package solel
 - Update this file and related docs when wire behavior changes; do not claim proposed contracts are implemented until code and tests prove it.
 
 **Definition of done:** Each route has a documented actor/scope, request schema, response DTO, HTTP status, stable error codes, retry/idempotency semantics, concurrency behavior where relevant and automated contract tests. The response preserves the actual business outcome and never grants authority merely because a client supplied an identifier or status.
+
+
+---
+
+# 30. Authorization outcome contract
+
+Authorization outcomes are part of the public API contract. The server may reveal only the minimum information required for the caller to recover. The stable public code is not necessarily the same as the internal policy reason.
+
+## 30.1 Authentication versus authorization
+
+| Situation | HTTP | Public code | Meaning / client action |
+|---|---:|---|---|
+| No session on a protected route | 401 | \`AUTHENTICATION_REQUIRED\` | Sign in |
+| Session expired | 401 | \`SESSION_EXPIRED\` | Re-authenticate |
+| Session revoked | 401 | \`SESSION_REVOKED\` | Sign in again; do not reuse old session |
+| Account suspended/restricted | 403 | \`ACCOUNT_RESTRICTED\` | Stop protected actions; show approved account guidance |
+| Authenticated principal lacks a route-level permission and disclosure is safe | 403 | \`PERMISSION_DENIED\` | Show access-denied state; do not retry automatically |
+| Resource is missing or intentionally concealed from this principal | 404 | \`RESOURCE_NOT_FOUND\` | Show unavailable/not-found state; do not infer why |
+| Required step-up authentication is absent, stale, wrong-purpose or consumed | 403 | \`STEP_UP_REQUIRED\` | Complete step-up, then retry the same logical command only under its idempotency contract |
+| Independent approval is required but not yet satisfied | 409 | \`APPROVAL_REQUIRED\` | Request/wait for approval; do not repeat the protected action with a new key |
+| Approval is expired, rejected, revoked or bound to a different payload | 409 | \`APPROVAL_INVALID\` | Obtain a new approval for the exact action payload |
+| Resource state or business rule blocks the action | 409 | \`INVALID_STATE_TRANSITION\` or a documented domain code | Refresh state and choose an allowed action |
+| Required \`If-Match\` header is missing | 428 | \`PRECONDITION_REQUIRED\` | Fetch current representation/ETag |
+| \`If-Match\` does not match current version | 412 | \`VERSION_CONFLICT\` | Refresh, reconcile edits and submit against new version |
+| Rate/abuse limit exceeded | 429 | \`RATE_LIMITED\` | Respect \`Retry-After\`; retry only where command semantics permit |
+
+A 401 means authentication is missing or no longer valid. Do not use 401 because a user has the wrong role, lacks a property assignment, or has not completed an action-specific approval.
+
+A 403 is appropriate when the server can safely disclose that the authenticated caller is not permitted. A 404 concealment response is appropriate when the resource's existence or relationship is sensitive. The route/resource family must declare its disclosure policy; implementers must not choose per endpoint ad hoc.
+
+## 30.2 Non-disclosing 404 policy
+
+For protected resources, the following should normally return the same public 404 envelope whether the ID does not exist or the caller is outside the permitted relationship:
+- another organization's property, unit, listing draft, tenant, tenancy, invoice, payment, refund, deposit or expense;
+- another tenant's agreement, receipt, maintenance request or private document;
+- another applicant's application/viewing or staff-only notes;
+- a support case or customer record outside the support agent's active case grant;
+- an unpublished, removed or non-public listing requested through a public endpoint;
+- an export or operation resource not owned by the caller or otherwise authorized.
+
+The response must not differ by message, detail, header, response size or timing in a way that materially enables resource enumeration. Internally, authorization may retain a safe reason category such as wrong organization, missing relationship, revoked grant or nonexistent resource. That reason is restricted to server-side audit/telemetry and must not be serialized.
+
+Use 403 for resource-independent permission checks where existence is not sensitive, such as a user with no platform-admin grant attempting a platform administration capability. Exact route policy is owned by \`API-ROUTES.md\`, with policy detail in \`AUTHORIZATION.md\`.
+
+## 30.3 Authorization is re-evaluated at every boundary
+
+Authorization is required at:
+- initial read/list/detail;
+- command submission;
+- operation-status retrieval;
+- asynchronous execution when user authority is part of the job contract;
+- export download;
+- signed/private document access;
+- retry or refresh endpoints;
+- each new page of a cursor-based collection.
+
+An earlier successful page load, valid cursor, idempotency key, operation ID, signed URL request or client-side permission cache is not proof of current authority. A cached permission decision must be validated against the current security-context/grant version according to \`AUTHORIZATION.md\`.
+
+## 30.4 Revocation behavior
+
+Membership removal/suspension, property assignment revocation, role downgrade, platform grant revocation, support-grant expiry, tenant-link revocation or account suspension must prevent future protected requests under the approved revocation-freshness target.
+
+For a mutation already in progress:
+- sensitive commands recheck the relevant grant/resource version inside their transaction or equivalent serialization boundary;
+- the implementation defines whether a command serialized before revocation may commit;
+- an action must not commit based only on a stale browser claim or indefinitely cached role;
+- worker execution and export download recheck current authority at their own boundary;
+- revocation does not erase historical audit attribution.
+
+Do not promise instant cancellation of bytes already downloaded or a signed URL already issued unless the storage/download architecture supports immediate revocation. State the real expiry/revocation guarantee in the file-access contract.
+
+---
+
+# 31. Step-up authentication and approval preconditions
+
+Step-up and approval are distinct gates and must not be conflated with ordinary permission denial.
+
+## 31.1 Step-up challenge
+
+A step-up response uses HTTP \`403\` and public code \`STEP_UP_REQUIRED\`. Its message says additional verification is required without revealing the configured factor, privileged policy or hidden resource.
+
+A step-up proof is bound server-side to:
+- authenticated user;
+- session/privileged-session identity;
+- security plane;
+- action class or exact operation;
+- issue/expiry time;
+- one-time consumption state;
+- policy version.
+
+A proof issued for viewing a support ticket cannot authorize a refund, ownership transfer, platform grant or export. A stale, replayed, wrong-action or wrong-session proof is rejected.
+
+The exact factor and challenge route live in \`AUTHENTICATION.md\` and \`ADMIN-GOVERNANCE.md\`. This contract does not invent a generic endpoint. \`API-ROUTES.md\` must list any approved step-up route before implementation.
+
+## 31.2 Step-up recovery
+
+The client may:
+1. retain the user's draft and original logical command intent;
+2. initiate the documented step-up flow;
+3. complete the challenge;
+4. retry the same command using the same idempotency key and identical request fingerprint when the command requires idempotency;
+5. otherwise fetch current resource state and submit a new command only when the first command is known not to have committed.
+
+Do not create a new payment/refund/financial command key merely because step-up was required. Do not replay a write automatically from a global interceptor. Require an explicit user action after step-up for high-risk commands.
+
+## 31.3 Approval precondition
+
+Use \`APPROVAL_REQUIRED\` with HTTP \`409\` when a caller may request an operation but it cannot execute until approval is recorded. The response must not expose approver identities or private governance rules.
+
+If a route explicitly creates a durable approval request, that endpoint returns its documented success response (often \`201\` or \`202\`) and an opaque approval/operation resource reference. A failed attempt to execute before approval is not success.
+
+Use \`APPROVAL_INVALID\` with HTTP \`409\` when approval is expired, rejected, revoked, already consumed, or bound to a different target/amount/currency/payload hash. The client must not alter the payload and reuse the old approval.
+
+## 31.4 Approval binding
+
+The approval resource is bound to:
+- action key and version;
+- requester identity and relevant grant version;
+- security plane, organization and target resource;
+- canonical material payload hash (including amount/currency, target, recipient and scope);
+- reason/evidence reference;
+- approver identity and approval permission;
+- step-up assurance where required;
+- approval policy version;
+- expiry and one-time execution status.
+
+The command rechecks the binding and current resource state when executed. Approval never bypasses current permission, relationship, business-state, database or idempotency checks.
+
+---
+
+# 32. Canonical authorization error codes and response shape
+
+## 32.1 Public code ownership
+
+\`ERROR-HANDLING.md\` owns the complete shared error taxonomy and application/transport mapping. This table defines the minimum authorization/precondition codes required by this API contract.
+
+| Code | HTTP | Safe client meaning | Client recovery |
+|---|---:|---|---|
+| \`AUTHENTICATION_REQUIRED\` | 401 | Sign-in is required | Sign in |
+| \`SESSION_EXPIRED\` | 401 | Current session expired | Re-authenticate |
+| \`SESSION_REVOKED\` | 401 | Current session is no longer valid | Sign in again |
+| \`ACCOUNT_RESTRICTED\` | 403 | Account cannot perform this action | Show account guidance |
+| \`PERMISSION_DENIED\` | 403 | Caller lacks required capability | Stop; request access through approved process |
+| \`RESOURCE_NOT_FOUND\` | 404 | Resource is unavailable to caller | Show unavailable state |
+| \`STEP_UP_REQUIRED\` | 403 | Additional authentication is required | Complete step-up |
+| \`APPROVAL_REQUIRED\` | 409 | Independent approval is not yet satisfied | Request/wait for approval |
+| \`APPROVAL_INVALID\` | 409 | Approval cannot authorize this command | Obtain a new approval |
+| \`INVALID_STATE_TRANSITION\` | 409 | Current resource state does not allow the command | Refresh and select valid action |
+| \`VERSION_CONFLICT\` | 412 | Resource version is stale | Refresh and reconcile |
+| \`PRECONDITION_REQUIRED\` | 428 | Required version header is absent | Fetch ETag/current version |
+| \`IDEMPOTENCY_KEY_REUSED\` | 409 | Same key was used with a different request | Do not reuse that key for a different intent |
+| \`OPERATION_IN_PROGRESS\` | 409 | Same logical operation is still in progress where endpoint chooses conflict semantics | Poll operation reference |
+| \`RATE_LIMITED\` | 429 | Caller must slow down | Respect Retry-After |
+
+Do not expose internal authorization reason strings as public codes. Internal \`PROPERTY_NOT_ASSIGNED\`, \`TENANT_RELATIONSHIP_MISMATCH\`, \`SUPPORT_GRANT_EXPIRED\` or \`WRONG_SECURITY_PLANE\` may map to \`PERMISSION_DENIED\` or concealed \`RESOURCE_NOT_FOUND\`, according to endpoint disclosure policy.
+
+## 32.2 Safe error metadata
+
+The error envelope may include these optional, allow-listed fields:
+
+| Field | Type | Meaning |
+|---|---|---|
+| \`retry\` | \`never\` / \`safe_read_only\` / \`same_idempotency_key\` / \`status_check\` | How the client may recover; not a generic retry promise |
+| \`operationId\` | Opaque string | Durable operation reference, only when caller may access it |
+| \`outcome\` | \`known_failed\` / \`unknown\` | Known local/provider result classification where meaningful |
+
+Rules:
+- Omit irrelevant fields; do not serialize inconsistent null placeholders.
+- \`retry: same_idempotency_key\` means reuse the exact original key and payload fingerprint, never generate a new key.
+- \`retry: status_check\` means query the documented operation/attempt status; it does not permit a new write.
+- \`outcome: unknown\` is reserved for externally ambiguous or commit-ambiguous operations. It must never hide a known authorization denial.
+- An \`operationId\` is not a bearer credential; status retrieval still authenticates and reauthorizes.
+- Do not expose approver identity, grant ID, internal resource IDs, provider payloads or internal policy metadata through these fields.
+
+Canonical TypeScript wire type:
+
+~~~ts
+export type RetryDirective =
+  | "never"
+  | "safe_read_only"
+  | "same_idempotency_key"
+  | "status_check";
+
+export type PublicOperationOutcome =
+  | "known_failed"
+  | "unknown";
+
+export type ApiFailure = {
+  success: false;
+  error: {
+    code: string;
+    message: string;
+    details: ApiErrorDetail[];
+    retry?: RetryDirective;
+    operationId?: string;
+    outcome?: PublicOperationOutcome;
+  };
+  meta: {
+    requestId: string;
+  };
+};
+~~~
+
+Internal application errors may contain causes, stacks, provider data or database metadata. Those are never part of this public type.
+
+## 32.3 Example: permission denied
+
+~~~json
+{
+  "success": false,
+  "error": {
+    "code": "PERMISSION_DENIED",
+    "message": "You do not have access to perform this action.",
+    "details": [],
+    "retry": "never"
+  },
+  "meta": { "requestId": "req_example" }
+}
+~~~
+
+Use only when disclosure is safe. Do not return this for a resource whose existence must be concealed.
+
+## 32.4 Example: concealed resource
+
+~~~json
+{
+  "success": false,
+  "error": {
+    "code": "RESOURCE_NOT_FOUND",
+    "message": "The requested resource is unavailable.",
+    "details": [],
+    "retry": "never"
+  },
+  "meta": { "requestId": "req_example" }
+}
+~~~
+
+For the same resource class, the public response must be equivalent whether the resource ID is absent or belongs to another organization/tenant. Internal logs may distinguish safe diagnostic categories without storing sensitive payloads.
+
+## 32.5 Example: step-up required
+
+~~~json
+{
+  "success": false,
+  "error": {
+    "code": "STEP_UP_REQUIRED",
+    "message": "Additional verification is required before this action can continue.",
+    "details": [],
+    "retry": "never"
+  },
+  "meta": { "requestId": "req_example" }
+}
+~~~
+
+The client begins the documented verification flow. The protected command is not executed by the step-up completion endpoint.
+
+## 32.6 Example: approval required
+
+~~~json
+{
+  "success": false,
+  "error": {
+    "code": "APPROVAL_REQUIRED",
+    "message": "This action requires an additional approval.",
+    "details": [],
+    "retry": "never"
+  },
+  "meta": { "requestId": "req_example" }
+}
+~~~
+
+The response does not disclose who may approve or internal approval thresholds.
+
+## 32.7 Example: stale resource version
+
+~~~json
+{
+  "success": false,
+  "error": {
+    "code": "VERSION_CONFLICT",
+    "message": "This record changed. Refresh it and review your updates before saving.",
+    "details": [],
+    "retry": "never"
+  },
+  "meta": { "requestId": "req_example" }
+}
+~~~
+
+HTTP status is \`412\`. Do not automatically overwrite the current version. Preserve dirty form fields and let the user reconcile.
+
+## 32.8 Example: ambiguous provider outcome
+
+~~~json
+{
+  "success": false,
+  "error": {
+    "code": "PAYMENT_OUTCOME_UNKNOWN",
+    "message": "We are checking the payment status. Do not start another payment for this attempt.",
+    "details": [],
+    "retry": "status_check",
+    "operationId": "op_opaque_reference",
+    "outcome": "unknown"
+  },
+  "meta": { "requestId": "req_example" }
+}
+~~~
+
+This example is valid only for a payment route whose specialist contract chooses an error response rather than a durable \`202\` operation response. The user is directed to the same attempt/status resource. Never issue a new charge because the client saw a timeout.
+
+---
+
+# 33. Resource-family authorization response rules
+
+## 33.1 Organization workspace resources
+
+- If organization context itself is not one the caller may select, use the documented concealment/permission behavior consistently.
+- For organization-wide pages, missing active membership may return \`403 PERMISSION_DENIED\` when the identifier is not sensitive; otherwise use \`404 RESOURCE_NOT_FOUND\`.
+- For property-scoped managers, an unassigned property and descendants normally use concealed \`404 RESOURCE_NOT_FOUND\` when enumeration would expose customer inventory.
+- Do not return a partially filtered record containing fields outside the manager's permission. Project allowed fields or deny.
+
+## 33.2 Tenant self-service resources
+
+For \`/tenant/me\` endpoints:
+- tenant profile, tenancy, invoice, payment, agreement, deposit, receipt and maintenance IDs are selectors only;
+- server resolves tenant identity from verified account/profile link;
+- resource must be related to an eligible tenant/occupant relationship;
+- mismatched or absent relationship normally returns the same \`404 RESOURCE_NOT_FOUND\`;
+- co-occupant access is evaluated separately for each resource and data category;
+- current/historical access follows explicit tenancy and retention policy;
+- never return another occupant's documents or payment details in an otherwise authorized response.
+
+Do not return \`TENANT_ID_MISMATCH\` or \`OTHER_TENANT_RESOURCE\` publicly when it reveals a relationship.
+
+## 33.3 Applicant and guest capabilities
+
+- Authenticated applicants read only applications/viewings linked to their identity.
+- Guest claim tokens are purpose-bound, high entropy, stored hashed and time-limited.
+- The claim proves only the capability defined by its scope; it does not become an authenticated user session.
+- Expired/revoked/wrong-purpose guest claims return a generic unavailable/invalid-capability response without revealing application existence.
+- Staff-only notes and review fields are omitted from applicant DTOs, not merely hidden by UI.
+- A successful application lookup never implies access to the listing owner's private workspace.
+
+## 33.4 Platform and support resources
+
+- Platform routes require a current platform grant and exact platform permission.
+- Platform Super Admin status does not automatically authorize browsing owner rent ledgers or tenant identity documents.
+- Support Agent access to a customer resource requires active ticket assignment plus a separate approved support grant for that case/resource/action.
+- An expired or revoked support grant denies the next access request. Return 403 when disclosure is safe; otherwise concealed 404.
+- Never expose whether a support grant exists, its approver, expiry policy or privileged escalation path to an ordinary customer.
+- A generic impersonation endpoint is not part of this contract.
+
+## 33.5 Documents, upload intents and exports
+
+- Permission to read a parent record does not automatically authorize every attached private document.
+- Upload completion is authorized against the previously issued intent; changing target parent, organization or visibility is denied.
+- Every document and export download rechecks current principal, grant and resource relationship.
+- Operation/export identifiers are not access tokens.
+- A short-lived signed URL may remain usable until expiry unless the chosen architecture supports immediate revocation; document the actual guarantee.
+- Public media URL is issued only after explicit publication/visibility checks.
+
+---
+
+# 34. Concurrency, idempotency and authorization interaction
+
+These mechanisms protect different failure classes and must work together.
+
+| Mechanism | Protects against | Does not replace |
+|---|---|---|
+| Permission check | Unauthorized actor/action | Transaction-time state validation |
+| Resource-scoped query | Cross-organization/relationship access | Composite database FK |
+| Step-up | Insufficient authentication assurance | Permission or approval |
+| Maker-checker approval | Conflict of interest/independent review | Current permission and state recheck |
+| \`If-Match\` | Stale edit/lost update | Financial aggregate locks |
+| Idempotency key | Duplicate logical command | Authorization |
+| Database unique/composite/exclusion constraint | Races and invalid relationships | Business-policy checks |
+| Transaction/row lock | Concurrent aggregate changes | Provider idempotency/reconciliation |
+| Outbox/inbox | Durable side-effect delivery/deduplication | Authorization of later status read |
+
+Rules:
+1. Authenticate and authorize before returning a cached idempotent result.
+2. Reauthorize operation-status retrieval.
+3. Check request fingerprint before reusing a stored outcome.
+4. Keep an operation bound to its original organization/resource and requester scope.
+5. A revoked caller may be denied the result even though the operation continues safely.
+6. Do not cancel/reverse a committed financial operation merely because the initiating user's membership is later revoked.
+7. Worker execution follows AUTHORIZATION.md and BACKGROUND-JOBS.md.
+8. ETag mismatch is 412, not an idempotency conflict (409).
+9. Same idempotency key with a different fingerprint is 409, not 412.
+10. Authorization failure never marks a financial operation failed if provider outcome is already unknown; preserve and reconcile the original operation.
+
+## 34.1 Asynchronous operation status
+
+An operation status response is itself a protected read:
+- authorize by the operation's documented owner/organization/case relationship;
+- do not reveal operation existence to another tenant;
+- include only status, safe timestamps, safe result reference and recovery guidance;
+- do not include raw provider response or internal job payload;
+- terminal status comes from authoritative persisted state;
+- polling is bounded and clients respect server guidance;
+- unknown payment/refund remains unknown until provider query/reconciliation resolves it.
+
+Use 202 for a durably accepted operation. Use 409 \`OPERATION_IN_PROGRESS\` only where the route explicitly selects conflict semantics instead of returning the existing accepted operation. Do not alternate semantics across retries of the same endpoint.
+
+---
+
+# 35. Client behavior for authorization and precondition errors
+
+The shared API client parses the envelope and maps it to typed errors. Feature components decide recovery UX.
+
+| Code/status | Client behavior | Forbidden behavior |
+|---|---|---|
+| 401 session/auth errors | Refresh/re-authenticate under auth policy; preserve safe draft | Infinite refresh loop or replaying all mutations |
+| 403 \`PERMISSION_DENIED\` | Show access-denied state | Retry repeatedly or infer role from route |
+| 403 \`STEP_UP_REQUIRED\` | Start explicit step-up UX and preserve command intent | Execute command silently after challenge |
+| 409 \`APPROVAL_REQUIRED\` | Show pending approval/request flow | Create repeated approval requests on every render |
+| 409 \`APPROVAL_INVALID\` | Refresh approval state and request new approval if permitted | Reuse expired/rejected approval |
+| 404 concealed \`RESOURCE_NOT_FOUND\` | Show unavailable/not-found state | Tell user record belongs to another tenant |
+| 412 \`VERSION_CONFLICT\` | Preserve dirty fields; fetch current version; offer merge/review | Blind overwrite or automatic resubmission |
+| 428 \`PRECONDITION_REQUIRED\` | Fetch current resource/ETag and retry only after feature logic | Retry same incomplete request in a loop |
+| 409 \`IDEMPOTENCY_KEY_REUSED\` | Treat as client-operation bug | Reuse key with changed payload |
+| 429 \`RATE_LIMITED\` | Respect \`Retry-After\`; disable repeat submit until allowed | Ignore delay or increase request rate |
+| 504/unknown outcome | Keep operation identity; poll/status-check or support handoff | Tell user payment failed or start second charge |
+
+The global transport client must not automatically retry arbitrary mutations, treat 403/404 as empty data, clear drafts on 409/412, initiate step-up/approval without feature-owned interaction, use a new key for an unresolved command, or assume component unmount means server cancellation.
+
+### 35.1 Navigation and cached client state
+
+- A 401 invalidates private session-scoped query caches according to FRONTEND-STATE-MANAGEMENT.md.
+- A 403 does not optimistically mutate permission state.
+- A 404 invalidates cached detail for that resource and security-context epoch.
+- Membership/role change advances the security-context version and clears relevant private caches.
+- Tenant/org/platform context switch cannot reuse private cache entries from the prior context.
+- Errors never become optimistic success or default empty values.
+
+---
+
+# 36. Authorization-aware API contract test matrix
+
+| Scenario | Expected HTTP/code | Required assertion |
+|---|---|---|
+| Missing session on protected route | 401 / AUTHENTICATION_REQUIRED | No resource data |
+| Expired/revoked session | 401 / SESSION_EXPIRED or SESSION_REVOKED | Old cookie cannot be reused |
+| Account suspended | 403 / ACCOUNT_RESTRICTED | No protected mutation |
+| Safe route-level permission denial | 403 / PERMISSION_DENIED | Stable public envelope; no internal policy detail |
+| Cross-organization resource ID | 404 / RESOURCE_NOT_FOUND when concealment applies | Same body/code as absent resource |
+| Tenant A requests tenant B invoice | 404 / RESOURCE_NOT_FOUND | No amount, name, tenancy or existence clue |
+| Applicant requests another application | Concealed 404 | No applicant details/internal notes |
+| Unassigned property manager | 404 or 403 per declared route policy | No descendant resource leak |
+| Expired support grant | 403 or concealed 404 per route policy | No customer record; access audited |
+| Super Admin without resource-purpose grant reads owner private document | Denied | Platform role does not bypass document relationship policy |
+| Missing step-up | 403 / STEP_UP_REQUIRED | Protected command did not execute |
+| Wrong-purpose/replayed step-up | 403 / STEP_UP_REQUIRED | No mutation and no reuse |
+| Missing independent approval | 409 / APPROVAL_REQUIRED | No protected action executed |
+| Approval payload changed | 409 / APPROVAL_INVALID | Old approval cannot be reused |
+| Missing If-Match | 428 / PRECONDITION_REQUIRED | No mutation |
+| Stale If-Match | 412 / VERSION_CONFLICT | Rejected write did not mutate current record |
+| Same key/different fingerprint | 409 / IDEMPOTENCY_KEY_REUSED | No second logical operation |
+| Same key/same accepted command | 202 or documented operation-in-progress response | One operation identity |
+| Rate limited | 429 / RATE_LIMITED | Retry-After and no unsafe replay |
+| Revocation races sensitive command | Defined transactional result | Separate-connection test proves chosen winner |
+| Export downloaded after revocation | Denied | Download boundary reauthorizes |
+| Guest claim expired | Generic unavailable/invalid capability | No application enumeration |
+| Permission key unknown to registry | Fail closed | No default grant |
+| Operation ID belongs to another tenant | Concealed 404 | Operation reference is not a credential |
+
+Use real PostgreSQL tests for concurrency-sensitive grant/revocation and role-version behavior. Mocks alone do not establish transaction boundaries.
+
+---
+
+# 37. Cross-document contract alignment
+
+| Contract question | Canonical owner | Required alignment here |
+|---|---|---|
+| Which permission key does a route require? | API-ROUTES.md + ROLE-PERMISSIONS-MATRIX.md | This document defines public outcomes, not role grants |
+| Internal reason for denial | AUTHORIZATION.md | Map to safe public status/code |
+| Public code and status | ERROR-HANDLING.md | One canonical taxonomy and HTTP map |
+| Transition/approval requirement | STATE-MACHINES.md + ADMIN-GOVERNANCE.md | Expose precondition safely |
+| Data relationship | BUSINESS-RULES.md + DATABASE-SCHEMA.md | Return scoped DTO or concealed 404 |
+| Client recovery | FRONTEND-STATE-MANAGEMENT.md | Preserve draft, operation identity and cache isolation |
+| Retry/duplicate prevention | WEBHOOKS-AND-IDEMPOTENCY.md and payment specs | Keep same logical operation identity |
+
+Do not duplicate route permission tables here. If a route key changes, update route and role matrix, then run drift checks. If a public error code/status changes, update ERROR-HANDLING.md, this contract, API-ROUTES.md examples and client tests together.
+
+---
+
+# 38. Resolved and remaining API contract decisions
+
+Use these canonical choices unless an ADR explicitly supersedes them:
+
+1. Use \`AUTHENTICATION_REQUIRED\`, not route alias \`UNAUTHENTICATED\`, for missing authentication.
+2. Use \`PERMISSION_DENIED\`, not \`FORBIDDEN\`, for a disclosed permission denial.
+3. Use \`RESOURCE_NOT_FOUND\` for missing resources and concealed resource-scope denials.
+4. Use \`VERSION_CONFLICT\`, not \`RESOURCE_VERSION_CONFLICT\`, for stale If-Match/ETag.
+5. Use \`RESOURCE_CONFLICT\` or a documented domain-specific code, not \`RESOURCE_ALREADY_EXISTS\` generically.
+6. Keep 412 for stale version, 428 for missing required precondition, and 409 for idempotency/domain/approval conflict.
+7. Use optional \`error.retry\`, \`error.operationId\` and \`error.outcome\` with Section 32.2 semantics; do not introduce a second retry metadata field.
+8. Do not use error metadata to reveal permission, role, support grant, approver or tenant relationship details.
+
+Still requires approval:
+- JSON Pointer versus dotted public field-path notation (current recommendation: dotted paths);
+- operation-status URL/path and polling policy for each asynchronous family;
+- per-resource 403 versus concealed 404 where data-disclosure risk is not classified;
+- Retry-After and retry-window policy by endpoint;
+- approved step-up challenge route/transport and mobile support;
+- whether a released client needs a versioned compatibility alias.
+
+Until decisions are approved, use the safe defaults above and keep affected endpoints constrained.
+
+---
+
+# 39. API authorization contract acceptance checklist
+
+- [ ] Every protected route declares principal, security plane, permission/self-service policy and resource scope.
+- [ ] 401 is reserved for missing/invalid authentication.
+- [ ] 403 is used only when denial can safely be disclosed.
+- [ ] Concealed 404 has the same public response for absent/inaccessible resources.
+- [ ] Tenant, co-occupant, applicant and support access use verified relationships.
+- [ ] Step-up and approval are separate preconditions with distinct stable codes.
+- [ ] Step-up proof and approval are action/payload/session bound and one-time where required.
+- [ ] Membership, role, assignment and grant revocation are rechecked at protected boundaries.
+- [ ] ETag mismatch is 412; missing required precondition is 428.
+- [ ] Idempotency mismatch is 409 and never triggers a second operation.
+- [ ] Error metadata never reveals protected policy/resource information.
+- [ ] Retry directive is explicit; generic mutation auto-retry is disabled.
+- [ ] Operation IDs are not bearer credentials and status reads are reauthorized.
+- [ ] Export/download rechecks current authorization.
+- [ ] API-CONTRACTS.md, ERROR-HANDLING.md, AUTHORIZATION.md, API-ROUTES.md and ROLE-PERMISSIONS-MATRIX.md use the same public error names.
+- [ ] Contract tests cover concealment, step-up, approval, stale-version, idempotency, revocation and races.
+- [ ] Implementation status is verified from runtime code/tests, not inferred from documentation.
+
