@@ -501,6 +501,18 @@ The officer must be formally appointed by the covered legal entity. A Support Ag
 
 **No numeric statutory period is asserted for another legal regime by this subsection.** Intermediary, privacy, payment, telecom, property, employment and regulator processes require separate legal classification and policy. No Nestora coverage or compliance is claimed by this documentation.
 
+### 23.3 IT Intermediary Rules — conditional grievance and urgent-content process
+
+Where qualified counsel determines that a Nestora legal entity/service is an intermediary, operate a separate Rule 3(2) process. Do not apply these deadlines to every listing report or support ticket without a documented legal/content classification.
+
+- Rule 3(2)(a)(i): the appointed intermediary Grievance Officer acknowledges covered complaints within 24 hours and resolves them within seven days from receipt.
+- The first proviso to Rule 3(2)(a)(i) requires action as expeditiously as possible and resolution within 36 hours of reporting only for requests to remove information/links relating to Rule 3(1)(b), excluding sub-clauses (i), (iv) and (xi).
+- Rule 3(2)(b) requires the intermediary to take all reasonable and practicable measures to remove or disable access within two hours of receipt of a complaint by an individual or a person on their behalf about content prima facie exposing the individual's private area, showing full/partial nudity or a sexual act/conduct, or electronically impersonating the individual, including artificially morphed images.
+
+The two-hour rule is an urgent removal/disablement action, not a general two-hour resolution period. The 36-hour rule is limited to its exact statutory subset. Neither replaces the 24-hour acknowledgement and seven-day resolution duties for an applicable intermediary grievance. Keep all IT Rules clocks separate from Consumer E-Commerce Rules Rule 4/Rule 6 clocks, internal support SLAs and generic moderation targets. Record the legal entity, officer, report/receipt basis, classification, included/excluded category, action, evidence, timestamp and outcome. Provide a monitored intake and escalation path that can meet the applicable statutory period; a product feature flag is not a reason to ignore a real-world complaint.
+
+G.S.R. 120(E) is dated 10 February 2026 and came into force on 20 February 2026. See `STATUTORY-GRIEVANCE-AND-REGULATORY-DEADLINE-CONTROLS.md` §2.4 and its official source links. No Nestora intermediary status or legal coverage is presumed by this operating procedure.
+
 ## 24. Account security and suspected compromise
 
 For a suspected account takeover or credential/session exposure:
