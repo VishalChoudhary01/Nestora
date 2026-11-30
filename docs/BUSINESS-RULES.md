@@ -294,7 +294,7 @@ The billing specification must define:
 - **BR-OFFPAY-005:** Idempotency and duplicate-reference warnings protect against duplicate recording; similarity alone is not proof.
 - **BR-OFFPAY-006:** Corrections preserve actor and audit history; use reversal/adjustment when posted.
 
-**Decision required:** Immediate owner confirmation vs second confirmer above a threshold vs pending verification by default.
+**Decision required:** Submitter roles, confirmer roles, Primary Owner self-confirm exception, second-approval thresholds, method evidence, cash custody and correction rules. Option B persistence is fixed by ADR-020.
 
 ## 16. Refund, reversal, and rollback rules
 
@@ -715,11 +715,9 @@ The business behavior is fixed even while the physical representation is being f
 - A rejected pending entry remains auditable; it does not become a confirmed receipt.
 - A confirmed offline payment corrected later requires an explicit reversal/adjustment.
 
-The schema currently describes both a `payment_status.pending_confirmation` value and an optional `offline_payment_confirmations` table, while STATE-MACHINES describes `recorded_pending_confirmation`. Before Prisma generation, select exactly one canonical mapping:
-1. Keep a pending `payments` row plus a related confirmation record, with no allocation until `payments.status = confirmed`; or
-2. Keep a separate offline-confirmation intent and create the confirmed `payments` row only after approval.
+**Canonical persistence decision (ADR-020): Option B.** Pending owner-direct cash/bank/UPI claims are stored in `offline_payment_submissions` with `offline_submission_status`. They are not rows in `payments`. A successful authorized confirmation creates exactly one canonical `payments` row linked by unique `offline_payment_submission_id`. Remove `payment_status.pending_confirmation`, `offline_payment_confirmations` and `offline_confirmation_status` from the target schema. This avoids two independently mutable states and preserves the definition of payment as confirmed money received. See `OFFLINE-PAYMENT-CONFIRMATION-AND-RECONCILIATION.md`.
 
-Do not allow two independently mutable status fields to disagree. The selected mapping must be documented in an ADR and reflected in schema, state machine, route and tests.
+The storage decision does not approve role grants, self-confirmation, monetary thresholds, evidence exceptions, cash custody, allocation of overpayments or accounting mappings. Those remain explicit Product/Finance/Security release decisions.
 
 ### 31.12 Refunds, deposits and accounting
 
