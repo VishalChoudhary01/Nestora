@@ -22,6 +22,7 @@
 - FILE-STORAGE.md owns file lifecycle, private storage, scanning and signed transfer policy.
 - PAYMENT-INTEGRATION.md, PAYMENT-FLOWS.md and PAYMENT-RESILIENCE-AND-RECOVERY.md own financial operations and unknown-outcome recovery.
 - DATA-LIFECYCLE.md, SECURITY.md, PRODUCT-ANALYTICS-EVENTS.md and OBSERVABILITY.md own privacy, security, analytics and telemetry.
+- LOCALIZATION-AND-I18N.md owns language tags, shared translation keys, locale preference precedence, date/number/currency formatting, accessibility and web/native parity.
 - TESTING.md, DEPLOYMENT.md and PRODUCTION-READINESS-CHECKLIST.md own engineering verification and release gates.
 
 > This is a target architecture, not evidence that an Expo application, mobile API authentication transport, push credentials, app-store accounts, build pipeline or mobile release has been provisioned. The mobile client must not invent new business rules, privileged permissions or financial state transitions. Do not start M11 implementation until M10 has passed its production gates and the mobile-specific decisions below are approved.
@@ -546,6 +547,8 @@ Permission prompts should be contextual, explain the feature benefit and degrade
 - On role/membership/property assignment revocation, clear or invalidate affected query state and require server revalidation.
 
 ## 18. Localization and display
+
+Apply `LOCALIZATION-AND-I18N.md` as the cross-client source of truth for supported language tags, catalogue keys, glossary, user preference, locale fallback and formatting. Device locale is only a fallback hint when no explicit in-app preference exists. Do not let a language change alter currency, organization timezone, due dates or source amounts.
 
 - Use shared localization keys and translation workflow; do not hard-code user-facing text in feature logic.
 - Default locale may be English for initial release; Hindi/other languages require product and translation approval.
