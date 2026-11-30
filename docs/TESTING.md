@@ -226,6 +226,8 @@ Do not over-mock time in integration tests where PostgreSQL timestamp/date behav
 
 ## 7. Test data factories, fixtures and identities
 
+> **Canonical data setup policy:** `DATABASE-SEEDING-AND-FIXTURES.md` owns the distinction between reference/catalog seeds, local demo data, per-test factories and privileged account bootstrap, including environment restrictions and reset safety. This document owns test-specific fixture identities, isolation and test execution. The two documents are complementary: a shared demo seed must never replace per-test setup.
+
 Prefer factories/builders that create valid domain state through explicit helpers. Avoid giant copied JSON fixtures that drift from schemas.
 
 Minimum reusable identities:
