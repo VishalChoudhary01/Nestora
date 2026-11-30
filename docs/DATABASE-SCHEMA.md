@@ -120,7 +120,7 @@ Indexes: user_id + expires_at; partial active-session index where revoked_at is 
 
 ### phone_verification_challenges
 
-Columns: id UUID PK; user_id UUID NULL; destination_e164 VARCHAR(16); purpose verification_purpose; code_hash TEXT NULL; provider_reference VARCHAR(160) NULL; status verification_status; attempt_count INTEGER default 0; send_count INTEGER default 0; expires_at TIMESTAMPTZ; consumed_at TIMESTAMPTZ NULL; superseded_at TIMESTAMPTZ NULL; created_at.
+Columns: id UUID PK; user_id UUID NULL; destination_e164 VARCHAR(16); purpose verification_purpose; code_hash TEXT NULL; provider_reference VARCHAR(160) NULL; verification_state verification_challenge_state; delivery_state delivery_status; attempt_count INTEGER default 0; send_count INTEGER default 0; expires_at TIMESTAMPTZ; consumed_at TIMESTAMPTZ NULL; superseded_at TIMESTAMPTZ NULL; created_at.
 
 Nullable user_id supports a pending-registration challenge before a complete account exists. Store a code hash or provider challenge reference, never the OTP itself. Index destination/purpose/time, user/status, and expiry.
 
@@ -917,7 +917,7 @@ Indexes: user_id/expires_at; partial active-session lookup where revoked_at is n
 | code_hash | TEXT | NULL | Server-generated OTP hash; null when provider-managed challenge is used |
 | provider_reference | VARCHAR(160) | NULL | Provider challenge identifier; never a secret |
 | verification_state | verification_challenge_state | NOT NULL | Pending, verified, expired, locked, superseded (canonical challenge lifecycle) |
-| delivery_state | message_delivery_state | NOT NULL | Queued, accepted, unknown, failed, delivered where supported; independent from verification state |
+| delivery_state | delivery_status | NOT NULL | queued, processing, sent, delivery_unknown, delivered, failed_retryable, failed_terminal, cancelled; independent from verification state |
 | attempt_count | INTEGER | NOT NULL DEFAULT 0 | Bounded failed verification attempts |
 | send_count | INTEGER | NOT NULL DEFAULT 0 | Bounded issuance/resend count |
 | expires_at | TIMESTAMPTZ(3) | NOT NULL | Challenge expiry |
@@ -925,7 +925,7 @@ Indexes: user_id/expires_at; partial active-session lookup where revoked_at is n
 | superseded_at | TIMESTAMPTZ(3) | NULL | Replaced by a newer challenge |
 | created_at | TIMESTAMPTZ(3) | NOT NULL | Issuance time |
 
-**Important correction:** challenge verification state and message delivery state are separate dimensions. A provider timeout can leave delivery unknown while a delivered OTP remains valid for verification. A later delivery callback must never undo a verified challenge. If the implementation chooses to retain the existing single `verification_status` enum, it must not encode delivery states into that same field.
+**Canonical model:** challenge verification state and message delivery state are separate columns and dimensions. A provider timeout can leave `delivery_state = delivery_unknown` while an OTP that reached the handset remains valid for verification. A later delivery callback updates only `delivery_state`; it never changes a verified challenge. Do not reintroduce a combined `verification_status` enum.
 
 ### `email_verification_challenges`
 
@@ -1257,29 +1257,32 @@ These are later-phase tables. Keep them logically and financially separate from 
 
 ## 12.12 Canonical enum and state alignment
 
-The existing enum catalogue is a starting proposal. Before generating Prisma enums or PostgreSQL enum types, align names and values with `STATE-MACHINES.md`. Apply these separations:
+The enum catalogue in Section 4 is the proposed persisted vocabulary. These separations are mandatory:
 
 | Concern | Persisted field/type | Notes |
 |---|---|---|
-| Account lifecycle | `user_status` | Pending verification, active, suspended, closure pending, closed |
-| Challenge verification | `verification_challenge_state` | Pending, verified, expired, locked, superseded |
-| Message delivery | `message_delivery_state` | Queued, accepted/sent, unknown, failed, delivered where known |
-| Listing lifecycle | `listing_status` | Draft, published, paused, unpublished, expired, archived |
-| Invoice document | `invoice_document_status` | Draft, issued, voided, credited |
-| Invoice settlement | Derived projection, not document status | Outstanding/partial/settled/overdue from totals, credits, allocations, business date |
-| Online payment attempt | `payment_attempt_status` | Must include awaiting_reconciliation and manual_review in addition to outcome_unknown |
-| Confirmed collection | `payment_status` | Confirmed, reversed, disputed; do not overload with provider order states |
-| Gateway settlement | `settlement_status` | Pending, partial, settled, exception; not payment capture |
-| Offline confirmation | `offline_confirmation_status` | Pending, confirmed, rejected, reversed where separate confirmation exists |
-| Refund lifecycle | `refund_status` | Requested, approval, submission, outcome unknown, submitted, succeeded, failed, rejected, manual review |
-| Deposit position | `deposit_status` or derived view | Immutable transactions are the balance source; mutable status is a projection |
-| Ledger posting | `ledger_transaction_status` | Draft, posted, reversed; posted rows immutable |
-| Background inbox | `inbox_processing_status` | Received, processing, processed, retry wait, terminal failure |
-| Notification delivery | `delivery_status` | Queued, processing, sent, delivered if confirmed, retryable/terminal failure, cancelled |
+| Account lifecycle | `user_status` | `pending_verification`, `active`, `suspended`, `closure_pending`, `closed` |
+| Challenge verification | `verification_challenge_state` | `pending`, `verified`, `expired`, `locked`, `superseded` |
+| Challenge/message delivery | `delivery_status` | `queued`, `processing`, `sent`, `delivery_unknown`, `delivered`, retryable/terminal failure, `cancelled`; independent of challenge verification |
+| Membership and invitation | `membership_status` + `invitation_status` | An invitation is not a membership state |
+| Agreement aggregate/version/signature | `agreement_status`, `agreement_version_status`, `signature_status` | Aggregate, immutable version and individual signer are separate dimensions |
+| Invoice document | `invoice_document_status` | `draft`, `issued`, `voided`, `credited` |
+| Invoice settlement | Derived projection, not document status | Outstanding/unpaid/partial/paid/overdue from totals, credits, allocations and business date |
+| Online payment attempt | `payment_attempt_status` | Exact canonical values are listed in Section 4; attempt does not prove collection |
+| Confirmed collection | `payment_status` | `confirmed`, `reversed`, `disputed`; `pending_confirmation` only if offline Option A is selected |
+| Offline confirmation | `offline_confirmation_status` | Used only if separate confirmation aggregate is selected; never maintain two contradictory mutable truths |
+| Gateway settlement | `settlement_status` | Pending/partial/settled/exception; not payment capture |
+| Refund lifecycle | `refund_status` | Includes `outcome_unknown` and `review_required`; unknown remains reserved until authoritative resolution |
+| Deposit position | `deposit_status` or reconciled projection | Immutable deposit transactions are balance source; status alone cannot authorize deduction/refund |
+| Ledger posting | `ledger_transaction_status` | `draft`, `posted`, `reversed`; posted rows immutable |
+| Provider webhook inbox | `webhook_processing_status` | Signature verification and processing are operational evidence, not payment status |
+| Generic inbox | `inbox_processing_status` | Separate from provider-specific webhook evidence where retention/security differs |
+| Notification delivery | `delivery_status` | Provider accepted/sent is not equivalent to device delivery |
+| Background job | `job_status` | Retry/lease/dead-letter state is operational, not business success |
+| Occupancy | Derived projection | From tenancy intervals/status and approved reserving states; never client-editable |
+| Operational availability | `operational_availability` | Independent from occupancy and listing publication |
 
-Do not add `partially_paid` or `overdue` to the immutable invoice document enum merely because the UI displays those labels. Likewise, do not mark a payment attempt `captured` and a collection `settled` as synonyms; provider collection and gateway settlement are separate facts.
-
-The current enum list has legacy combined verification/delivery values and must be revised before Prisma generation. A later failed SMS delivery receipt must not reverse a successful OTP verification.
+Do not add `partially_paid` or `overdue` to the immutable invoice document enum. Do not equate payment-attempt `succeeded` with gateway settlement `settled`. Provider capture and bank settlement are separate facts.
 
 ## 12.13 Required relationship and index matrix
 
