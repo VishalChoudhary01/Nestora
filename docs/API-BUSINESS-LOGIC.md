@@ -1312,3 +1312,546 @@ A use case is complete only when:
 - [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
 
 **Next recommended document:** ROLE-PERMISSIONS-MATRIX.md. Define every platform and organization role against stable permission keys and resource scopes before implementing authorization middleware/policies.
+
+
+---
+
+# 28. Canonical use-case and transition reconciliation
+
+This section aligns application behavior with the route, role, authorization, state-machine, schema, error and business-rule contracts. It supersedes earlier generic examples where they use broad permission names, mixed lifecycle states or obsolete public error aliases.
+
+## 28.1 Source-of-truth and ownership
+
+| Question | Canonical owner | Required behavior here |
+|---|---|---|
+| Product intent and acceptance criteria | PRD.md | Implement only in-scope use cases |
+| Business invariant and unresolved policy | BUSINESS-RULES.md | Reference BR IDs; do not invent unresolved rules |
+| Legal source/target state and transition guard | STATE-MACHINES.md | Use named command and explicit transition |
+| Route, HTTP verb, actor and permission | API-ROUTES.md | Every public use case maps to a route or documented internal trigger |
+| Permission key, role grant and resource scope | ROLE-PERMISSIONS-MATRIX.md | Exact registered key; role title alone is never authority |
+| Actor resolution, tenant/property/support relationship | AUTHORIZATION.md | Server-created actor and scoped authorization |
+| DTO and public recovery semantics | API-CONTRACTS.md | Stable DTO/error/retry behavior |
+| Public error code and HTTP mapping | ERROR-HANDLING.md | One canonical taxonomy |
+| Persisted field and enum | DATABASE-SCHEMA.md | Exact names, values and nullability |
+| Race-safe constraint/transaction invariant | DATABASE-CONSTRAINTS.md | Application pre-check never replaces DB enforcement |
+| Provider recovery behavior | PAYMENT-INTEGRATION.md, PAYMENT-RESILIENCE-AND-RECOVERY.md, WEBHOOKS-AND-IDEMPOTENCY.md | Preserve unknown outcomes; no blind repeat |
+| Implementation truth | Source, migrations, tests, deployment evidence | Documentation is not implementation evidence |
+
+When specifications conflict, do not choose the easiest implementation. The decision owner must approve the change; update affected contracts and ADRs together.
+
+## 28.2 Canonical use-case invocation contract
+
+Every application use case receives typed input and a trusted invocation context. It must not accept actor, permission list, organization scope, property assignment, tenant profile, approval or provider result from an untrusted request body.
+
+Illustrative TypeScript contract:
+
+~~~ts
+interface UseCaseContext {
+  requestId: string;
+  correlationId: string;
+  causationId?: string;
+  occurredAt: Date;
+  actor: TrustedActorContext; // shared contract from AUTHORIZATION.md
+  idempotency?: {
+    key: string;
+    requestFingerprint: string;
+    operation: string;
+  };
+  expectedVersion?: number;
+}
+
+interface UseCaseResult<T> {
+  value: T;
+  aggregateVersion?: number;
+  eventIds: readonly string[];
+  replayed: boolean;
+}
+~~~
+
+Rules:
+- Construct context in server-side transport or worker bootstrap only.
+- The active organization selector is resolved into a verified actor; it is not an authorization claim.
+- Tenant/applicant context resolves the verified relationship and resource scope from persistence.
+- Platform and organization-member actors are separate security planes.
+- Workload identity receives a specific job type and target scope; it cannot inherit every permission of the enqueuing user.
+- Result contains safe domain identifiers/DTO data only, not Prisma records or raw provider objects.
+- A replayed idempotent result is returned only after current authorization for the result/resource has been checked.
+
+## 28.3 Exact command permission contract
+
+Use keys from ROLE-PERMISSIONS-MATRIX.md. This table shows command capability and scope; it does not grant every role listed here.
+
+| Use case/command | Exact permission or principal policy | Resource scope |
+|---|---|---|
+| registerAccount / verifyPhone / login | Public registration plus purpose-bound proof / authenticated identity | Own identity and challenge destination |
+| createWorkspace | Active verified user policy | New organization; membership/owner created atomically |
+| inviteMember / acceptInvitation | member.invite / intended verified invitee policy | One organization, recipient and grant ceiling |
+| changeMemberRole / assignProperty | role.assign, property.assignment.manage | Same organization; delegated scope subset |
+| transferOrganizationOwnership | organization.owner.transfer | Current organization and eligible memberships |
+| grant/revoke platform role | Exact platform.admin_grant capability and governance controls | Platform plane only |
+| createProperty / updateProperty / archiveProperty | property.create, property.update, property.archive | Organization and authorized property scope |
+| createRentalUnit / updateRentalUnit / archiveRentalUnit | unit.create, unit.update, unit.archive | Parent property and organization |
+| createListingDraft / updateListing | listing.create, listing.update | Listing's canonical unit/property |
+| publishListing / pauseListing / unpublishListing / archiveListing | listing.publish, listing.pause, listing.unpublish, listing.archive | Unit/property scope and live eligibility |
+| submitApplication | Applicant own-resource/guest-claim policy | Published listing and own application |
+| reviewApplication / approveApplication | application.review / application.approve | Listing/property scope |
+| createTenantProfile / updateTenant | tenant.create / tenant.update | Organization and tenant profile |
+| linkTenantProfile | Verified tenant-link or authorized invitation workflow | Exact tenant profile and verified user |
+| createTenancyDraft / submitTenancy | tenancy.create / tenancy.submit | Tenant, unit and property in one organization |
+| activateTenancy / moveIn / moveOut | tenancy.activate, tenancy.move_in, tenancy.move_out | Tenancy and property; exact lifecycle guard |
+| issueAgreement / executeAgreement | agreement.issue, agreement.execute | Agreement/version and signer evidence |
+| create/update/activate rent schedule | rent_schedule.create, rent_schedule.update, rent_schedule.activate | Tenancy and effective version |
+| createManualInvoice / issueInvoice / voidInvoice | invoice.create, invoice.issue, invoice.void | Organization/property/tenancy and invoice state |
+| previewBillingRun / executeBillingRun | billing.run.preview, billing.run.execute or workload schedule capability | Organization and server-computed periods |
+| createPaymentAttempt (tenant) | Tenant own-invoice relationship policy | Own eligible invoice(s) |
+| recordOfflinePayment / confirmOfflinePayment | payment.record_offline, payment.confirm | Organization/property/tenancy and payment |
+| allocatePayment / reverseAllocation | payment.allocate, payment.allocate.reverse | Same organization/currency and payment/invoice aggregate |
+| requestRefund / approveRefund / cancelRefund | refund.request, refund.approve, refund.cancel | Source payment and refundable reservation |
+| settleGatewayBatch / resolveReconciliation | reconciliation.create, reconciliation.resolve, reconciliation.close | Organization/provider settlement scope |
+| receiveDeposit / deductDeposit / refundDeposit | deposit.receive, deposit.deduct, deposit.refund | Tenancy and deposit aggregate |
+| postJournal / reverseJournal | Approved accounting capability | Organization, currency and open period |
+| createExpense / approveExpense / markExpensePaid | expense.create, expense.approve, expense.mark_paid | Property/category and separation-of-duties |
+| createMaintenance / assignMaintenance / resolveMaintenance | maintenance.create, maintenance.assign, maintenance.resolve | Tenant relationship or assigned property |
+| createExport / downloadExport | export.create, export.download | Current actor organization/property/resource scope |
+| platform support access | Platform support grant capability plus case-bound grant | Case, target organization/resource and expiry |
+
+A permission key absent from the registry is a specification defect and fails closed. Do not introduce umbrella permissions such as listing.manage, maintenance.manage or tenancy.manage when the registry exposes command-specific keys.
+
+## 28.4 State transition contract for each command
+
+Every state-changing use case follows this order:
+
+1. Resolve trusted actor and route/workload security plane.
+2. Resolve aggregate by canonical resource scope.
+3. Apply permission, relationship, property/tenant and organization-state policy.
+4. Validate command DTO and expected version.
+5. Claim idempotency when command can be retried or duplicated.
+6. Begin the database transaction.
+7. Lock/re-read aggregate and contested parent records in deterministic order.
+8. Recheck state/version, mutable business guards and current authorization where required.
+9. Apply exactly one allowed transition through domain policy.
+10. Persist aggregate, transition history, mandatory audit and outbox in the same transaction.
+11. Commit and return safe result.
+12. Deliver notifications, call providers, index search or generate documents only through durable post-commit work, except an external workflow that first requires a persisted intent.
+13. Persist verified external result through a new idempotent command/transition.
+
+A transaction may include multiple aggregates only when one invariant requires atomicity. Do not bundle unrelated domain writes merely because they appear on the same screen.
+
+## 28.5 Transaction ownership and lock-order rules
+
+- The application use case owns the transaction boundary; route handlers and repositories do not open independent nested transactions.
+- Repository methods receive an explicit transaction-scoped unit-of-work/client when multiple writes must commit together.
+- The domain layer remains persistence-agnostic; lock/SQL details live behind repository/transaction ports.
+- Use an agreed deterministic lock order for aggregate families (for example, organization/parent → primary aggregate → payment/invoice IDs sorted → ledger/source key). The global order must be documented in the implementation ADR and tested; do not invent independent lock orders in each handler.
+- Use conditional updates/version predicates or row locks/appropriate isolation for contested aggregates.
+- Keep transactions short; no HTTP, provider, email/SMS, storage or broker network call inside a database transaction.
+- A transaction retry reuses the same idempotency identity. External side effects are not repeated by a DB retry.
+- If commit outcome is unknown, query by idempotency/source key and reconcile physical state before another attempt.
+- Unique/exclusion/FK violations map to stable domain conflict only when the failing constraint is known; do not map every Prisma error to 409.
+
+## 28.6 Identity and verification orchestration
+
+### Registration
+1. Require name, normalized email, E.164 mobile and password; validate consent/terms only where product policy requires it.
+2. Apply abuse/rate checks without account enumeration.
+3. Atomically create pending account/credential or approved pending-registration reservation plus purpose-bound challenge and delivery outbox.
+4. Keep challenge state (pending, verified, expired, locked, superseded) separate from message delivery (queued, processing, sent, delivery_unknown, delivered, retryable/terminal failure, cancelled).
+5. Deliver asynchronously. Provider timeout updates delivery only; it does not invalidate a code that may have arrived.
+6. Return generic pending-verification result. Do not create organization/member or privileged session during registration.
+
+### Verify phone / resend
+- Verify uses a single conditional consume/row lock. Two concurrent submissions cannot both consume one challenge.
+- Challenge must match user/destination/purpose and be pending, unexpired, unlocked and not superseded.
+- Attempt counter/lockout update and challenge consumption commit atomically.
+- Successful phone verification and account/session eligibility update commit with history/audit.
+- Resend creates a new challenge/version, supersedes prior pending challenge and writes delivery job in one transaction.
+- Delayed delivery callback updates delivery evidence only; it cannot revive expired/superseded challenge or undo verification.
+- OTP TTL/attempt/cooldown remain SM-DEC-002; email verification as activation gate remains SM-DEC-001.
+
+### Sessions and contact changes
+- Login creates an opaque random session; only its hash is persisted.
+- Session rotation/logout/logout-all/password reset update revocation facts and security-context version.
+- Contact change verifies new destination before replacing current verified contact, then records audit and required security notifications.
+- Recovery/identity merge requires dedicated proof and review; never use name or unverified contact match as identity evidence.
+
+## 28.7 Organization, member, role and owner commands
+
+### Workspace creation
+- One transaction creates organization, active creator membership, primary-owner designation/grant relation, default settings, audit and outbox.
+- Organization moves from provisioning to active only after owner invariant is satisfied within the same commit.
+- Failure leaves no ownerless active organization. Provisioning retry uses an idempotent operation identity.
+- Physical primary-owner representation remains a database decision; keep one authoritative owner source and enforce exactly one active owner at commit.
+
+### Invitation acceptance
+- Invitation pending is not a membership state. Membership is created/activated only after recipient verification and acceptance.
+- Lock/conditionally consume invitation and unique membership key.
+- Recheck organization active state, recipient identity, expiry/revocation, role grant ceiling and property scope.
+- Create membership, role/property grants, history/audit and consume invitation atomically.
+- Duplicate acceptance returns existing safe result; it must not create another membership/grant.
+- Invitation delivery state is separate from invitation lifecycle.
+
+### Role and property assignment changes
+- Validate actor has role-management authority and the specific permission being delegated.
+- Enforce delegationAllowed, protected permission exclusions and scope-subset rule.
+- Target member is active in the same organization.
+- Property assignment references a property in that organization.
+- Revoke/replace grant with immutable history, version bump and cache invalidation.
+- Future requests and transaction boundaries re-evaluate revocation according to AUTHORIZATION.md.
+- Generic role PATCH cannot set owner flags, platform roles or arbitrary permission lists.
+
+### Ownership transfer
+- Transfer request, target acceptance, approval and owner switch are explicit lifecycle facts.
+- Require current owner and eligible target membership; step-up/independent approval only as approved.
+- Final transaction locks organization and both memberships, checks competing transfer, updates canonical owner relation/roles, completes transfer history, audit and outbox.
+- Exactly one current active primary owner remains true at commit.
+- Failed transfer keeps previous owner; notification failure does not undo committed transfer.
+
+## 28.8 Property inventory and media commands
+
+- createProperty validates address and organization settings; persist property/audit/history atomically.
+- updateProperty uses scoped lookup, allow-listed DTO and ETag/expectedVersion; it cannot implicitly change tenancy, availability or public listing state.
+- archiveProperty checks active tenancy/legal/history policy and invokes explicit listing/unit transitions; no cascade deletion of historical facts.
+- createRentalUnit proves organization/property/building/floor ancestry and relies on unique normalized unit identifier.
+- Operational availability, record archive, derived occupancy and listing publication remain separate dimensions.
+- Media creation stores a parent-bound upload intent with uploader, organization, category, size/type, visibility and expiry.
+- Completion rechecks intent, uploader/service identity, parent ancestry, object key, scan/validation and current parent state. It cannot change parent/organization/visibility.
+- media.delete means detach/archive only; retention deletion of underlying object is a separate governed process.
+- Private tenant/agreement/financial documents never use public listing-media permission.
+
+## 28.9 Marketplace, application and viewing commands
+
+### Listing publication
+- publishListing re-resolves organization/property/unit, live operational eligibility, tenancy occupancy, media state and public DTO allow-list inside the transaction.
+- One-active-listing uniqueness is enforced only if product decision is approved; do not invent a unique constraint.
+- Persist listing state/revision/history, audit and outbox together.
+- Search index/cache is a projection. Index failure retries asynchronously; public detail/apply rechecks canonical state.
+
+### Application submission and review
+- Guest vs registered applicant rules and required documents remain gated by product decisions.
+- Deduplicate submissions by approved applicant/listing policy plus idempotency.
+- Store applicant-visible answers separately from staff-only notes.
+- Review/approval requires exact property-scoped permission, valid source transition, reviewer identity, reason and append-only status history.
+- Application approved does not reserve, occupy, activate tenancy or issue invoice.
+- Conversion is a separate idempotent use case: verify/resolve applicant, create/link tenant profile, create tenancy draft, record conversion result/history. If same-DB facts must be atomic, use one orchestrator transaction or durable saga with explicit intermediate state; never leave a falsely converted application.
+
+### Viewing
+- Requested/proposed/confirmed/completed/cancelled/no-show are distinct schedule facts.
+- Only confirmed slots reserve time under approved calendar conflict policy.
+- Staff assignment, property/unit relation and applicant ownership are rechecked on confirm/cancel.
+- Calendar-provider success is not proof that application is approved or tenancy activated.
+- Confirmation/cancellation notifications are outbox events after viewing transition commits.
+
+## 28.10 Tenant, tenancy and agreement commands
+
+### Tenant profile/account link
+- Create profile under organization; do not auto-merge ambiguous duplicate candidates.
+- Link requires verified user control and authorized tenant-link flow.
+- Enforce organization-scoped uniqueness only if approved; never match by name/unverified phone alone.
+- Tenant documents use separate document-category and relationship permissions.
+- Co-occupants are evaluated per document/financial resource; no blanket household access.
+
+### Tenancy
+- Draft creation is not occupancy or rent debt.
+- Submission/approval/activation are separate transitions. Application approval alone is insufficient.
+- Activation rechecks organization, unit, tenant, date range, required agreement/verification/deposit prerequisites and effective schedule inside the transaction.
+- Half-open date boundary and occupancy-reserving statuses remain SM-DEC-009; do not install exclusion constraint until approved.
+- Use PostgreSQL exclusion/locking to prevent overlapping exclusive tenancy intervals under concurrent activation after policy approval.
+- Occupancy is derived from tenancy facts; do not independently trust a mutable unit occupancy field.
+- Move-in, renewal, notice, move-out and termination use explicit commands and append-only history. Move-out does not call a provider synchronously; final invoice/deposit work is durable follow-up.
+- Ended tenancy is not reopened through generic PATCH; correction uses a new audited amendment/compensating fact.
+
+### Agreements
+- Agreement aggregate, immutable version and per-signer evidence are independent records.
+- Issue freezes document hash and signer set.
+- Signature callback is verified against provider, signer, agreement version and exact document hash; duplicate callback is idempotent.
+- Partial signature is not execution. Execute only when all required signer/evidence rules pass.
+- Executed versions are immutable; amendment/renewal creates a new version.
+- Termination and tenancy move-out are distinct facts. Never rewrite or delete signed evidence.
+
+## 28.11 Rent schedule, invoice and billing-run commands
+
+### Rent schedule
+- createRentSchedule creates a draft; createScheduleVersion records immutable effective terms.
+- activateScheduleVersion verifies tenancy eligibility, currency/decimal policy, effective boundary and no prohibited overlap.
+- Old version is superseded only for eligible future billing periods. Issued invoices preserve calculation snapshots.
+- Mid-period proration, due-date fallback, month-end handling and late fees remain decisions; do not calculate by guess.
+
+### Recurring invoice generation
+- Trigger from durable scheduler/job, not an HTTP timer.
+- Compute organization-local period and effective schedule from canonical records.
+- Generate deterministic billing key (organization, tenancy, schedule version, invoice type, period).
+- Claim key and allocate invoice number atomically with invoice document/items/history/audit/outbox.
+- Persist invoice draft then issued only if all issue guards pass; direct-to-issued is acceptable only when transaction persists exact immutable document outcome once.
+- Issued total/currency/lines/dates are immutable snapshots.
+- unpaid, partially_paid, paid, overdue and outstanding balance are derived from issued total, valid allocations/credits/adjustments and business date. They are not invoice document statuses.
+- Duplicate job returns existing invoice; invalid schedule goes to exception/review, never zero/guessed invoice.
+- Delivery/index failure never reverses issue.
+
+### Manual issue/void/credit
+- Manual invoice creation uses server-side decimal calculations and scoped allowed item DTOs.
+- Issue freezes legally relevant facts and uses a unique issue/idempotency identity.
+- Void/credit requires exact command permission, reason, accounting/tax policy and audit. An issued document is never deleted or silently edited.
+- Credit note is its own immutable document; partial credit reduces derived outstanding balance, full credit may derive invoice credited under approved model.
+
+## 28.12 Online payment attempt, collection, allocation and settlement
+
+Canonical payment_attempt_status values:
+- created
+- order_requested
+- order_created
+- provider_order_outcome_unknown
+- checkout_pending
+- payment_outcome_unknown
+- awaiting_reconciliation
+- review_required
+- succeeded
+- failed
+- cancelled
+- expired
+
+Rules:
+- order_requested is persisted before provider order creation.
+- provider_order_outcome_unknown represents ambiguous order creation; query/reconcile the same internal/provider attempt reference.
+- checkout_pending means checkout reference is available; it does not mean tenant paid.
+- payment_outcome_unknown means customer/provider may have submitted and collection is not authoritative.
+- awaiting_reconciliation means automated recovery has not resolved it within the configured window.
+- review_required is a controlled operator queue for conflicting/unresolved evidence. Do not use legacy manual_review.
+- failed requires authoritative evidence that no collection succeeded. Timeout is never enough.
+- cancelled/expired do not erase provider evidence. A late capture moves to review_required; authorized reconciliation decides whether to record unapplied funds or allocate.
+- succeeded means verified provider collection and successful local finalization transaction. It is not gateway settlement.
+- Refund is separate and never moves successful attempt backward.
+
+### Provider event and finalization
+1. Verify raw webhook signature and merchant account before trusting payload.
+2. Insert unique provider/account/event inbox row with payload hash and safe evidence reference.
+3. Acknowledge duplicate events without repeating money effects.
+4. Resolve attempt by provider-account plus order/payment reference; never create an unlinked payment for an unknown attempt.
+5. Validate amount, currency, provider account, order, payment identity and allowed transition.
+6. Lock attempt and contested invoice/payment aggregate in deterministic order.
+7. Create/finalize one confirmed payments record and allocations only when policy/availability allows.
+8. Post balanced ledger entries, mark inbox processed, write transition history/audit/outbox in one transaction.
+9. On local transaction failure, leave durable inbox/evidence retryable; replay same event/identity.
+10. On amount/currency/reference mismatch, quarantine and set review_required; never rewrite expected amount or silently allocate.
+
+### Allocation
+- Only confirmed payment rows are allocatable.
+- Lock payment/invoice aggregates in deterministic order, recompute available/outstanding amounts, verify same organization/currency and invoice eligibility.
+- Allocation rows have immutable/reversible history; reversal is a new fact and cannot exceed active allocations.
+- Enforce payment and invoice aggregate ceilings under PostgreSQL concurrency.
+- Multi-invoice checkout intent is distinct from one confirmed payment later split across invoices; do not infer one from the other.
+
+### Settlement
+- Gateway settlement is a separate provider/bank aggregate: pending, partially settled, settled or exception, plus fees/tax/net/bank reference.
+- A payment may be confirmed while settlement remains pending or mismatched.
+- Settlement reconciliation never rewrites payment capture amount or payment-attempt success.
+
+## 28.13 Offline payment, refund, deposit and ledger commands
+
+### Offline payment
+- recordOfflinePayment records submitter, method, amount, currency, date, tenancy/invoice reference and evidence.
+- Exact persistence mapping remains gated by SM-DEC-014: pending payment plus confirmation record, or separate confirmation intent then confirmed payment.
+- Do not maintain two independently mutable pending/confirmed status fields.
+- Pending offline record cannot settle invoice, allocate payment, issue confirmed receipt or post collection journal.
+- confirmOfflinePayment checks permission, independent approver if required, evidence/reference and balance; then writes confirmed collection, allocations, ledger, history/audit/outbox atomically.
+- Rejection preserves pending record/reason and creates no confirmed financial effect.
+- Correction of confirmed payment is reversal/adjustment, never deletion.
+
+### Refund
+- Create refund request/reservation only after locking source payment and calculating refundable balance after successful refunds plus every in-flight reservation.
+- Approval is separate from permission and binds exact payment, amount, currency, requester and policy version.
+- Provider call occurs outside the transaction using stable refund identity.
+- Timeout becomes outcome_unknown; query the same refund identity. Reservation remains active.
+- review_required retains evidence/reservation until authorized resolution.
+- Only verified success writes refund success and balanced compensation/ledger facts once.
+- Definitive provider failure releases reservation; unknown does not.
+- Never delete source payment; correction is a new adjustment/reversal.
+
+### Deposit
+- Calculate held position from immutable receipts, approved deductions, refunds and reversals.
+- Each deduction/refund requires exact scope, reason/evidence and maker-checker if policy requires.
+- Lock deposit aggregate and enforce non-negative held balance under concurrency.
+- Deposit is a liability/held-funds concept, not rental revenue.
+- Close only after expected receipt/deduction/refund/dispute workflows are resolved.
+
+### Ledger
+- One source event/idempotency identity posts at most one journal.
+- Journal balances per currency and has valid accounts/dimensions/period.
+- Posted entries are immutable; reversal creates a linked new journal.
+- Never post from browser totals or rewrite history to force reconciliation.
+
+## 28.14 Expenses and maintenance commands
+
+- Expense transitions follow approved draft/submitted/approved/rejected/paid/voided/reversed policy. Self-approval is denied where separation applies.
+- Expense incurred date, approved date and paid date are distinct.
+- Maintenance tenant creation requires verified tenant/tenancy/unit relation; staff creation/update requires exact maintenance permission plus assigned property.
+- Assignment verifies active same-organization staff membership and property assignment.
+- Maintenance commands use exact states: open, assigned, in_progress, blocked, resolved, closed, reopened, cancelled.
+- Reopen requires reason and audit; it does not erase prior resolution evidence.
+- Opening a request does not automatically make a unit unavailable. Availability is a separate authorized inventory command.
+- Tenant-visible comments and staff-only notes have separate DTO/persistence scope.
+- Attachments are private; completion rechecks current scope and scan result.
+- Notification failure never rolls back the maintenance request.
+
+## 28.15 Authorization, field-level scope and error mapping
+
+- Use exact permission keys; do not invent *.manage or Owner permission abstractions.
+- Every resource query includes organization and resource IDs; descendants resolve parent property/tenancy from persistence.
+- Tenant reads require verified tenant-profile link plus eligible tenancy/occupant relation; applicant reads require own application or purpose-bound guest claim; support reads require current case assignment and active scoped grant.
+- Read permission is field-projected: Operations, Accountant, Tenant, Applicant, Support and Public DTOs are not interchangeable.
+- Recheck access on command, operation status, export/download and sensitive document read.
+- Stable public codes include AUTHENTICATION_REQUIRED, SESSION_EXPIRED, SESSION_REVOKED, ACCOUNT_RESTRICTED, PERMISSION_DENIED, RESOURCE_NOT_FOUND, STEP_UP_REQUIRED, APPROVAL_REQUIRED, APPROVAL_INVALID, INVALID_STATE_TRANSITION, RESOURCE_CONFLICT, IDEMPOTENCY_KEY_REUSED, OPERATION_IN_PROGRESS, PRECONDITION_REQUIRED, VERSION_CONFLICT, RATE_LIMITED, DEPENDENCY_UNAVAILABLE, UPSTREAM_TIMEOUT, PAYMENT_OUTCOME_UNKNOWN and REFUND_OUTCOME_UNKNOWN.
+- 401 is authentication only. 403 is used when denial disclosure is safe. Concealed out-of-scope resources return equivalent 404. Step-up is 403; approval/domain/idempotency conflicts are 409; missing precondition is 428; stale version is 412.
+- Internal policy reason codes are not public details. Do not expose identity/resource enumeration, hidden tenant/owner info, approver identity, provider object, secret or stack.
+
+## 28.16 Async job identity, current authorization and replay
+
+Every durable job includes stable job/event ID, schema version, type, aggregate/resource ID, organization ID where scoped, idempotency key, retry/lease metadata, correlation/causation ID and minimal payload.
+
+At execution:
+- Validate workload identity and allow-listed job type.
+- Re-load canonical source records; do not trust mutable totals or role/tenant scope serialized in job.
+- For user-requested deferred work, reauthorize current requester/grant/scope at execution; for system-owned scheduled work, use narrow workload capability and approved system policy.
+- Recheck business state and database invariants.
+- Use inbox/outbox deduplication and one local transaction for finalization.
+- External network call is outside transaction and uses stable external idempotency/reference.
+- Lease expiry may cause duplicate worker execution; only one business effect may commit.
+- Replay preserves original event/causation and writes operator/replay audit evidence.
+
+## 28.17 Transition history, audit and event contract
+
+For every material transition, persist aggregate type/ID and organization; from/to state; command/event name and schema version; actor class and actor/member/grant identity; exact permission/policy version; reason/evidence/approval reference; occurred/recorded timestamps and aggregate version; request/correlation/causation/job/provider-event reference; idempotency reference (never raw secret); and safe provider evidence hash where needed.
+
+Aggregate mutation, required history, audit and outbox commit atomically. Events describe committed facts, not commands. Consumers are idempotent and tolerate duplicates/out-of-order arrival. Never include OTPs, credentials, session tokens, payment credentials, raw identity documents or full provider payload in event/audit.
+
+## 28.18 Use-case coverage and traceability matrix
+
+| Domain/use case family | Rule/state owner | Route/trigger | Persistence/atomic boundary | Critical failure/test |
+|---|---|---|---|---|
+| Registration, verify, resend, login, recovery | BR-ID; SM-3.1–3.3 | Authentication routes | Account/challenge/session/history/audit/outbox | Required email/mobile; challenge replay; resend/verify race; revocation |
+| Workspace/member/invitation/roles | BR-ORG; SM-4.1–4.4 | Organization routes | Org/member/invitation/grant/owner/audit | Duplicate acceptance; grant-ceiling violation; exactly one owner |
+| Platform admin/support/moderation | BR-PLAT; SM-4.5, 5.5, 8.6 | /platform | Platform grant/support/moderation/audit | Wrong plane; expired support grant; maker-checker |
+| Property/unit/media | BR-INV; SM-5.1 | Property/unit/media routes | Inventory/media intent/history/audit/outbox | Cross-org ancestry; upload target substitution; duplicate unit |
+| Listing/search | BR-MKT; SM-5.2 | Marketplace/listing routes | Listing/revision/history/audit/outbox | Publish vs availability/tenancy race; index retry |
+| Application/viewing | BR-APP; SM-5.3–5.4 | Application/viewing routes | Application/viewing history/audit/outbox | Duplicate submit/conversion; slot collision; notes isolation |
+| Tenant profile/link/documents | BR-TEN; SM-6.1 | Tenant/admin routes | Profile/link/invitation/document/audit | Name-only link denied; co-occupant document isolation |
+| Tenancy/move-in/notice/out | BR-LEASE; SM-6.2 | Tenancy routes | Tenancy/occupant/history/schedule relation | Overlapping activation; date policy gate |
+| Agreements/signatures | BR-AGR; SM-6.3 | Agreement routes/provider callbacks | Aggregate/version/signatures/evidence/history | Duplicate callback; wrong hash/signer |
+| Rent schedules/invoices | BR-BILL; SM-7.1–7.2 | Billing/invoice routes + scheduler | Schedule versions/invoice/items/number sequence/audit/outbox | Duplicate period; schedule-version race; immutable invoice |
+| Online payment/capture/allocation | BR-ONPAY/BR-PAY; SM-7.3–7.4 | Tenant payment routes/webhook/worker | Attempt/inbox/payment/allocation/journal/audit/outbox | Unknown timeout; duplicate/out-of-order capture; concurrent invoice payment |
+| Offline payment | BR-OFFPAY; SM-7.5 | Organization offline routes | Selected confirmation model/payment/allocation/journal | Unconfirmed allocation denied; duplicate reference; confirmer race |
+| Refund | BR-REF; SM-7.6 | Refund routes/provider event/worker | Reservation/provider evidence/refund/journal | Two refund race; success + DB failure; unknown remains reserved |
+| Deposit | BR-DEP; SM-7.7 | Deposit routes | Deposit movements/approval/journal | Negative held balance denied; reversal single-use |
+| Ledger/settlement reconciliation | BR-ACC; SM-7.4/7.8 | Settlement/reconciliation/jobs | Batch/items/journal/reversal | Unbalanced journal; mismatch; duplicate source post |
+| Expenses | BR-EXP; SM-8.1 | Expense routes | Expense/approval/attachment/journal | Self-approval; paid correction requires reversal |
+| Maintenance | BR-MNT; SM-8.2 | Maintenance routes/tenant self-service | Request/assignment/comment/attachment/history/outbox | Tenant relationship; assignment; reopen audit |
+| Notifications/jobs | BR-NOT/BR-CON; SM-8.3–8.4 | Outbox/worker | Outbox/inbox/job/delivery | Duplicate delivery; lease expiry; poison job |
+| Subscriptions/entitlements | BR-SUB; SM-8.5 | Subscription routes/provider/worker | Subscription/entitlement/invoice/payment | Quota bypass; downgrade with existing resources |
+| Audit/retention/exports | BR-AUD; data lifecycle | Export/account/organization routes and scheduled jobs | Audit/export/deletion manifest/tombstone | Download after revoke; legal hold; secret redaction |
+
+This is a family-level index. Each implementation PR must link its precise BR ID, SM transition, route, permission, DTO, schema constraint and test IDs; family mapping is not proof by itself.
+
+## 28.19 Required use-case implementation template
+
+~~~text
+Use case:
+Module/owner:
+Business Rule IDs:
+State machine + source -> target:
+Route/worker trigger:
+Actor/security plane:
+Permission + resource/relationship scope:
+Request DTO + Zod schema:
+Response DTO:
+Idempotency scope + request fingerprint:
+Expected version/If-Match:
+Preconditions and state guards:
+Transaction owner and lock order:
+Rows/facts written atomically:
+Database constraints relied upon:
+Transition history/audit:
+Outbox/domain events:
+External calls (outside DB transaction):
+Retry/unknown outcome behavior:
+Compensation/forward recovery:
+Public error codes/status:
+Field-level response scope:
+Positive/negative/security/concurrency tests:
+Observability and evidence:
+Unresolved decisions / ADR:
+Implementation status (planned/in progress/verified):
+~~~
+
+A PR that cannot fill actor, transition, transaction, idempotency, recovery and test fields is not ready to implement.
+
+## 28.20 Decision gates that block affected use cases
+
+| Decision | Affected use cases | Safe implementation boundary until approved |
+|---|---|---|
+| SM-DEC-001 email verification gate | Account activation/workspace creation | Email required; do not assume verification is mandatory |
+| SM-DEC-002 OTP limits/provider | Verify/resend/recovery | Use approved secure configuration; no undocumented TTL/threshold |
+| SM-DEC-003 suspended organization mode | Organization mutations/system recovery | Constrain writes; preserve provider/ledger recovery |
+| SM-DEC-004 owner transfer approval/cooling-off | Transfer owner | Enforce current owner/target acceptance; no invented delay |
+| SM-DEC-005 holds/reservations | Availability/listing/application | No implicit reservation from application approval |
+| SM-DEC-006 listing expiry/republish | Publish/expire/archive | Explicit transition; no automatic republish |
+| SM-DEC-007 guest application | Application submit/claim | Disable unsupported guest path until claim policy approved |
+| SM-DEC-008 viewing policy | Viewing request/confirm/cancel | Do not infer slot duration/cancellation threshold |
+| SM-DEC-009 date interval/reserving states | Tenancy activation/overlap constraints | No exclusion rule or activation under guessed semantics |
+| SM-DEC-010 tenancy prerequisites | Tenancy activation | Require approved prerequisites; defer activation if essential policy unresolved |
+| SM-DEC-011 signature evidence | Agreement execute | Upload/provider acceptance is not execution |
+| SM-DEC-012 billing calendar/proration | Schedule/invoice | No invented proration, due-day or late fee |
+| SM-DEC-013 refund/invoice allocation impact | Refund/allocation/invoice balance | Preserve original documents; no automatic invoice reopen |
+| SM-DEC-014 offline confirmation model | Record/confirm offline payment | Choose persistence strategy before schema generation |
+| SM-DEC-015 refund thresholds | Refund approve/submit | Gate by approved permissions/thresholds |
+| SM-DEC-016 deposit dispute/deduction | Deposit settlement | No automatic forfeiture/deduction |
+| SM-DEC-017 expense thresholds | Expense approval/payment | No assumed amount threshold |
+| SM-DEC-018 maintenance SLA/closure | Maintenance close/reopen | Require reason/evidence; no invented SLA |
+| SM-DEC-019 subscription entitlement | Metered features/downgrade | Enforce approved plan policy only |
+| SM-DEC-020 support elevation | Support customer access | Deny without active case-scoped support grant |
+
+Unresolved policy does not block unrelated foundation work; it blocks only commands whose correctness depends on that decision.
+
+## 28.21 Use-case test oracle and release acceptance
+
+For each command, test:
+- Allowed path: correct actor, grant, resource ancestry and source state produce the documented target state.
+- Unauthorized path: wrong plane, missing permission, assignment, tenant link or applicant ownership is denied without state mutation.
+- Invalid transition: unlisted source/target path is rejected with stable code.
+- Duplicate path: same key/fingerprint produces one effect; different fingerprint conflicts.
+- Concurrency path: separate sessions race for aggregate limit and only valid serial result commits.
+- External failure: unknown outcome remains explicit; no duplicate charge/refund.
+- Partial local failure: business fact/audit/outbox commit atomically or none do; external provider evidence remains durable if provider already acted.
+- Replay path: webhook/worker replay creates no duplicate ledger/allocation/notification intent.
+- Privacy path: Public/Tenant/Applicant/Support DTO contains no out-of-scope fields.
+- Revocation path: membership/assignment/role/support/tenant-link revocation is enforced at command/status/download boundaries.
+
+Acceptance evidence includes exact code commit, migration version, PostgreSQL integration output, API/contract tests, provider fault-injection result and runbook link. Documentation checklist is not runtime evidence.
+
+## 28.22 Implementation sequence and related documents
+
+1. Resolve decisions required by the first vertical slice only.
+2. Pin TypeScript/Prisma/PostgreSQL module baseline and derive types from canonical permission registry.
+3. Implement identity/session/actor context and shared authorization/error infrastructure.
+4. Implement property/unit inventory and same-organization constraints.
+5. Implement listing draft/publish with canonical source rechecks.
+6. Add tenant/applicant workflows and tenancy only after date/prerequisite decisions.
+7. Add schedule/invoice, then payment attempt/capture/allocation/refund and ledger in separate milestones.
+8. Add workers/outbox/inbox, observability and failure-injection tests before external providers.
+9. Complete security, migration, backup and production-readiness gates before live money flow.
+
+Related source-of-truth documents:
+- [PRD.md](PRD.md)
+- [BUSINESS-RULES.md](BUSINESS-RULES.md)
+- [STATE-MACHINES.md](STATE-MACHINES.md)
+- [API-ROUTES.md](API-ROUTES.md)
+- [API-CONTRACTS.md](API-CONTRACTS.md)
+- [ERROR-HANDLING.md](ERROR-HANDLING.md)
+- [AUTHORIZATION.md](AUTHORIZATION.md)
+- [ROLE-PERMISSIONS-MATRIX.md](ROLE-PERMISSIONS-MATRIX.md)
+- [DATABASE-SCHEMA.md](DATABASE-SCHEMA.md)
+- [DATABASE-CONSTRAINTS.md](DATABASE-CONSTRAINTS.md)
+- [DATABASE-MIGRATIONS.md](DATABASE-MIGRATIONS.md)
+- [PAYMENT-INTEGRATION.md](PAYMENT-INTEGRATION.md)
+- [PAYMENT-RESILIENCE-AND-RECOVERY.md](PAYMENT-RESILIENCE-AND-RECOVERY.md)
+- [WEBHOOKS-AND-IDEMPOTENCY.md](WEBHOOKS-AND-IDEMPOTENCY.md)
+- [TESTING.md](TESTING.md)
+
