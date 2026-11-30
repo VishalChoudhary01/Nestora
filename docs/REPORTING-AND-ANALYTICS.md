@@ -18,6 +18,7 @@
 - DATA-LIFECYCLE.md owns retention, export, legal holds and deletion.
 - PERFORMANCE-AND-SCALING.md and OBSERVABILITY.md own performance and telemetry.
 - This document owns report definitions, metric semantics, aggregation, read models, as-of consistency, dashboards and export behavior.
+- LOCALIZATION-AND-I18N.md owns display locale, translation and locale-aware formatting; this document owns report formula, source currency, date basis and as-of meaning.
 
 > This is a target specification, not evidence that dashboards, analytics pipelines, materialized views, report routes, export workers or PDF generation have been implemented. Formulas below are candidate calculations from authoritative records. Where accounting policy, occupancy eligibility, retention, privacy or product choices are unresolved, expose the basis or keep the report provisional/disabled rather than inventing a value.
 
@@ -191,6 +192,7 @@ For financial close/export, use a consistent database snapshot or reproducible s
 
 ## 7. Currency and numerical display
 
+Display locale may control separators and symbol placement only. It does not select the report currency or timezone; use the source record and the report's approved date basis.
 1. Never sum different currencies into one unlabeled total.
 2. Preserve exact decimal values in the backend; do not use binary floating-point for authoritative financial math.
 3. Store values using the currency and precision policy in FINANCIAL-DOMAIN.md.
