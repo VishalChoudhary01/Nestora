@@ -339,7 +339,7 @@ Decide whether one tenancy may have multiple independent schedules (e.g. separat
 
 ### rent_schedule_versions
 
-id UUID PK; organization_id; rent_schedule_id; version INTEGER; base_rent NUMERIC(19,4); billing_frequency; billing_day SMALLINT; due_day SMALLINT; grace_period_days SMALLINT; effective_from DATE; effective_to DATE NULL; proration_method NULL; created_by_member_id; created_at.
+id UUID PK; organization_id; rent_schedule_id; version INTEGER; base_rent NUMERIC(19,4); billing_frequency; billing_day SMALLINT; due_day SMALLINT; grace_period_days SMALLINT; effective_from DATE; effective_to DATE NULL; proration_method VARCHAR(40) NULL; created_by_member_id; created_at.
 
 Unique (rent_schedule_id, version). Effective ranges must not overlap. Billing day, month-end fallback and proration need explicit decisions.
 
@@ -601,34 +601,56 @@ id UUID PK; support_ticket_id; platform_admin_grant_id; organization_id; scope; 
 
 # 4. Proposed enum catalogue
 
-Use PostgreSQL enums for small, stable, code-owned states. Use lookup tables for owner-managed taxonomies and permission catalogues.
+Use PostgreSQL enums for small, stable, code-owned values. Use lookup tables for owner-managed taxonomies and `VARCHAR` plus a reviewed allow-list for intentionally extensible or policy-pending values.
 
-Proposed states (persisted names and values must align exactly with STATE-MACHINES.md):
+Every enum below is a distinct PostgreSQL type. Persisted values must match the owning lifecycle or classification contract exactly. Where a workflow is decision-gated, the enum defines the vocabulary only; it does not approve the workflow or enable the feature.
+
+### Identity, actors, and access
 
 - `user_status`: `pending_verification`, `active`, `suspended`, `closure_pending`, `closed`.
+- `actor_type`: `user`, `organization_member`, `tenant`, `platform_admin`, `support_operator`, `system`, `provider`, `anonymous`. Actor context is attribution metadata, not an authorization grant.
 - `verification_purpose`: `registration`, `phone_change`, `email_change`, `recovery`, `tenant_link`, `invitation_acceptance`.
 - `verification_challenge_state`: `pending`, `verified`, `expired`, `locked`, `superseded`.
 - `delivery_status`: `queued`, `processing`, `sent`, `delivery_unknown`, `delivered`, `failed_retryable`, `failed_terminal`, `cancelled`. `sent` means provider acceptance; `delivered` requires provider delivery evidence.
 - `organization_status`: `provisioning`, `active`, `suspended`, `closure_pending`, `closed`.
 - `membership_status`: `active`, `suspended`, `revoked`. Invitation is a separate aggregate.
 - `invitation_status`: `pending`, `accepted`, `declined`, `expired`, `revoked`.
-- `record_status`: `active`, `archived`.
+- `assignment_status`: `active`, `revoked`. Reassignment creates a new assignment record; revocation is retained as history.
+- `ownership_transfer_status`: `requested`, `awaiting_new_owner_acceptance`, `approved`, `completed`, `rejected`, `cancelled`, `expired`.
+- `record_status`: `active`, `archived`. Reused only for simple record availability/archive lifecycle, including chart-of-accounts records; it is not a substitute for a domain workflow.
+
+### Inventory, marketplace, and media
+
 - `property_type`: `apartment_building`, `independent_house`, `gated_community`, `commercial`, `mixed_use`, `other`.
 - `rental_unit_type`: `apartment`, `room`, `independent_house`, `studio`, `shop`, `office`, `other`.
+- `area_unit`: `square_feet`, `square_metre`, `square_yard`.
+- `furnishing_status`: `unfurnished`, `semi_furnished`, `fully_furnished`.
 - `operational_availability`: `available`, `reserved`, `maintenance`, `unavailable`; `reserved` is gated by the approved hold/reservation model.
 - `listing_status`: `draft`, `published`, `paused`, `unpublished`, `expired`, `archived`.
+- `media_publication_state`: `private`, `pending_review`, `published`, `unpublished`, `rejected`. `published` requires an approved public derivative and a valid published-listing relationship.
 - `application_status`: `submitted`, `under_review`, `more_information_requested`, `approved`, `rejected`, `withdrawn`, `expired`, `converted`.
 - `viewing_status`: `requested`, `proposed`, `confirmed`, `completed`, `cancelled`, `declined`, `no_show`, `expired`.
+- `moderation_case_status`: `submitted`, `under_review`, `actioned`, `dismissed`, `appealed`, `resolved`.
+- `moderation_action_type`: `warning`, `temporary_hold`, `pause_listing`, `hide_listing`, `remove_listing`. Account or organization suspension uses its own governed lifecycle, not this listing-action enum.
+- `moderation_action_status`: `scheduled`, `active`, `expired`, `revoked`.
+
+### Tenant, tenancy, and agreements
+
 - `tenant_verification_status`: `unverified`, `pending`, `verified`, `rejected`, `expired`.
 - `tenant_profile_status`: `draft`, `active`, `restricted`, `archived`.
+- `document_verification_status`: `pending`, `verified`, `rejected`, `expired`. This records a document-review outcome; it does not prove identity or tenancy eligibility by itself.
 - `tenancy_status`: `draft`, `pending_approval`, `active`, `notice_period`, `suspended` (only if approved), `ended`, `rejected`, `cancelled`.
 - `agreement_status`: `draft`, `active`, `terminated`, `voided` (agreement aggregate).
 - `agreement_version_status`: `draft`, `pending_signature`, `partially_signed`, `executed`, `superseded`, `voided`.
 - `signature_status`: `pending`, `signed`, `declined`, `expired`, `revoked`.
+
+### Billing, collections, and accounting
+
 - `rent_schedule_status`: `draft`, `scheduled`, `active`, `superseded`, `ended`, `cancelled`.
-- `billing_frequency`: monthly initially; expand only after product decision.
-- `invoice_type`: `rent`, `utility`, `maintenance_charge`, `fee`, `credit_note`, `other`; tax/legal review required.
+- `billing_frequency`: `monthly` for the initial specification. Add another persisted value only after the billing policy and schedule-generation tests are approved.
+- `invoice_type`: `rent`, `utility`, `maintenance_charge`, `fee`, `credit_note`, `other`; tax/legal review required before a type is used for a tax document.
 - `invoice_document_status`: `draft`, `issued`, `voided`, `credited`.
+- `credit_note_status`: `draft`, `issued`, `voided`. An issued credit note is an immutable document; voiding is permitted only under the approved accounting/legal procedure.
 - `allocation_status`: `active`, `reversed`.
 - `payment_channel`: `online_gateway`, `offline_manual`.
 - `payment_attempt_status`: `created`, `order_requested`, `order_created`, `provider_order_outcome_unknown`, `checkout_pending`, `payment_outcome_unknown`, `awaiting_reconciliation`, `review_required`, `succeeded`, `failed`, `cancelled`, `expired`.
@@ -637,14 +659,17 @@ Proposed states (persisted names and values must align exactly with STATE-MACHIN
 - `payment_status`: `pending_confirmation` (only if offline Option A is selected), `confirmed`, `reversed`, `disputed`.
 - `offline_confirmation_status`: `pending_confirmation`, `confirmed`, `rejected`, `reversed` (only if separate confirmation aggregate is selected).
 - `refund_status`: `requested`, `pending_approval`, `provider_submission_pending`, `submitted`, `outcome_unknown`, `succeeded`, `failed`, `rejected`, `review_required`.
-- `webhook_processing_status`: `received`, `signature_verified`, `processing`, `processed`, `retry_wait`, `failed_terminal`, `ignored`.
-- `inbox_processing_status`: `received`, `processing`, `processed`, `retry_wait`, `dead_letter`.
-- `reconciliation_batch_status`: `created`, `importing`, `reconciling`, `review_required`, `closed`, `failed`.
-- `reconciliation_match_status`: `unmatched`, `matched`, `exception`, `resolved`, `ignored`.
+- `settlement_status`: `pending`, `partially_settled`, `settled`, `settlement_exception`. Direct/offline collections have no gateway settlement row; any `not_applicable` display is derived and is not a persisted settlement value.
 - `deposit_status`: `expected`, `partially_received`, `held`, `settlement_pending`, `partially_refunded`, `refunded`, `partially_deducted`, `closed`, `disputed`.
 - `deposit_transaction_type`: `receipt`, `deduction`, `refund`, `adjustment`, `reversal`.
 - `account_type`: `asset`, `liability`, `equity`, `income`, `expense`.
+- `debit_or_credit`: `debit`, `credit`.
 - `ledger_transaction_status`: `draft`, `posted`, `reversed`.
+- `adjustment_status`: `requested`, `pending_approval`, `approved`, `rejected`, `posted`, `cancelled`.
+- `financial_period_status`: `open`, `closed`. Reopening a period returns its status to `open` and records the reopening actor/reason in immutable audit history.
+
+### Operations, platform catalogue, and infrastructure
+
 - `expense_status`: `draft`, `submitted`, `approved`, `rejected`, `paid`, `voided`, `reversed`.
 - `maintenance_priority`: `low`, `normal`, `high`, `urgent`.
 - `maintenance_status`: `open`, `assigned`, `in_progress`, `blocked`, `resolved`, `closed`, `reopened`, `cancelled`.
@@ -652,10 +677,21 @@ Proposed states (persisted names and values must align exactly with STATE-MACHIN
 - `notification_channel`: `in_app`, `email`, `sms`, `push_later`.
 - `job_status`: `queued`, `scheduled`, `running`, `succeeded`, `retry_wait`, `dead_letter`, `cancelled`.
 - `subscription_status`: `trialing`, `active`, `past_due`, `grace_period`, `suspended`, `cancel_at_period_end`, `cancelled`, `expired`.
+- `plan_status`: `draft`, `in_review`, `published`, `retired`, `archived`.
 - `support_ticket_status`: `open`, `triaged`, `in_progress`, `waiting_for_user`, `resolved`, `closed`, `reopened`.
 - `idempotency_status`: `processing`, `completed`, `failed_retryable`, `failed_terminal`.
+- `webhook_processing_status`: `received`, `signature_verified`, `processing`, `processed`, `retry_wait`, `failed_terminal`, `ignored`.
+- `inbox_processing_status`: `received`, `processing`, `processed`, `retry_wait`, `dead_letter`.
+- `reconciliation_batch_status`: `created`, `importing`, `reconciling`, `review_required`, `closed`, `failed`.
+- `reconciliation_match_status`: `unmatched`, `matched`, `exception`, `resolved`, `ignored`.
 
-Do not use enums for amenities, expense categories, custom tags, or admin-managed document categories.
+The following fields intentionally are **not** PostgreSQL enums in this specification:
+- `signer_type VARCHAR(60)`: agreement-template party role; Legal/Product must approve the allowed role keys and required signer set.
+- `proration_method VARCHAR(40)`: billing-policy key; remains unset/NULL or a reviewed value until the proration decision is approved.
+- `adjustment_type VARCHAR(60)`, `agreement_type VARCHAR(80)`, `document_type VARCHAR(80)`, `item_type VARCHAR(80)`, `source_type VARCHAR(60)`, `source_reference_type VARCHAR(80)`, `aggregate_type`, `event_type`, `resource_type`, `target_type`, provider keys, MIME types and notification type keys: extensible identifiers, not lifecycle enums.
+- Chart-of-accounts `accounts.status` uses `record_status`; there is no separate `account_status` enum.
+
+Do not use enums for amenities, expense categories, custom tags, or admin-managed document categories. Do not add an enum value merely because a UI label or provider status string exists; normalize external statuses at the adapter boundary.
 
 ---
 
@@ -1286,6 +1322,81 @@ The enum catalogue in Section 4 is the proposed persisted vocabulary. These sepa
 | Background job | `job_status` | Retry/lease/dead-letter state is operational, not business success |
 | Occupancy | Derived projection | From tenancy intervals/status and approved reserving states; never client-editable |
 | Operational availability | `operational_availability` | Independent from occupancy and listing publication |
+
+### Complete custom enum ownership and usage map
+
+Every enum type declared in Section 4 must be used only for the column/decision shown below. A type with no implemented table yet remains a target specification, not permission to create a parallel field. Lifecycle owners are canonical in `STATE-MACHINES.md`; classification/value owners are the named domain specification.
+
+| Enum type | Current/future column usage | Canonical owner |
+|---|---|---|
+| `user_status` | `users.status` | STATE-MACHINES §3.1 |
+| `actor_type` | transition-history actor attribution | AUDIT-LOGGING §4.3; STATE-MACHINES history contracts |
+| `verification_purpose` | phone/email verification challenge purpose | STATE-MACHINES §3.2; BUSINESS-RULES §31.2 |
+| `verification_challenge_state` | verification challenge state | STATE-MACHINES §3.2 |
+| `delivery_status` | challenge and notification delivery | STATE-MACHINES §8.3 |
+| `organization_status` | `organizations.status` | STATE-MACHINES §4.1 |
+| `membership_status` | `organization_members.status` | STATE-MACHINES §4.2 |
+| `invitation_status` | organization and tenant invitations | STATE-MACHINES §4.3 |
+| `assignment_status` | `property_assignments.status` | STATE-MACHINES §4.6 |
+| `ownership_transfer_status` | `ownership_transfers.status` | STATE-MACHINES §4.4 |
+| `record_status` | simple active/archive lifecycle (properties, buildings, floors, categories, chart accounts) | STATE-MACHINES §5.1 and domain-specific archive guards |
+| `property_type` | `properties.property_type` | PRD §8.4; inventory value catalogue |
+| `rental_unit_type` | `rental_units.unit_type` | PRD §8.4; inventory value catalogue |
+| `area_unit` | `rental_units.area_unit` | PRD §8.4; measurement display contract |
+| `furnishing_status` | `rental_units.furnishing_status` | PRD §8.4; inventory value catalogue |
+| `operational_availability` | rental-unit operational availability | STATE-MACHINES §5.1 |
+| `listing_status` | `listings.status` | STATE-MACHINES §5.2 |
+| `media_publication_state` | `listing_media.publication_state` | STATE-MACHINES §5.7; FILE-STORAGE public derivative rules |
+| `application_status` | `rental_applications.status` | STATE-MACHINES §5.3 |
+| `viewing_status` | `property_viewings.status` | STATE-MACHINES §5.4 |
+| `moderation_case_status` | `listing_reports.status` | STATE-MACHINES §5.5 |
+| `moderation_action_type` | `moderation_actions.action` | ADMIN-GOVERNANCE §9; STATE-MACHINES §5.6 |
+| `moderation_action_status` | `moderation_actions.status` | STATE-MACHINES §5.6 |
+| `tenant_verification_status` | `tenant_profiles.verification_status` | STATE-MACHINES §6.1 |
+| `tenant_profile_status` | `tenant_profiles.status` | STATE-MACHINES §6.1 |
+| `document_verification_status` | `tenant_documents.verification_status` | STATE-MACHINES §6.4; FILE-STORAGE |
+| `tenancy_status` | `tenancies.status` and status history | STATE-MACHINES §6.2 |
+| `agreement_status` | agreement aggregate | STATE-MACHINES §6.3 |
+| `agreement_version_status` | immutable agreement version | STATE-MACHINES §6.3 |
+| `signature_status` | individual agreement signer status | STATE-MACHINES §6.3 |
+| `rent_schedule_status` | `rent_schedules.status` | STATE-MACHINES §7.1 |
+| `billing_frequency` | rent schedule frequency | FINANCIAL-DOMAIN §6; BUSINESS-RULES §12 |
+| `invoice_type` | rent invoice/credit document type | FINANCIAL-DOMAIN §7 |
+| `invoice_document_status` | immutable invoice document lifecycle | STATE-MACHINES §7.2 |
+| `credit_note_status` | credit-note document lifecycle | STATE-MACHINES §7.10; FINANCIAL-DOMAIN §7.4 |
+| `allocation_status` | payment-to-invoice allocation | FINANCIAL-DOMAIN §12 |
+| `payment_channel` | payment attempt channel | FINANCIAL-DOMAIN §9–10 |
+| `payment_attempt_status` | online payment attempt | STATE-MACHINES §7.3 |
+| `payment_method` | collection method classification | FINANCIAL-DOMAIN §9–11 |
+| `payment_source` | collection source classification | FINANCIAL-DOMAIN §9–11 |
+| `payment_status` | confirmed collection record | STATE-MACHINES §7.4 |
+| `offline_confirmation_status` | optional separate offline confirmation aggregate (decision-gated) | STATE-MACHINES §7.5 |
+| `refund_status` | refund operation | STATE-MACHINES §7.6 |
+| `settlement_status` | gateway settlement record | STATE-MACHINES §7.4 |
+| `deposit_status` | security-deposit position projection | STATE-MACHINES §7.7 |
+| `deposit_transaction_type` | append-only deposit movement | STATE-MACHINES §7.7 |
+| `account_type` | chart-of-accounts classification | FINANCIAL-DOMAIN §16.5 |
+| `debit_or_credit` | ledger-entry side | FINANCIAL-DOMAIN §16.3 |
+| `ledger_transaction_status` | journal lifecycle | STATE-MACHINES §7.8 |
+| `adjustment_status` | financial adjustment request/posting | STATE-MACHINES §7.9; FINANCIAL-DOMAIN §7.4 |
+| `financial_period_status` | optional accounting period control | STATE-MACHINES §7.11; FINANCIAL-DOMAIN period-close policy |
+| `expense_status` | `expenses.status` | STATE-MACHINES §8.1 |
+| `maintenance_priority` | maintenance priority classification | STATE-MACHINES §8.2 |
+| `maintenance_status` | maintenance request lifecycle | STATE-MACHINES §8.2 |
+| `comment_visibility` | maintenance comment disclosure | STATE-MACHINES §8.2; tenant/staff authorization |
+| `notification_channel` | notification delivery channel | NOTIFICATIONS |
+| `job_status` | durable background job lifecycle | STATE-MACHINES §8.4; BACKGROUND-JOBS |
+| `subscription_status` | organization subscription lifecycle | STATE-MACHINES §8.5; SAAS-SUBSCRIPTIONS |
+| `plan_status` | immutable SaaS plan catalogue lifecycle | STATE-MACHINES §8.7; SAAS-SUBSCRIPTIONS §6.2 |
+| `support_ticket_status` | platform support case lifecycle | STATE-MACHINES §8.6 |
+| `idempotency_status` | API command idempotency record | API-BUSINESS-LOGIC §5; WEBHOOKS-AND-IDEMPOTENCY |
+| `webhook_processing_status` | provider webhook inbox processing | PAYMENT-FLOWS §6; WEBHOOKS-AND-IDEMPOTENCY |
+| `inbox_processing_status` | generic durable inbox processing | BACKGROUND-JOBS; WEBHOOKS-AND-IDEMPOTENCY |
+| `reconciliation_batch_status` | provider/bank import batch | FINANCIAL-DOMAIN; PAYMENT-OPERATIONS-AND-FINANCE-RUNBOOK |
+| `reconciliation_match_status` | settlement/reconciliation line match | FINANCIAL-DOMAIN; PAYMENT-OPERATIONS-AND-FINANCE-RUNBOOK |
+
+`account_status`, `signer_type` and `proration_method` are deliberately not enum types: the first reuses `record_status`, and the latter two remain controlled string keys until their policy catalogues are approved. Dynamic labels, provider raw values and UI copy must never be added as enum values without a reviewed migration.
+
 
 Do not add `partially_paid` or `overdue` to the immutable invoice document enum. Do not equate payment-attempt `succeeded` with gateway settlement `settled`. Provider capture and bank settlement are separate facts.
 
