@@ -690,6 +690,7 @@ Exact permissions and routes live in \`API-ROUTES.md\` and \`ROLE-PERMISSIONS-MA
 | Applicant actions | Public or authenticated according to the approved flow | Listing eligibility and applicant ownership |
 | Organization workspace | Authenticated user | Active organization membership, permission and property assignment |
 | Tenant self-service | Authenticated linked tenant | Own tenant profile and permitted current/historical tenancy |
+| Customer support self-service | Authenticated user | Requester-owned support case; customer-visible messages only; no platform grant |
 | Platform governance | Authenticated platform operator | Specific platform grant, approval/case scope and audit controls |
 | Provider webhook | No user session | Valid provider signature, event identity and replay controls |
 | Internal operational route | Private service identity/network policy | Narrow service capability |
@@ -1480,6 +1481,10 @@ Do not return \`TENANT_ID_MISMATCH\` or \`OTHER_TENANT_RESOURCE\` publicly when 
 
 - Platform routes require a current platform grant and exact platform permission.
 - Platform Super Admin status does not automatically authorize browsing owner rent ledgers or tenant identity documents.
+- Customer `/me/support-cases` access is authorized by exact requester ownership (`case.requester_user_id === actor.userId`); a case ID is only a selector and unrelated/missing cases use the same concealed `404 RESOURCE_NOT_FOUND` response.
+- Customer case/message DTOs include only customer-visible messages and approved public case fields. Internal notes, staff-only evidence, queue routing, agent private metadata, access-grant details and internal statutory review fields are excluded at query/projection level.
+- Customer replies are separate from internal notes and require the customer-reply command; clients cannot submit `visibility`, `senderId`, `requesterUserId`, priority, queue, assignee, internal classification or arbitrary status.
+- Customer reopen is permitted only from `resolved` and only under the approved reopen policy; customers cannot reopen `closed` cases or choose a target status.
 - Support Agent access to a customer resource requires active ticket assignment plus a separate approved support grant for that case/resource/action.
 - An expired or revoked support grant denies the next access request. Return 403 when disclosure is safe; otherwise concealed 404.
 - Never expose whether a support grant exists, its approver, expiry policy or privileged escalation path to an ordinary customer.
@@ -1582,6 +1587,12 @@ The global transport client must not automatically retry arbitrary mutations, tr
 | Tenant A requests tenant B invoice | 404 / RESOURCE_NOT_FOUND | No amount, name, tenancy or existence clue |
 | Applicant requests another application | Concealed 404 | No applicant details/internal notes |
 | Unassigned property manager | 404 or 403 per declared route policy | No descendant resource leak |
+| Customer requests own support case | 200 | Requester-owned projection only; no internal notes/queue metadata |
+| Customer requests another user's support case | 404 / RESOURCE_NOT_FOUND | Same response as absent case; no existence disclosure |
+| Customer creates support case with forged requester ID/priority/status | 400 / VALIDATION_ERROR | Server derives requester and workflow fields; no case created with forged authority |
+| Customer posts a message with `visibility=internal` or forged sender | 400 / VALIDATION_ERROR | Customer message remains customer-visible; actor derived from session |
+| Customer reads internal note through message endpoint | Not returned | Query/projection excludes internal messages, not merely UI-hidden |
+| Customer reopens a closed case | 409 / RESOURCE_CONFLICT | No state change; customer cannot reopen terminal case |
 | Expired support grant | 403 or concealed 404 per route policy | No customer record; access audited |
 | Super Admin without resource-purpose grant reads owner private document | Denied | Platform role does not bypass document relationship policy |
 | Missing step-up | 403 / STEP_UP_REQUIRED | Protected command did not execute |
