@@ -212,23 +212,25 @@ The canonical schema had only a compact `support_tickets` row and conditional `s
 
 **Current disposition:** The design is documented and reconciled across canonical documents. AUD-004 remains partially open until decisions, actual schema/migration, backfill, automated tests and release evidence exist. No runtime support persistence or attachment capability is claimed.
 
-### AUD-005 — Consumer grievance deadlines require an effective-dated operational control
+### AUD-005 — Consumer and intermediary grievance deadlines require separate effective-dated controls
 
 <badge color="warning">P1 — design documented; legal applicability and implementation remain open</badge>
 
 **Sources reconciled**
 
-- `STATUTORY-GRIEVANCE-AND-REGULATORY-DEADLINE-CONTROLS.md` — new 25-section statutory operations specification.
+- `STATUTORY-GRIEVANCE-AND-REGULATORY-DEADLINE-CONTROLS.md` — statutory operations specification covering Consumer E-Commerce entity/seller obligations, IT Intermediary Rules clocks and the 2027 commencement.
 - `LEGAL-AND-COMPLIANCE-CHECKLIST.md` §10.3 and §33 — current/future-effective legal basis, applicability and official Gazette register.
-- `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` §23.2 — conditional clock, receipt, officer and evidence rules.
-- `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md` §§15–16 — proposed receipt, applicability, snapshot, acknowledgement, redressal and clock-event fields.
+- `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` §§23.2–23.3 — conditional Consumer E-Commerce and IT Intermediary operating procedures.
+- `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md` §§15–16 — proposed obligation records and separate statutory clock instances/events.
 - `DATABASE-SCHEMA.md` §12.12 — expanded conditional statutory register and event requirements.
-- `PRODUCTION-READINESS-CHECKLIST.md` §24.1 — conditional release gate.
+- `PRODUCTION-READINESS-CHECKLIST.md` §§24.1–24.2 — conditional Consumer E-Commerce and intermediary release gates.
 - `README.md` — document index.
 
 **Legal baseline and commencement**
 
-The 2020 Consumer Protection (E-Commerce) Rules, G.S.R. 462(E), provide a grievance-officer mechanism and, for covered entities, acknowledgement within 48 hours and redressal within one month from receipt. Applicability to Nestora's actual legal entity, marketplace/rental role, suppliers and complaints remains for qualified Indian counsel.
+The 2020 Consumer Protection (E-Commerce) Rules, G.S.R. 462(E), provide separate 48-hour acknowledgement/one-month redressal duties for covered e-commerce entities (Rule 4(4)–(5)) and covered marketplace sellers (Rule 6(4)(b)). Applicability to Nestora's legal entity, rental/marketplace role, supplier categories and complaints remains for qualified Indian counsel.
+
+The consolidated IT Intermediary Rules, updated 10 February 2026, provide a separate conditional Rule 3(2)(a)(i) 24-hour acknowledgement/seven-day resolution process, a narrow 36-hour content-removal subset, and a two-hour remove/disable-access action for the specified Rule 3(2)(b) individual-content complaints. G.S.R. 120(E) brought the relevant 2026 amendments into force on 20 February 2026. Whether any Nestora entity/service is an intermediary, and the exact content-category eligibility, remain for qualified Indian counsel.
 
 The 2026 Amendment, G.S.R. 789(E), dated 9 September 2026, commences **1 January 2027**. From that date, amended Rule 4(5) additionally requires a copy of the complaint as recorded by the grievance officer; amended Rule 4(7) makes National Consumer Helpline convergence partnership mandatory for covered e-commerce entities. The original best-efforts NCH wording remains the baseline through 31 December 2026, subject to any further amendment.
 
@@ -236,8 +238,8 @@ The 2026 Amendment, G.S.R. 789(E), dated 9 September 2026, commences **1 January
 
 1. Added a legal entity/activity/supplier/consumer/channel-scoped applicability decision; `under_review` is not silently treated as not applicable.
 2. Separated source receipt, authoritative entity receipt and system ingestion; assignment or delayed entry cannot reset receipt.
-3. Defined 48-hour and one-calendar-month policy representation with counsel-approved timezone, boundary, receipt and transitional rules; no conversion of a month to 30 days.
-4. Separated statutory clocks from internal support SLAs, payment-provider deadlines and generic ticket lifecycle.
+3. Defined independent clock policy representation: Consumer E-Commerce 48-hour/one-calendar-month entity and seller clocks, and conditional IT Intermediary 24-hour/seven-day, specified 36-hour and specified two-hour action tracks; no regime or internal SLA may substitute for another.
+4. Separated statutory clocks from internal support SLAs, payment-provider deadlines and generic ticket lifecycle; added independent officer and receipt identity for e-commerce entity, marketplace seller and intermediary duties.
 5. Defined grievance officer appointment/deputy, acknowledgement evidence, immutable original complaint and separate officer-recorded copy for the amended period.
 6. Defined redressal evidence, supplier investigation, NCH convergence, public disclosures, breach monitoring, permissions and privacy/retention controls.
 7. Added effective-date, clock-boundary, failed-delivery, authorization, no-pause, idempotency and restore test requirements.
@@ -248,13 +250,14 @@ The 2026 Amendment, G.S.R. 789(E), dated 9 September 2026, commences **1 January
 - Dated counsel opinion for each covered Nestora legal entity, service/activity, supplier category, consumer class and intake channel.
 - Formal officer/deputy appointment, public disclosure, staffing and continuity coverage.
 - Counsel approval of exact receipt trigger, one-calendar-month calculation boundary/timezone, transitional cases and definition/evidence of redressal.
-- Confirmed NCH partner/convergence onboarding and seller-side responsibility where required.
-- Implement schema/migrations, routes/permissions, officer commands, effective-dated clock worker, notifications, reports and runbooks.
-- Complete boundary, authorization, evidence, failure, retention and restore tests; rehearse 1 January 2027 cutover.
+- Confirmed NCH partner/convergence onboarding and separate seller-side Rule 6(4)(b) officer/deadline responsibility where required.
+- Counsel decision on intermediary classification, Rule 3(2)(a) applicability, 36-hour exclusions, Rule 3(2)(b) two-hour categories and monitored urgent-intake coverage.
+- Implement schema/migrations, independent statutory clock instances, routes/permissions, officer commands, effective-dated clock worker, notifications, reports and runbooks for each approved obligation.
+- Complete regime-specific boundary, eligibility/exclusion, authorization, urgent-action, evidence, failure, retention and restore tests; rehearse 1 January 2027 Consumer E-Commerce cutover.
 
 **Accountable owners:** Qualified Indian counsel / Legal; designated Grievance Officer; Support Operations; Backend / Database; Privacy / Security; Product / Marketplace.
 
-**Current disposition:** AUD-005 is partially remediated at the specification and cross-document level. It remains open until counsel signs applicability and the operational/technical controls are implemented and evidenced. No Nestora legal coverage, officer appointment, NCH partnership, production monitoring or compliance is claimed.
+**Current disposition:** AUD-005 is partially remediated at the specification and cross-document level, now covering separate e-commerce entity, seller and potential intermediary processes. It remains open until counsel signs scoped applicability/content decisions and the corresponding officer, operational and technical controls are implemented and evidenced. No Nestora legal coverage, officer appointment, NCH partnership, IT Rules intermediary status, production monitoring or compliance is claimed.
 
 ### AUD-006 — Offline payment persistence alternatives
 
