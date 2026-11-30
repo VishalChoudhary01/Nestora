@@ -928,8 +928,12 @@ Subscription plan, entitlement, billing-period, payment, refund, scheduled plan-
 
 Suggested states: `open`, `triaged`, `in_progress`, `waiting_for_user`, `resolved`, `closed`, `reopened`.
 
-- Only assigned support roles access ticket contents.
+- Only assigned support roles access staff ticket contents; requester access is a separate customer self-service projection limited to the authenticated requester and customer-visible messages.
 - Customer data access requires purpose and scope.
+- Customer creation starts in `open`; customer replies may move `waiting_for_user` to `triaged` or the approved active handling state, but never directly assign, resolve or close a case.
+- Support-agent resolution uses a separate command and records outcome; customer reopen is allowed only from `resolved` within the approved reopen policy.
+- `closed` is terminal for customer commands. A privileged correction/reopen, if ever allowed, is a separately authorized audited staff command.
+- Customer messages and internal notes are distinct visibility classes; the API must not serialize internal notes to requester DTOs.
 - Waiting for user may resume when a response arrives.
 - Resolved can be reopened within policy.
 - Closure does not grant continued access to customer workspace.
