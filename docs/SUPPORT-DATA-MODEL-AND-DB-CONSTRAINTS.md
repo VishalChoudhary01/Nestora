@@ -375,6 +375,22 @@ A case may have multiple grievance records only when separate applicable regimes
 
 **Critical separation:** statutory deadline columns are calculated from counsel-approved law/policy and receipt evidence. They are never copied from internal SLA targets. No generic `paused_at`, `snoozed_until` or support-queue pause may stop a statutory clock.
 
+### 15.1 Additional statutory register fields and effective-date evidence
+
+The conditional register must additionally support, where approved:
+- `service_scope_key`, `supplier_role_key`, `consumer_scope_key` and counsel-defined applicability scope;
+- `source_channel_key`, `external_reference`, `source_received_at`, `received_at`, `ingested_at`, `recorded_by_officer_at`, `source_timezone`, `receipt_basis_key` and receipt evidence reference;
+- `legal_decision_version`, `instrument_effective_from`, `instrument_effective_to`, `policy_version`, `deadline_boundary_rule` and `calculation_code_version`;
+- `acknowledgement_policy_key`, `acknowledgement_due_at`, `acknowledged_at`, dispatch/delivery evidence;
+- `original_complaint_snapshot_ref` and hash; separate `officer_recorded_complaint_snapshot_ref`, hash, version, author and timestamp;
+- `recorded_copy_due_at`, `recorded_copy_sent_at` and dispatch/delivery evidence for the amended Rule 4(5) period where applicable;
+- `redressal_due_at`, `response_sent_at`, `corrective_action_completed_at`, `redressed_at`, decision reference and evidence; and
+- formal officer appointment/deputy reference and appointment version.
+
+Keep source complaint and officer-recorded copy as immutable separate snapshots. A delayed ingest must not overwrite authoritative receipt. A policy amendment must not rewrite historical calculations. Legal approval is required for receipt semantics, one-calendar-month boundary/timezone, transitional cases and what constitutes redressal.
+
+The 2026 E-Commerce Amendment (G.S.R. 789(E), 9 September 2026) commences 1 January 2027. The additional recorded-complaint copy and mandatory NCH convergence requirements must be effective-dated; do not assert they are already operative on 30 November 2026.
+
 ## 16. `support_statutory_clock_events` — statutory clock evidence
 
 Proposed fields: `id`, `support_statutory_grievance_id`, `event_key`, `event_at`, `actor_user_id`, `legal_reason_reference`, `source_reference`, `policy_version`, `recorded_at`.
