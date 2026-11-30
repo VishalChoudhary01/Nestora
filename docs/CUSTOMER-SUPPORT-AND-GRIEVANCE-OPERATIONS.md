@@ -511,6 +511,12 @@ Where qualified counsel determines that a Nestora legal entity/service is an int
 
 The two-hour rule is an urgent removal/disablement action, not a general two-hour resolution period. The 36-hour rule is limited to its exact statutory subset. Neither replaces the 24-hour acknowledgement and seven-day resolution duties for an applicable intermediary grievance. Keep all IT Rules clocks separate from Consumer E-Commerce Rules Rule 4/Rule 6 clocks, internal support SLAs and generic moderation targets. Record the legal entity, officer, report/receipt basis, classification, included/excluded category, action, evidence, timestamp and outcome. Provide a monitored intake and escalation path that can meet the applicable statutory period; a product feature flag is not a reason to ignore a real-world complaint.
 
+Also keep three adjacent IT Rules controls distinct from these grievance clocks:
+
+- A qualifying court order or reasoned written intimation from an appropriately authorised Government/agency officer can trigger Rule 3(1)(d): remove/disable access as early as possible and no later than **three hours after actual knowledge**. Verify the authority, written instrument, statutory basis and exact information identifier before treating a report as this order type.
+- Rule 3(1)(g) requires preservation of information and associated records removed/disabled under the specified Rule 3(1)(d), voluntary Rule 3(1)(b) and Rule 3(2) circumstances for **180 days**, or longer where lawfully required. Preserve exact object versions and associated evidence; ordinary retention/deletion or account closure must not purge it early.
+- Rule 3A provides a Grievance Appellate Committee route. Track appeals, decisions and compliance reports separately from the original grievance. Obtain counsel advice on the filing trigger for an unresolved case without a Grievance Officer communication; the Committee's 30-calendar-day endeavour is not an extension of the intermediary's original deadline.
+
 G.S.R. 120(E) is dated 10 February 2026 and came into force on 20 February 2026. See `STATUTORY-GRIEVANCE-AND-REGULATORY-DEADLINE-CONTROLS.md` §2.4 and its official source links. No Nestora intermediary status or legal coverage is presumed by this operating procedure.
 
 ## 24. Account security and suspected compromise
