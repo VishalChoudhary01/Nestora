@@ -1,0 +1,366 @@
+# Nestora — Documentation Consistency and Implementation-Readiness Audit
+
+**Audit date:** 30 November 2026  
+**Repository:** `VishalChoudhary01/Nestora`  
+**Branch reviewed:** `docs/architecture-baseline`  
+**Audit type:** Cross-document specification review  
+**Status:** Findings recorded; remediation and owner decisions remain open unless explicitly marked otherwise
+
+> This is a review of documentation consistency and implementation readiness, not a code audit, legal opinion, security certification, schema validation, or production-readiness approval. No application code or infrastructure was changed. Findings refer to the documentation as it existed on the audit branch at the time of review.
+
+---
+
+## 1. Executive summary
+
+Nestora's documentation now has a substantial domain, security, finance, API, operations and product specification set. The central product and domain boundaries are generally consistent: payment attempts are not confirmed collections; settlement is separate from capture; refund and ledger correction are append-oriented; support access is distinct from organization membership; and platform/organization permissions remain separate.
+
+The audit found **six material implementation-readiness findings** and **one documentation-maintenance finding**:
+
+| ID | Severity | Area | Finding | Current disposition |
+|---|---|---|---|---|
+| AUD-001 | P1 — implementation blocker | Database types | The schema uses 10 status types plus one action type that are absent from the canonical enum catalogue | Open |
+| AUD-002 | P0 — live-payment hard stop | Legal / payments | The payment specifications require written Legal classification, but the production live-payment gate lists only Finance and Engineering sign-off | Open |
+| AUD-003 | P1 — feature-contract gap | Support API | PRD scope includes support requests/tickets, while the route inventory only defines platform-operator case operations | Open |
+| AUD-004 | P1 — persistence gap | Support data | The support runbook's required case history, messages, evidence, tasks and deadline data are not fully represented in the canonical schema | Open |
+| AUD-005 | P1 — legal-operations gate | Grievances | The legal checklist records a conditional 48-hour acknowledgement / one-month redressal rule, but the support runbook does not bind that rule to a versioned statutory clock | Open; applicability requires counsel |
+| AUD-006 | P1 — M7 decision blocker | Offline payments | The canonical storage choice between two offline-confirmation models remains unresolved across the schema/state/business rules | Open; explicitly approval-gated |
+| AUD-007 | P2 — documentation hygiene | Roadmap / README | A completed support document remains named as the next authoring task; duplicate progress entries and a duplicate README link remain | Partially remediated in audit update |
+
+**Positive control:** a literal permission-key comparison found **131 unique permission keys** referenced by `API-ROUTES.md` and **131 unique keys** in `ROLE-PERMISSIONS-MATRIX.md`, with no set differences. That check does not replace runtime authorization tests.
+
+**Readiness conclusion:** the specifications are a useful implementation baseline, but database generation and the affected support/payment capabilities should not proceed until their P0/P1 findings and associated decisions are closed with recorded evidence.
+
+## 2. Audit scope and method
+
+The review compared the following source-of-truth documents on the selected branch:
+
+- Product intent and delivery: `PRD.md`, `IMPLEMENTATION-ROADMAP.md`, `DOCUMENTATION-ROADMAP.md`.
+- Domain behavior: `BUSINESS-RULES.md`, `STATE-MACHINES.md`.
+- Persistence: `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`.
+- Application/API authorization: `API-ROUTES.md`, `ROLE-PERMISSIONS-MATRIX.md`, `API-BUSINESS-LOGIC.md`, `AUTHORIZATION.md`, `ADMIN-GOVERNANCE.md`.
+- Finance and payments: `FINANCIAL-DOMAIN.md`, `PAYMENT-FLOWS.md`, `PAYMENT-INTEGRATION.md`, `PAYMENT-OPERATIONS-AND-FINANCE-RUNBOOK.md`.
+- Security and operations: `SECURITY.md`, `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md`, `PRODUCTION-READINESS-CHECKLIST.md`, `TESTING.md`.
+- Legal issue register: `LEGAL-AND-COMPLIANCE-CHECKLIST.md`.
+- Navigation: `README.md`.
+
+Checks performed:
+
+1. Compared permission-key sets between API routes and the role/permission registry.
+2. Compared persisted payment, refund, maintenance and support statuses with the state-machine definitions.
+3. Searched schema field types against the schema's canonical enum catalogue.
+4. Compared the support feature scope with its schema and route contracts.
+5. Compared the live-payment activation gate with the payment/legal release requirements.
+6. Compared statutory grievance requirements with the support operating procedure.
+7. Reviewed open decisions and stale/duplicate authoring instructions.
+
+This audit did **not** run a TypeScript build, Prisma validation, SQL migration, application test suite, provider sandbox test, legal research opinion or deployment check. A documentation statement is not implementation evidence.
+
+## 3. Findings register
+
+### AUD-001 — Canonical enum catalogue omits types used by schema columns
+
+<badge color="danger">P1 — implementation blocker</badge>
+
+**Sources**
+
+- `DATABASE-SCHEMA.md` §4 — Proposed enum catalogue.
+- `DATABASE-SCHEMA.md` §§3.2–3.6 and §12 — typed table definitions and enum/state alignment.
+- `DATABASE-CONSTRAINTS.md` — persistence and migration verification requirements.
+
+**Evidence**
+
+The schema uses the following custom status types in column definitions, but they are not listed in §4's canonical enum catalogue:
+
+| Type referenced by a column | Example schema location |
+|---|---|
+| `account_status` | §12 platform/account tables |
+| `adjustment_status` | §12 financial adjustments |
+| `assignment_status` | §12 property assignments |
+| `credit_note_status` | §12 credit notes |
+| `financial_period_status` | §12 financial periods |
+| `moderation_action_status` | §12 moderation actions |
+| `moderation_case_status` | §12 moderation reports |
+| `ownership_transfer_status` | §12 ownership transfers |
+| `plan_status` | §12 subscription plans |
+| `settlement_status` | §12.8 gateway settlements |
+
+The schema also types a moderation action column as `moderation_action_type`, which is not defined in the Section 4 catalogue.
+
+The settlement omission has an additional cross-document consequence: `STATE-MACHINES.md` §7.4 describes the settlement lifecycle (`not_applicable`, `pending`, `partially_settled`, `settled`, `settlement_exception`), while `DATABASE-SCHEMA.md` §12.8 and its §12.12 matrix reference `settlement_status` without defining it in §4.
+
+**Why it matters**
+
+An ORM/schema implementation cannot safely infer the intended database type or allowed values from a column name. Different engineers may invent incompatible enum names or state sets. This undermines generated types, validation, migrations, constraints and state-machine parity.
+
+**Required remediation**
+
+1. Add every intentionally enum-backed type to the canonical catalogue with approved values and a link to its owning lifecycle.
+2. For any type that should instead be text plus a check constraint or a lookup table, change the column contract explicitly and document the enforcement model.
+3. Define the settlement state values in the canonical catalogue and align them with STATE-MACHINES §7.4 and the reconciliation model.
+4. Add an automated documentation/schema check that fails when a custom enum-typed column lacks a catalogue definition or the owning state machine.
+5. Do not generate Prisma models or migrations until the final type inventory is reviewed.
+
+**Accountable owners:** Backend / Database owner; domain owners for Finance, Platform Governance and Marketplace.  
+**Closure evidence:** approved type inventory, updated schema and state machine, migration review, generated-client validation and positive/negative persistence tests.
+
+### AUD-002 — Live-payment production gate does not explicitly require Legal sign-off
+
+<badge color="danger">P0 — hard stop for live merchant collection</badge>
+
+**Sources**
+
+- `PAYMENT-INTEGRATION.md` opening regulatory release gate.
+- `LEGAL-AND-COMPLIANCE-CHECKLIST.md` §15, especially §§15.1–15.3.
+- `PRODUCTION-READINESS-CHECKLIST.md` §12.3 — Live launch restriction.
+- `IMPLEMENTATION-ROADMAP.md` M7 and M10 exit evidence.
+
+**Evidence**
+
+The payment integration specification requires a written legal classification of Nestora's marketplace, merchant-of-record, payment-provider and fund-flow roles before rent, deposit or other merchant collection is enabled.
+
+The legal checklist identifies the RBI payment-aggregator / marketplace boundary as a release-critical classification and says that the actual entity and fund-flow model must be reviewed. It records that a payment aggregator business shall not carry out marketplace business.
+
+However, `PRODUCTION-READINESS-CHECKLIST.md` §12.3 states that live payment activation requires separate **Finance and Engineering** sign-off. It does not explicitly require Legal's written classification or identify the legal evidence that must be attached to the release record. The M7 minimum exit row in `IMPLEMENTATION-ROADMAP.md` also lists technical/payment evidence without naming the legal classification as a release artifact.
+
+**Why it matters**
+
+The specialist payment/legal documents impose a hard prerequisite, but the operational release checklist—the place where an operator decides whether to enable live payment credentials and traffic—does not make that prerequisite explicit. This creates a risk that an otherwise technically successful provider integration is enabled without the required business-model and legal review.
+
+**Required remediation**
+
+1. Add a mandatory Legal/qualified-counsel approval item to the live-payment production gate.
+2. Require a written, current analysis covering legal entity, merchant-of-record, marketplace role, provider role, actual funds flow, collection/settlement control, refunds and merchant onboarding.
+3. Attach the opinion/decision reference, owner, source date and validity/review trigger to the release evidence record.
+4. Add a server-side no-go/feature-enable dependency: live merchant collection remains disabled until Legal, Finance, Security and Engineering approvals are recorded.
+5. Make the M7/M10 roadmap acceptance criteria point to the same approval evidence; do not maintain a separate informal approval process.
+
+**Accountable owners:** Legal / qualified Indian counsel (classification); Finance (fund-flow/accounting); Product and Engineering (feature gate); Security (provider and operational controls).  
+**Closure evidence:** approved written classification, updated checklist and roadmap, and a test proving live collection cannot be enabled without the required approval state.
+
+**Boundary:** This is a documentation release-gate finding. It is not a conclusion that Nestora is acting as a payment aggregator or that a legal violation has occurred.
+
+### AUD-003 — Support API catalogue does not define the customer-facing case lifecycle
+
+<badge color="warning">P1 — feature-contract gap</badge>
+
+**Sources**
+
+- `PRD.md` §6.5 and §8.16.
+- `API-ROUTES.md` §16 — Platform administration routes.
+- `ROLE-PERMISSIONS-MATRIX.md` §6.7.
+- `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` §§8–18 and §35.
+
+**Evidence**
+
+The PRD describes support requests and support tickets as part of the platform surface. The route inventory currently defines these support operations:
+
+- list authorized platform support tickets;
+- read a support ticket;
+- assign a ticket;
+- request case-scoped support access;
+- revoke a support-access grant.
+
+It does not define the customer/public side of intake and case participation, such as public or authenticated case creation, customer-visible case status, customer reply/attachment, secure evidence submission, or a customer-safe resolution/appeal interaction.
+
+The support runbook §35 correctly calls such additions potential API work requiring explicit route and permission review. They are not yet canonical route contracts.
+
+**Why it matters**
+
+The platform operator endpoints do not by themselves provide an end-to-end customer support experience. Frontend and backend implementation could invent different route families, permission keys, participant rules or public-intake abuse controls.
+
+**Required remediation**
+
+1. Decide which channels launch: authenticated intake, public contact intake, email ingestion, phone/callback and/or marketplace report.
+2. Define customer-facing and public-intake route contracts only for approved channels.
+3. Specify requester/participant visibility, internal-note separation, message and attachment rules, status/reopen behavior, rate limits, enumeration protection and idempotency.
+4. Add exact command-specific permission keys and reconcile route-to-role parity.
+5. Map each route to an application use case, state transition, audit event and test.
+6. Keep statutory grievance filing and provider disputes as linked specialist records where separate lifecycles are required.
+
+**Accountable owners:** Product / Support Operations; Backend API; Security / Authorization; Legal for public notices and statutory intake.  
+**Closure evidence:** approved route inventory, permission registry update, DTO contract, use-case mapping and negative authorization/abuse tests.
+
+### AUD-004 — Support persistence model is smaller than the operating contract
+
+<badge color="warning">P1 — persistence gap</badge>
+
+**Sources**
+
+- `DATABASE-SCHEMA.md` support tables in §§3 and 12.
+- `STATE-MACHINES.md` §8.6 — Support ticket lifecycle.
+- `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` §§9, 15–16, 25–28, 34 and 38.
+
+**Evidence**
+
+The canonical schema currently describes a compact `support_tickets` record containing requester, optional organization, category, priority, status, subject, description, assignee and timestamps, plus a conditional `support_access_grants` record.
+
+The support runbook requires additional durable facts: requester/participant relationships, customer-visible messages, internal notes, append-only case events, assignment/handoff history, tasks and next actions, evidence and attachment references, SLA policy instances, statutory-grievance classification/clock evidence, linked specialist records, and retention/legal-hold relationships.
+
+The runbook proposes logical record types for these concerns, but those requirements have not yet been reconciled into the canonical schema and constraints.
+
+**Why it matters**
+
+A single mutable ticket row cannot by itself preserve the auditability, privacy boundaries, message history, handoff history, statutory timing and evidence lifecycle required by the operating contract. Relying on free-text fields or ad hoc JSON would make future reporting and retention difficult to verify.
+
+**Required remediation**
+
+1. Design the minimal durable support model, distinguishing immutable case events from mutable projections.
+2. Decide whether messages, internal notes, assignments, tasks, evidence, SLA instances and statutory registers use separate tables or a reviewed alternative.
+3. Add foreign-key and tenant/platform security-plane constraints for requester, organization, resource, linked record and support grant.
+4. Preserve original received time and statutory receipt evidence across assignment, reopen and merge.
+5. Add retention, legal-hold, export and deletion behavior for every support record and attachment.
+6. Reconcile the model with STATE-MACHINES §8.6 and ADMIN-GOVERNANCE §7 before migration generation.
+
+**Accountable owners:** Backend / Database; Support Product owner; Security / Privacy / Legal.  
+**Closure evidence:** approved ERD/schema addendum, constraints matrix, migration plan, retention mapping and case lifecycle integration tests.
+
+### AUD-005 — Consumer grievance deadlines are not operationally bound to the support clock model
+
+<badge color="warning">P1 — legal-operations gate</badge>
+
+**Sources**
+
+- `LEGAL-AND-COMPLIANCE-CHECKLIST.md` §10.3.
+- `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` §§16 and 23.
+- `DATABASE-SCHEMA.md` support ticket model and future support SLA records.
+
+**Evidence**
+
+The legal checklist states that the Consumer Protection (E-Commerce) Rules text specifies acknowledgement of consumer complaints within 48 hours and redressal within one month for covered entities, subject to counsel confirming current applicability to the Nestora entity and model.
+
+The support runbook §23 correctly says that statutory grievances require a counsel-approved classification and versioned deadline calendar. It also states that no numerical statutory response period is asserted in that runbook. The two documents therefore do not establish a contradictory universal deadline; they leave a material operational mapping unfinished.
+
+**Why it matters**
+
+A conditional legal obligation must become a trackable control when it applies. A generic internal support SLA, ticket-age report or customer-support acknowledgement cannot silently substitute for a statutory grievance clock.
+
+**Required remediation**
+
+1. Obtain current counsel approval on whether each Nestora legal entity/service is covered by the relevant e-commerce grievance requirements.
+2. If applicable, map the exact 48-hour acknowledgement and one-month redressal rule to a versioned statutory policy, with start event, calendar/timezone, evidence of acknowledgement and due-date escalation.
+3. Keep statutory clocks separate from internal service targets and provider deadlines.
+4. Ensure transfers, customer-waiting states and case closure cannot silently stop or reset the statutory clock.
+5. Add deadline-calculation boundary tests and a monitored escalation owner.
+
+**Accountable owners:** Legal / designated grievance owner; Support Operations; Product / Backend.  
+**Closure evidence:** dated applicability opinion, versioned deadline rule, public disclosure where required, stored receipt/response evidence and tests.
+
+**Boundary:** This finding does not independently interpret the Rules or declare Nestora covered. Applicability and current text require qualified Indian counsel.
+
+### AUD-006 — Offline payment persistence alternatives remain unselected
+
+<badge color="warning">P1 — M7 implementation blocker</badge>
+
+**Sources**
+
+- `BUSINESS-RULES.md` §31.11.
+- `STATE-MACHINES.md` §7.5.
+- `DATABASE-SCHEMA.md` §§4 and 12.8.
+- `PAYMENT-FLOWS.md` §7.3.
+- `IMPLEMENTATION-ROADMAP.md` M7 and decision index.
+
+**Evidence**
+
+The documents consistently describe two mutually exclusive storage designs:
+
+- **Option A:** create a `payments` row in `pending_confirmation` and associate an `offline_payment_confirmations` record; or
+- **Option B:** create a separate pending confirmation intent, then create the confirmed `payments` collection only after approval.
+
+The schema catalogue conditionally lists both `payment_status.pending_confirmation` and `offline_confirmation_status`, and the schema describes the confirmation table conditionally. Business Rules explicitly says to select exactly one mapping before Prisma generation. The State Machine likewise says not to maintain two independently mutable pending/confirmed states.
+
+**Why it matters**
+
+This is not a contradiction: the documents correctly preserve an open decision. It is, however, a hard implementation dependency. Generating tables, enum values, API payloads or UI flows before selecting one could create two competing sources of truth.
+
+**Required remediation**
+
+1. Product and Finance choose Option A or B and define which roles may record, confirm, reject and reverse offline receipts.
+2. Approve maker-checker thresholds, accepted evidence, cash/UPI/bank verification and receipt semantics.
+3. Record the choice in an ADR/decision record with rationale and migration consequences.
+4. Update schema, enum catalogue, state machine, constraints, API routes/use cases and payment tests to show only the selected model.
+5. Add concurrency and negative tests proving pending/unverified entries cannot allocate, settle invoices or post confirmed collection journals.
+
+**Accountable owners:** Product / Finance, with Backend / Database and Security.  
+**Closure evidence:** accepted decision ID/ADR, synchronized specifications and two-connection integration tests.
+
+### AUD-007 — Documentation index contains stale and duplicated authoring history
+
+<badge color="info">P2 — documentation hygiene</badge>
+
+**Sources**
+
+- `DOCUMENTATION-ROADMAP.md` earlier “Next recommended authoring task” block and later support-runbook progress section.
+- `DOCUMENTATION-ROADMAP.md` repeated legal and mobile progress headings.
+- `README.md` Product and delivery list.
+
+**Evidence**
+
+- The roadmap still says the next task is to author `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md`, although that document is already present in the inventory and has a completed progress section later in the file.
+- The legal checklist progress and mobile architecture progress subsections appear twice.
+- The README contains two adjacent Git and branch protection entries pointing to the same document.
+
+**Why it matters**
+
+Stale “next task” pointers and duplicated progress entries can send future contributors or agents back to completed work and make the current backlog ambiguous.
+
+**Remediation**
+
+- Replace the stale recommendation with a clearly marked completed-history note.
+- Consolidate duplicated progress entries while preserving unique evidence.
+- Keep one README link per document.
+- Use one current “next action” section at the end of the roadmap; historical authoring notes should not also be presented as active recommendations.
+
+**Accountable owners:** Documentation maintainer / repository owner.  
+**Closure evidence:** one current next action, no duplicate headings or links, and an index inventory that matches repository files.
+
+## 4. Checks that passed or remain intentionally gated
+
+| Check | Result | Notes |
+|---|---|---|
+| API route permission keys vs role registry | **PASS** | 131 unique references on each side; no missing or extra keys in the document-level comparison |
+| Online payment-attempt state values | **PASS** | Schema catalogue, State Machines §7.3 and Financial Domain §10.1 use the same persisted vocabulary |
+| Refund state values | **PASS** | Schema catalogue and State Machines §7.6 align, including `outcome_unknown` and `review_required` |
+| Support ticket states | **PASS** | Schema `support_ticket_status` and State Machines §8.6 align |
+| Payment attempt vs confirmed payment vs settlement | **PASS** | Distinct concepts are consistently reinforced; settlement's missing enum type is separately reported as AUD-001 |
+| Offline confirmation storage model | **DECISION OPEN** | Option A/B are consistently described as mutually exclusive; no choice has been approved |
+| Tenancy date interval/occupancy blocking states | **DECISION OPEN** | Business Rules and Database Constraints label interval/predicate examples as approval-gated; illustrative SQL must not be treated as approved |
+| RBI PA/marketplace classification | **LEGAL GATE OPEN** | Legal/Payment Integration documents identify the issue; the operational live-payment checklist needs explicit Legal sign-off (AUD-002) |
+
+The passing results are document-level checks. They are not evidence that the permission engine, state transitions, PostgreSQL constraints or provider workflows exist in code.
+
+## 5. Prioritized remediation sequence
+
+Recommended order:
+
+1. **Close AUD-002 before any live rent, deposit or merchant collection.** Add Legal approval to the production activation gate and require written classification evidence.
+2. **Close AUD-001 before database/Prisma generation.** Produce the complete custom type inventory and align enums with state machines.
+3. **Resolve AUD-006 before M7 persistence/API implementation.** Choose one offline confirmation model and propagate it to every source-of-truth document.
+4. **Close AUD-003 and AUD-004 before enabling the support feature.** Approve customer-facing routes, permission keys and durable case/evidence persistence.
+5. **Close AUD-005 before enabling a covered e-commerce/consumer workflow.** Obtain counsel's applicability decision and encode the statutory clock only where it applies.
+6. Clean remaining roadmap/index duplication under AUD-007.
+
+Do not resolve a finding by adding a note to only one document. Changes affecting state, schema, permissions or release gates must update the owning source-of-truth documents together and add regression tests.
+
+## 6. Ownership and status register
+
+| Finding | Primary owner | Dependency | Status |
+|---|---|---|---|
+| AUD-001 | Backend / Database | Domain state owners | OPEN |
+| AUD-002 | Legal / Finance / Product / Engineering | Written fund-flow and entity classification | OPEN — live-payment hard stop |
+| AUD-003 | Product / Backend API / Security | Approved channels and requester model | OPEN |
+| AUD-004 | Backend / Database / Privacy | Approved case/event/evidence model | OPEN |
+| AUD-005 | Legal / Grievance owner / Support | Current applicability and statutory calendar | OPEN |
+| AUD-006 | Product / Finance / Backend | Offline evidence and maker-checker policy | OPEN — M7 blocker |
+| AUD-007 | Documentation maintainer | Roadmap/index cleanup | PARTIAL |
+
+A finding is closed only when its remediation is merged to the target branch and supporting decision/test/release evidence is linked. Updating this register alone does not close an item.
+
+## 7. Audit limitations and change control
+
+- This review compares authored specifications. It does not certify their completeness against every possible feature or legal regime.
+- The legal source register is not independently revalidated by this engineering audit. Current legal requirements must be checked by qualified Indian counsel at the time of the relevant launch.
+- Provider API behavior, current Razorpay implementation, external bank settlement behavior and actual fund flows were not tested here.
+- No schema/Prisma validation was possible from documentation alone; missing enum declarations are findings about the written schema contract.
+- No milestone status has been changed. M0–M11 must continue to be updated only from repository implementation and acceptance evidence.
+
+The next implementation-preparation work should resolve the P0/P1 findings in the authoritative documents—not create another broad specification until these contracts are reconciled.
