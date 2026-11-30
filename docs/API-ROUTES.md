@@ -357,17 +357,23 @@ Overdue and outstanding balance should be derived from due date and valid alloca
 
 The tenant cannot supply a successful status. The server creates the provider order, validates exact amount/currency/reference, verifies provider evidence and processes webhook/status data idempotently.
 
-## 10.2 Offline payment
+## 10.2 Offline payment submission
+
+ADR-020 selects a separate pending submission aggregate. A pending record is not a `payments` row.
 
 | Method | Route | Permission | Purpose / rules |
 |---|---|---|---|
-| POST | /organizations/{organizationId}/offline-payments | payment.record_offline | Record owner-direct cash/bank/UPI collection; record actor and evidence/reference |
-| GET | /organizations/{organizationId}/offline-payments/{paymentId} | payment.read | Read manual payment and confirmation state |
-| POST | /organizations/{organizationId}/offline-payments/{paymentId}/confirm | payment.confirm | Confirm according to approval policy; cannot self-confirm if separation rule applies |
-| POST | /organizations/{organizationId}/offline-payments/{paymentId}/reject | payment.confirm | Reject pending record with reason |
-| POST | /organizations/{organizationId}/offline-payments/{paymentId}/reverse | payment.reverse | Reverse confirmed manual payment with reason and balancing journal |
+| POST | /organizations/{organizationId}/offline-payment-submissions | payment.record_offline | Record owner-direct cash/bank/UPI submission; server derives submitter and scope |
+| GET | /organizations/{organizationId}/offline-payment-submissions | payment.read | List submissions with property scope and status filters |
+| GET | /organizations/{organizationId}/offline-payment-submissions/{submissionId} | payment.read | Read submission, verification and safe evidence metadata |
+| POST | /organizations/{organizationId}/offline-payment-submissions/{submissionId}/confirm | payment.confirm | Verify policy/evidence and atomically create one confirmed payment and approved financial effects |
+| POST | /organizations/{organizationId}/offline-payment-submissions/{submissionId}/reject | payment.confirm | Reject pending submission with reason; no payment/financial effect |
+| GET | /organizations/{organizationId}/payments/{paymentId} | payment.read | Read canonical confirmed payment and linked submission provenance |
+| POST | /organizations/{organizationId}/payments/{paymentId}/reverse | payment.reverse | Reverse confirmed payment with reason and balancing journal |
 
-Manual UPI/bank records are owner-direct collection unless provider evidence proves a Nestora gateway payment. Never display a manually entered transfer as gateway-verified.
+All mutations require idempotency. Submitter cannot self-confirm under default policy. Owner exception, thresholds, evidence and cash custody remain approved-policy gates. Client cannot supply actor, organization, status, confirmed flag, receipt or journal fields.
+
+Manual bank/UPI records are owner-direct collection unless independent provider evidence proves a Nestora gateway capture. A payer screenshot or typed reference alone is not proof of receiving-account credit.
 
 ## 10.3 Refunds
 
