@@ -100,18 +100,26 @@ The value `succeeded` means verified collection and committed local finalization
 
 ### 3.2 Offline collection
 
-The canonical conceptual lifecycle is:
+**Canonical persistence decision — ADR-020 Option B:** an owner-direct cash, bank-transfer or UPI assertion is first stored as an `offline_payment_submissions` record. It is not a row in `payments`. Do not implement the rejected Option A design, where an unverified claim is stored as a pending payment plus a separate confirmation record.
 
-- `pending_confirmation`
-- `confirmed`
-- `rejected`
-- `reversed` only through an explicit correction/reversal action.
+The submission lifecycle uses the exact persisted `offline_submission_status` values:
 
-The schema supports two alternative persistence designs. Product/Finance must select one before Prisma generation:
-- payment row with `pending_confirmation` plus a related confirmation record; or
-- separate pending confirmation intent and create the canonical confirmed payment only after approval.
+- `pending_confirmation` — submitted and awaiting an authorized decision;
+- `confirmed` — the submission was verified and exactly one canonical confirmed payment was created;
+- `rejected` — an authorized confirmer rejected the claim with a recorded reason;
+- `cancelled` — only when the cancellation command and policy have been explicitly enabled.
 
-Do not create two independent mutable state machines that can disagree. No allocation or collection journal is allowed before confirmation.
+Required persistence and financial effects:
+
+1. Initial submission creates only `offline_payment_submissions` with `status = pending_confirmation`. It creates no `payments` row, allocation, collection journal, invoice-settlement effect or receipt claiming payment.
+2. An authorized confirmation creates exactly one `payments` row with `status = confirmed`, linked through the unique `payments.offline_payment_submission_id`.
+3. Confirmation, approved allocations, balanced journal, audit record, outbox intent and the submission's transition to `confirmed` commit atomically and idempotently.
+4. Rejection preserves the submission, confirmer, reason and required evidence. It creates no confirmed financial effect.
+5. A pending submission may be cancelled only through an enabled, authorized command. Cancellation creates no confirmed payment or accounting effect.
+6. After confirmation, a correction or reversal acts on the canonical payment and its accounting facts. The submission remains historically `confirmed`; do not add `reversed` to `offline_submission_status` or rewrite the submission to erase the original confirmation.
+
+The submitter must not self-confirm by default. Any Primary Owner exception, role grants, second-approval thresholds, receiving-account controls, bank/UPI evidence rules, cash custody, duplicate-reference handling and unapplied-funds policy remain explicit Product/Finance/Security decisions. See `ADR.md` §ADR-020, `STATE-MACHINES.md` §7.5, `DATABASE-SCHEMA.md` and `OFFLINE-PAYMENT-CONFIRMATION-AND-RECONCILIATION.md`.
+
 
 ### 3.3 Refund
 
