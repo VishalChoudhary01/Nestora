@@ -385,7 +385,7 @@ A reliable design separates payment attempt, confirmed payment, allocations, ref
 
 ### payment_attempts
 
-id UUID PK; organization_id; payer_user_id UUID NULL; tenant_profile_id UUID NULL; invoice_id UUID NULL; provider VARCHAR(40); channel payment_channel; idempotency_key VARCHAR(160); request_hash CHAR(64); amount NUMERIC(19,4); currency CHAR(3); status payment_attempt_status; provider_order_id VARCHAR(160) NULL; provider_payment_id VARCHAR(160) NULL; checkout_expires_at TIMESTAMPTZ NULL; outcome_checked_at TIMESTAMPTZ NULL; failure_code VARCHAR(100) NULL; failure_message_safe TEXT NULL; timestamps.
+id UUID PK; organization_id; payer_user_id UUID NULL; tenant_profile_id UUID NULL; invoice_id UUID NULL; provider VARCHAR(40); provider_account_key VARCHAR(100) NULL; channel payment_channel; idempotency_key VARCHAR(160); request_hash CHAR(64); amount NUMERIC(19,4); currency CHAR(3); status payment_attempt_status; provider_order_id VARCHAR(160) NULL; provider_payment_id VARCHAR(160) NULL; checkout_expires_at TIMESTAMPTZ NULL; outcome_checked_at TIMESTAMPTZ NULL; failure_code VARCHAR(100) NULL; failure_message_safe TEXT NULL; timestamps.
 
 Constraints:
 - Unique idempotency scope/key, finalized in DATABASE-CONSTRAINTS.md.
@@ -396,7 +396,7 @@ Constraints:
 
 ### payments
 
-id UUID PK; organization_id; payment_attempt_id UUID NULL; payer_tenant_profile_id UUID NULL; amount NUMERIC(19,4); currency CHAR(3); method payment_method; source payment_source; provider VARCHAR(40) NULL; provider_payment_id VARCHAR(160) NULL; status payment_status; received_at TIMESTAMPTZ NULL; recorded_by_member_id UUID NULL; confirmed_by_member_id UUID NULL; offline_payment_submission_id UUID NULL UNIQUE; external_reference VARCHAR(180) NULL; timestamps.
+id UUID PK; organization_id; payment_attempt_id UUID NULL; payer_tenant_profile_id UUID NULL; amount NUMERIC(19,4); currency CHAR(3); method payment_method; source payment_source; provider VARCHAR(40) NULL; provider_account_key VARCHAR(100) NULL; provider_payment_id VARCHAR(160) NULL; status payment_status; received_at TIMESTAMPTZ NULL; recorded_by_member_id UUID NULL; confirmed_by_member_id UUID NULL; offline_payment_submission_id UUID NULL UNIQUE; external_reference VARCHAR(180) NULL; timestamps.
 
 - Verified online provider evidence is required for online confirmation.
 - Authorized manual confirmation is required for offline collection.
@@ -413,7 +413,7 @@ Composite FKs ensure payment and invoice share organization. Allocation ceilings
 
 ### refunds
 
-id UUID PK; organization_id; payment_id; idempotency_key VARCHAR(160); request_hash CHAR(64); amount NUMERIC(19,4); currency CHAR(3); reason TEXT; status refund_status; provider_refund_id VARCHAR(160) NULL; requested_by_member_id UUID NULL; approved_by_member_id UUID NULL; submitted_at NULL; succeeded_at NULL; failure_code NULL; timestamps.
+id UUID PK; organization_id; payment_id; idempotency_key VARCHAR(160); request_hash CHAR(64); amount NUMERIC(19,4); currency CHAR(3); reason TEXT; status refund_status; provider VARCHAR(40) NULL; provider_account_key VARCHAR(100) NULL; provider_refund_id VARCHAR(160) NULL; requested_by_member_id UUID NULL; approved_by_member_id UUID NULL; submitted_at NULL; succeeded_at NULL; failure_code NULL; timestamps.
 
 Unique scoped idempotency key and provider refund identity. Cumulative refund ceilings require transaction-safe enforcement.
 
@@ -536,6 +536,10 @@ A generic resource reference does not grant resource access; every linked resour
 id UUID PK; notification_id UUID NULL; recipient_user_id UUID; channel notification_channel; provider VARCHAR(40); provider_message_id NULL; deduplication_key VARCHAR(180); status delivery_status; attempt_count INTEGER; next_attempt_at NULL; sent_at NULL; delivered_at NULL; last_error_code NULL; timestamps.
 
 Unique deduplication key in documented scope. Provider acceptance is not handset delivery.
+
+### notification_delivery_attempts
+
+id UUID PK; notification_delivery_id UUID NOT NULL; attempt_number SMALLINT NOT NULL; provider VARCHAR(40) NOT NULL; provider_account_key VARCHAR(100) NULL; provider_message_id VARCHAR(180) NULL; outcome VARCHAR(40) NOT NULL; started_at TIMESTAMPTZ NOT NULL; completed_at TIMESTAMPTZ NULL; safe_error_code VARCHAR(100) NULL; retry_after_at TIMESTAMPTZ NULL; created_at TIMESTAMPTZ NOT NULL. Unique (notification_delivery_id, attempt_number). Outcome is a controlled string: `started`, `accepted`, `rejected_retryable`, `rejected_terminal`, or `unknown`. Insert before the provider call, finalize once the call is resolved, and treat finalized attempt rows as immutable. Callback evidence is deduplicated in the inbox and updates the delivery projection; it does not rewrite the original send attempt.
 
 ### notification_preferences
 
@@ -674,7 +678,7 @@ Every enum below is a distinct PostgreSQL type. Persisted values must match the 
 - `maintenance_priority`: `low`, `normal`, `high`, `urgent`.
 - `maintenance_status`: `open`, `assigned`, `in_progress`, `blocked`, `resolved`, `closed`, `reopened`, `cancelled`.
 - `comment_visibility`: `tenant_visible`, `staff_only`.
-- `notification_channel`: `in_app`, `email`, `sms`, `push_later`.
+- `notification_channel`: `in_app`, `email`, `sms`, `web_push`, `mobile_push`. Push channels are future adapters and remain disabled until their launch gate passes.
 - `job_status`: `queued`, `scheduled`, `running`, `succeeded`, `retry_wait`, `dead_letter`, `cancelled`.
 - `subscription_status`: `trialing`, `active`, `past_due`, `grace_period`, `suspended`, `cancel_at_period_end`, `cancelled`, `expired`.
 - `plan_status`: `draft`, `in_review`, `published`, `retired`, `archived`.
@@ -791,6 +795,8 @@ Initial patterns:
 - Allocations: payment ID and invoice ID.
 - Ledger: organization/transaction date/account; unique source/idempotency.
 - Maintenance: organization/status/priority/created; assigned member.
+- Notification deliveries: recipient/status/next attempt; unique delivery deduplication key.
+- Notification attempts: unique delivery/attempt number; provider message reference where supported.
 - Outbox: unpublished events by next attempt/created.
 - Audit: organization/time and resource type/id/time.
 
@@ -1262,6 +1268,10 @@ Columns: `id`; `organization_id UUID NULL`; `recipient_user_id`; `type VARCHAR(1
 
 Columns: `id`; `notification_id UUID NULL`; `recipient_user_id`; `channel notification_channel`; `provider VARCHAR(40)`; `provider_message_id VARCHAR(180) NULL`; `deduplication_key VARCHAR(180)`; `status delivery_status`; `attempt_count INTEGER DEFAULT 0`; `next_attempt_at TIMESTAMPTZ(3) NULL`; `sent_at TIMESTAMPTZ(3) NULL`; `delivered_at TIMESTAMPTZ(3) NULL`; `last_error_code VARCHAR(100) NULL`; `created_at`; `updated_at`. Provider acceptance and user-device delivery are distinct facts.
 
+### `notification_delivery_attempts`
+
+Columns: `id UUID PK`; `notification_delivery_id UUID NOT NULL`; `attempt_number SMALLINT NOT NULL`; `provider VARCHAR(40) NOT NULL`; `provider_account_key VARCHAR(100) NULL`; `provider_message_id VARCHAR(180) NULL`; `outcome VARCHAR(40) NOT NULL`; `started_at TIMESTAMPTZ(3) NOT NULL`; `completed_at TIMESTAMPTZ(3) NULL`; `safe_error_code VARCHAR(100) NULL`; `retry_after_at TIMESTAMPTZ(3) NULL`; `created_at TIMESTAMPTZ(3) NOT NULL`. Unique `(notification_delivery_id, attempt_number)`. The controlled outcome values are `started`, `accepted`, `rejected_retryable`, `rejected_terminal`, and `unknown`; this is not a PostgreSQL enum. Insert before calling the provider and finalize once the request result is resolved; finalized rows are immutable. Keep raw provider payloads out of this table. Provider callbacks are durably deduplicated through `inbox_events` and update the current delivery projection without rewriting the original attempt.
+
 ### `notification_preferences`
 
 Recommended normalized shape: `id`; `user_id`; `organization_id UUID NULL`; `notification_type VARCHAR(100)`; `channel notification_channel`; `enabled BOOLEAN`; `updated_at`. Unique user/organization/type/channel. Security-critical verification and transactional notices must follow policy and cannot be silently disabled by a generic marketing preference.
@@ -1364,7 +1374,7 @@ The enum catalogue in Section 4 is the proposed persisted vocabulary. These sepa
 | Online payment attempt | `payment_attempt_status` | Exact canonical values are listed in Section 4; attempt does not prove collection |
 | Confirmed collection | `payment_status` | `confirmed`, `reversed`, `disputed`; no pending state |
 | Offline submission | `offline_submission_status` | `pending_confirmation`, `confirmed`, `rejected`, `cancelled`; ADR-020 Option B |
-| Offline confirmation 
+| Offline payment confirmation | `offline_payment_submissions` plus `payments.offline_payment_submission_id` after confirmation | Confirmation is a command and atomic effect, not a separate status enum or parallel confirmation aggregate; ADR-020 Option B |
 | Gateway settlement | `settlement_status` | Pending/partial/settled/exception; not payment capture |
 | Refund lifecycle | `refund_status` | Includes `outcome_unknown` and `review_required`; unknown remains reserved until authoritative resolution |
 | Deposit position | `deposit_status` or reconciled projection | Immutable deposit transactions are balance source; status alone cannot authorize deduction/refund |
@@ -1487,6 +1497,7 @@ The following is the minimum relationship/index baseline; the exact SQL is owned
 | expenses | properties + units + categories | Same organization; unit belongs to property |
 | maintenance_requests | properties + optional unit/tenancy/assignee | Same organization; coherent property/unit/tenancy |
 | notification_deliveries | notifications/users | Recipient identity consistent |
+| notification_delivery_attempts | notification_deliveries | Same delivery; unique attempt number; finalized attempt history immutable |
 | subscription records | organizations + plans | Subscription billing separated from tenant rent |
 | support_messages | support_tickets + user/platform actor | Same case; visibility-specific projection |
 | support_case_events | support_tickets + actor | Append-only, unique per-case sequence |

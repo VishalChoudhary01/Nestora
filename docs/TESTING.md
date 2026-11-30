@@ -619,7 +619,11 @@ For each job type define:
 - removed member does not receive future organization-private notification;
 - one recipient's read state does not affect another;
 - duplicate event creates one logical delivery;
-- provider acceptance differs from delivered state;
+- provider acceptance maps to persisted `sent`, not `delivered`;
+- provider timeout maps to `delivery_unknown`; authenticated bounce callback maps to `failed_terminal`;
+- preference/consent suppression and expiry before dispatch map to `cancelled` with safe reason codes, not provider failure;
+- every provider request has one attempt record; retries create a new attempt number and do not overwrite finalized prior attempts;
+- duplicate `(notification_delivery_id, attempt_number)` is rejected; worker crash after provider acceptance is reconciled against the same provider message identity;
 - invalid callback signature is rejected;
 - callback duplicate/out-of-order update is idempotent;
 - payment receipt only follows authoritative payment confirmation;

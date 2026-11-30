@@ -289,7 +289,7 @@ The following matrix sets the required treatment, but intentionally leaves reten
 | Ledger and deposit journals | Period close / transaction date as legally defined | Preserve immutable postings and reversals | Mandatory financial/audit recordkeeping |
 | Maintenance photos/attachments | Case closure / property relationship end | Delete or archive based on necessity and evidence policy | Injury, insurance, dispute or legal hold |
 | Notification content | Category-specific event/delivery/expiry | Purge message body after need expires; retain minimal delivery evidence if justified | Security/financial proof and legal requirement |
-| Notification delivery metadata | Provider callback/final attempt | Retain safe status/reference under approved schedule | Provider dispute or abuse investigation |
+| Notification delivery metadata and attempt history | Final delivery/attempt outcome and provider callback | Retain minimal provider/account/message references, normalized outcomes, safe error codes and timestamps under an approved schedule; purge excess destination/message data | Provider dispute, abuse investigation or legal hold |
 | Support cases | Case closure | Minimize attachments and sensitive copied data; retain case record per schedule | Security incident, complaint, legal hold |
 | Audit events | Event time and applicable policy | Preserve in append-only journal/archive for approved period | Investigation, legal hold or other mandatory retention |
 | Operational logs/traces | Event time / operational purpose | Rotate and delete under short operational schedule | Active incident/legal preservation |

@@ -50,7 +50,7 @@ Notifications are a communication side effect. They are not the source of truth 
 2. **Transactional enqueue.** Use a database outbox or equivalent durable intent so a committed domain event cannot be lost between database commit and queue publish.
 3. **At-least-once processing.** Workers and providers can receive repeated attempts. Deduplication and idempotent state transitions are mandatory.
 4. **No exactly-once delivery claim.** Network ambiguity makes exactly-once human delivery impossible to guarantee.
-5. **Provider acceptance is not delivery.** Use explicit states such as accepted, delivered, bounced, failed and unknown.
+5. **Provider acceptance is not delivery.** Persist the canonical `delivery_status` vocabulary: `queued`, `processing`, `sent`, `delivery_unknown`, `delivered`, `failed_retryable`, `failed_terminal`, `cancelled`. Provider-specific outcomes are normalized into this vocabulary and attempt evidence.
 6. **Channel-aware policy.** OTP, receipts, reminders, alerts and promotional content have different consent, urgency and retry rules.
 7. **Minimum necessary content.** Sensitive details belong behind an authenticated Nestora link, not in a push preview or SMS.
 8. **Authorization at read time.** A notification does not grant access to the referenced resource.
@@ -193,25 +193,28 @@ Separate the logical notification from each channel delivery. One notification m
 - `expired`: event is no longer useful.
 - `completed`: all required channel outcomes are terminal.
 
-### 8.2 Delivery lifecycle
-- `pending`: persisted and awaiting processing.
-- `processing`: leased by a worker.
-- `accepted`: provider accepted the request.
-- `delivered`: provider reported delivery, where supported.
-- `bounced`: provider reported permanent destination failure.
-- `failed_retryable`: transient failure eligible for retry.
-- `failed_terminal`: permanent failure or exhausted policy.
-- `unknown`: request may have been accepted but result is ambiguous.
-- `suppressed`: policy prevented dispatch.
-- `expired`: TTL elapsed before dispatch.
+### 8.2 Persisted delivery lifecycle
 
-Do not collapse `accepted` and `delivered`. Some providers do not supply delivery receipts; in that case accepted may be the strongest available evidence.
+The exact PostgreSQL enum is `delivery_status` from `DATABASE-SCHEMA.md` Section 4:
+
+- `queued`: durable delivery record is waiting for dispatch (the conceptual “pending” state).
+- `processing`: a worker currently holds the delivery lease.
+- `sent`: the provider accepted the send request. It is not proof of delivery to a device/person (the conceptual “accepted” outcome).
+- `delivered`: the provider supplied authenticated delivery evidence, where supported.
+- `delivery_unknown`: the provider may have accepted the request, but the result is ambiguous (the conceptual “unknown” outcome).
+- `failed_retryable`: a transient failure remains eligible for policy-bounded retry.
+- `failed_terminal`: a permanent failure or exhausted retry policy; a provider bounce is normalized here with a safe provider reason code.
+- `cancelled`: the channel was intentionally suppressed or expired before dispatch, with a safe reason code such as `suppressed_preference`, `suppressed_consent`, `suppressed_policy` or `expired_before_dispatch` and no provider attempt where none occurred.
+
+The words `pending`, `accepted`, `bounced`, `unknown`, `suppressed` and `expired` are conceptual/provider outcomes, not additional persisted enum values. A provider bounce is preserved in the authenticated callback inbox and safe attempt/delivery evidence; it does not require a separate `bounced` enum.
+
+Do not collapse `sent` and `delivered`. Some providers do not supply delivery receipts; in that case `sent` may be the strongest available evidence. Logical notification outcomes (`created`, `eligible`, `suppressed`, `expired`, `completed`) are orchestration decisions, not values in `delivery_status`.
 
 ### 8.3 State transition rules
 - Only a worker holding a valid lease may transition pending to processing.
 - Callback events may advance accepted to delivered/bounced, but must be authenticated and correlated to a known provider message.
 - A late callback must not regress a terminal state.
-- A retry creates an attempt record; it does not erase prior attempt history.
+- A retry creates a new `notification_delivery_attempts` row with the next attempt number; it does not erase prior attempt history. See DATABASE-SCHEMA.md §12.10 and DATABASE-CONSTRAINTS.md §21.13.
 - A provider timeout after request transmission produces unknown unless the adapter can prove no request was accepted.
 - Retry unknown only when provider idempotency or a status lookup makes duplicate delivery acceptably safe. Otherwise reconcile or require manual policy.
 
@@ -504,7 +507,7 @@ Final table/column design belongs in DATABASE-SCHEMA.md. The conceptual model sh
 |---|---|
 | Notification | Logical message for a recipient; category, type, subject reference, safe metadata, read/archive state |
 | NotificationDelivery | Per-channel delivery lifecycle and current state |
-| NotificationAttempt | Immutable attempt history, provider response classification and timestamps |
+| NotificationAttempt | `notification_delivery_attempts`; one row per provider request, with unique delivery/attempt number and immutable finalized outcome |
 | NotificationPreference | Per-user category/channel preference and quiet-hour settings |
 | NotificationConsent | Purpose-specific consent and withdrawal evidence where required |
 | NotificationTemplate | Stable template key, locale, channel, version and review status |
@@ -523,6 +526,7 @@ Data constraints:
 
 Suggested indexes (validate with query plans):
 - `(recipient_user_id, created_at DESC, id DESC)`;
+- unique `(notification_delivery_id, attempt_number)` on `notification_delivery_attempts`;
 - `(recipient_user_id, read_at, created_at DESC)`;
 - `(status, next_attempt_at)` for due deliveries;
 - unique `(event_id, recipient_id, notification_type, channel)`;

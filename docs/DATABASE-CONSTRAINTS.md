@@ -659,6 +659,13 @@ CREATE UNIQUE INDEX IF NOT EXISTS refunds_provider_refund_uq
 CREATE UNIQUE INDEX IF NOT EXISTS refunds_org_idempotency_uq
   ON refunds (organization_id, idempotency_key);
 
+CREATE UNIQUE INDEX IF NOT EXISTS notification_delivery_attempts_number_uq
+  ON notification_delivery_attempts (notification_delivery_id, attempt_number);
+
+CREATE INDEX IF NOT EXISTS notification_delivery_attempts_provider_message_idx
+  ON notification_delivery_attempts (provider, provider_account_key, provider_message_id)
+  WHERE provider_message_id IS NOT NULL;
+
 CREATE UNIQUE INDEX IF NOT EXISTS ledger_transactions_org_idempotency_uq
   ON ledger_transactions (organization_id, idempotency_key);
 ~~~
@@ -962,7 +969,21 @@ For `support_statutory_preservations`, enforce `preserve_until >= removed_or_dis
 
 These are target constraints and tests, not deployed SQL.
 
-## 21.13 Related documents and next implementation work
+## 21.13 Notification delivery attempt integrity
+
+`notification_deliveries` is the current per-recipient/channel delivery projection; `notification_delivery_attempts` is the per-provider-request history.
+
+- Every outbound provider request has one attempt row inserted before network I/O, with a unique `(notification_delivery_id, attempt_number)`.
+- The row begins as `started` and is finalized once as `accepted`, `rejected_retryable`, `rejected_terminal` or `unknown`. A finalized attempt is immutable; a retry creates a new attempt number.
+- If a worker lease expires while an attempt is `started`, reconcile the provider using the same delivery/provider identity. If the result cannot be established, finalize that attempt as `unknown` before any retry decision.
+- Keep `notification_deliveries.attempt_count` as a rebuildable/current count, not the only attempt history.
+- Provider callback events are durably deduplicated through the approved inbox source/event identity. They may advance the delivery projection (for example, `sent` to `delivered` or `failed_terminal`) but must not rewrite the original request-attempt outcome.
+- Provider message IDs are unique/indexed only within provider/account scope where the provider guarantees uniqueness. Never assume global uniqueness.
+- Do not store raw provider payloads, OTP values, session credentials, full message bodies or unmasked destinations in attempt rows.
+- Deleting a delivery must not cascade-delete required attempt evidence. Apply the same approved notification delivery metadata retention/hold policy to attempts.
+
+Required tests: duplicate attempt number rejected; retries create distinct attempt rows; worker crash after provider acceptance is reconciled without erasing the first attempt; callback replay is idempotent; revoked recipient eligibility blocks a later send; and delivery state agrees with the normalized callback outcome.
+## 21.14 Related documents and next implementation work
 
 - [DATABASE-SCHEMA.md](DATABASE-SCHEMA.md)
 - [DATABASE-MIGRATIONS.md](DATABASE-MIGRATIONS.md)

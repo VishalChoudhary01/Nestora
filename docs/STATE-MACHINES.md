@@ -698,12 +698,13 @@ Suggested collection record states:
 - `reversed` only through an explicit reversal/compensation event, never destructive overwrite.
 - `disputed` when supported by provider evidence.
 
-Suggested gateway settlement states:
-- `not_applicable` for direct cash/owner collection where no gateway settlement exists.
+Persisted gateway settlement states (exact `settlement_status` enum):
 - `pending`
 - `partially_settled`
 - `settled`
 - `settlement_exception`
+
+Direct cash/owner collections have no gateway settlement row. A UI/report may show a derived `not_applicable` label for that absence, but `not_applicable` is not a persisted enum value and must not be written to `settlement_status`.
 
 A captured payment can be valid even while settlement is pending. Gateway fee and net settlement are separately recorded accounting facts.
 
@@ -882,15 +883,17 @@ stateDiagram-v2
 
 ## 8.3 Notification delivery lifecycle
 
-Suggested delivery states: `queued`, `processing`, `sent`, `delivered` (only if provider confirms), `failed_retryable`, `failed_terminal`, `cancelled`.
+Persisted states are exactly the `delivery_status` values in `DATABASE-SCHEMA.md`: `queued`, `processing`, `sent`, `delivery_unknown`, `delivered`, `failed_retryable`, `failed_terminal`, and `cancelled`.
 
-- Business event commits independently from delivery.
-- Outbox/queue delivers asynchronously.
-- Retry only transient errors with bounded backoff and jitter.
-- Invalid destination, invalid template, policy block, or permanent provider rejection becomes terminal failure.
-- Provider acceptance is not equivalent to handset delivery.
+- `sent` means provider acceptance; `delivered` requires provider delivery evidence.
+- A timeout after request transmission is `delivery_unknown` unless the adapter proves no request was accepted.
+- A provider bounce maps to `failed_terminal` with a safe reason code and authenticated callback evidence; there is no separate persisted `bounced` value.
+- Preference/consent/policy suppression and expiry before dispatch map to `cancelled` with a safe reason code; they are not provider failures.
+- Every provider request has one `notification_delivery_attempts` record. A retry increments `attempt_number`; finalized attempt history is immutable.
+- Provider callbacks are deduplicated through the durable inbox and may advance the delivery projection monotonically.
+- Business event commits independently from delivery; a notification failure never rolls back the domain fact.
 - Duplicate notification jobs use a stable deduplication key.
-- Sensitive notifications contain minimum information and link to authenticated portal.
+- Sensitive notifications contain minimum information and link to the authenticated portal.
 
 ## 8.4 Background job lifecycle
 

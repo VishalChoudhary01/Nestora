@@ -378,6 +378,38 @@ Select **Option B**: a pending claim is stored in `offline_payment_submissions`,
 
 **Disposition:** Documentation contract aligned. Runtime implementation and release readiness remain NOT STARTED until code, infrastructure and test evidence exist. This reconciliation does not close AUD-001 through AUD-007 or replace their existing decision/approval gates.
 
+### Cross-document reconciliation — payment and notification persistence vocabulary (30 November 2026)
+
+**Findings before correction**
+- The `BR-OFFPAY` use-case map still said the pending/confirmed physical payment mapping was awaiting approval, despite ADR-020 Option B already being canonical.
+- `DATABASE-SCHEMA.md` §12.13 contained a malformed/orphaned “Offline confirmation” table row.
+- `STATE-MACHINES.md` §7.4 listed `not_applicable` as a suggested settlement state without saying that the schema explicitly excludes it from the persisted enum.
+- Notification prose used conceptual states (`pending`, `accepted`, `bounced`, `unknown`, `suppressed`, `expired`) as if they were persisted delivery states, while `delivery_status` uses a different canonical vocabulary. The channel union also had `web_push`/`mobile_push` while the database enum used `push_later`.
+- The notification specification required per-send attempt history, but the database schema documented only an `attempt_count` projection and no attempt-history relation.
+
+**Documentation remediation applied**
+1. Reconciled the offline-payment use-case map to ADR-020 Option B: pending claims live in `offline_payment_submissions`; a canonical `payments` row is created only after authorized confirmation.
+2. Replaced the malformed schema alignment row with a complete offline confirmation mapping.
+3. Clarified that `not_applicable` is a derived settlement display label, never a stored `settlement_status`.
+4. Aligned notification channel enum values with the documented channel contract: `in_app`, `email`, `sms`, `web_push`, `mobile_push`.
+5. Mapped provider/conceptual notification outcomes to the exact persisted `delivery_status` values and added a per-send `notification_delivery_attempts` table with unique attempt numbering, outcome normalization, indexes, ERD relation, migration phase and test requirements.
+6. Kept channel suppression/expiry distinct from provider failure: a pre-dispatch suppressed/expired delivery is `cancelled` with a safe reason code; it is not a failed provider request.
+
+**Documents reconciled**
+- `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, `DATABASE-MIGRATIONS.md`, `ERD.md`
+- `NOTIFICATIONS.md`, `STATE-MACHINES.md`, `BUSINESS-RULES.md`
+- `TESTING.md`, `DATA-LIFECYCLE.md`
+
+**Static checks**
+- Persisted notification delivery states match across schema, notification specification and state-machine specification.
+- Persisted notification channel values match the documented channel contract.
+- Per-send attempt history is represented in the schema, relationship matrix, constraints, migration phase, ERD and tests.
+- Offline payment persistence remains Option B in the business use-case map and schema alignment.
+- `not_applicable` is not described as a persisted settlement enum.
+- Markdown code fences and the corrected schema enum-alignment table remain structurally balanced.
+
+**Disposition:** Documentation consistency remediation complete for these findings. No schema, migration, code, package, infrastructure or runtime tests were executed or created. The proposed table/constraints remain unimplemented until the dedicated database implementation phase and approval gates.
+
 ## 4. Checks that passed or remain intentionally gated
 
 | Check | Result | Notes |
@@ -388,6 +420,8 @@ Select **Option B**: a pending claim is stored in `offline_payment_submissions`,
 | Support ticket states | **PASS** | Schema `support_ticket_status` and State Machines §8.6 align |
 | Payment attempt vs confirmed payment vs settlement | **PASS** | Capture/confirmed payment and provider/bank settlement are separate; `settlement_status` is present in the 65-type enum catalogue and ownership map |
 | Offline confirmation storage model and lifecycle | **PASS — DOCUMENTATION** | ADR-020 Option B; `offline_payment_submissions` is the pending aggregate; persisted submission values are `pending_confirmation`, `confirmed`, `rejected`, `cancelled`; `reversed` belongs to the linked payment correction lifecycle. Code/migration not verified |
+| Notification delivery state/channel/attempt alignment | **PASS — DOCUMENTATION** | Schema enum, notification contract, state machine and channel union now match; durable attempt history has a schema/constraint/migration/ERD/test contract. Not implemented or migration-tested |
+| Gateway settlement non-applicable representation | **PASS — DOCUMENTATION** | `not_applicable` is explicitly derived for direct/offline collections and is not a persisted `settlement_status` value |
 | Tenancy date interval/occupancy blocking states | **DECISION OPEN** | Business Rules and Database Constraints label interval/predicate examples as approval-gated; illustrative SQL must not be treated as approved |
 | RBI PA/PG and marketplace classification | **LEGAL GATE OPEN — DOCUMENTED** | PA/PG definitions, PA-to-merchant contract and PA marketplace prohibition are recorded in `LEGAL-AND-COMPLIANCE-CHECKLIST.md` §15; counsel's classification of Nestora's actual entity and funds flows remains required (AUD-002) |
 | BullMQ queue and role-specific Redis environment contract | **PASS — DOCUMENTATION** | ADR-021, `BACKGROUND-JOBS.md`, `ENVIRONMENT-CONFIGURATION.md` and `DEPLOYMENT.md` agree on producer/worker/QueueEvents roles; package pinning, provider selection and runtime validation are not complete |

@@ -89,6 +89,9 @@ erDiagram
   ACCOUNTS ||--o{ LEDGER_ENTRIES : posts_to
   ORGANIZATIONS ||--o{ NOTIFICATIONS : receives
   USERS ||--o{ NOTIFICATIONS : recipient
+  NOTIFICATIONS ||--o{ NOTIFICATION_DELIVERIES : dispatched
+  USERS ||--o{ NOTIFICATION_DELIVERIES : recipient
+  NOTIFICATION_DELIVERIES ||--o{ NOTIFICATION_DELIVERY_ATTEMPTS : attempts
   ORGANIZATIONS ||--o{ SUBSCRIPTIONS : subscribes
   SUBSCRIPTION_PLANS ||--o{ SUBSCRIPTIONS : selected
   SUBSCRIPTIONS ||--o{ SUBSCRIPTION_INVOICES : billed
@@ -155,6 +158,8 @@ erDiagram
 | payments | organization_id, payer, amount, currency, method, source, provider/order/payment IDs, status, received_at, recorded_by, confirmed_by, idempotency_key. |
 | payment_allocations | payment_id, invoice_id, amount, allocated_at. Unique/conditional semantics prevent over-allocation. |
 | refunds | payment_id, amount, reason, provider_refund_id, status, initiated_by, timestamps. |
+| notification_deliveries | notification_id, recipient_user_id, channel, provider, status, deduplication_key, next_attempt_at. Current delivery projection. |
+| notification_delivery_attempts | notification_delivery_id, attempt_number, provider/account/message reference, normalized request outcome and timestamps. Finalized provider-request history is immutable. |
 | payment_webhook_events | provider, provider_event_id, payload hash, received_at, processed_at, outcome; unique provider/event. |
 | security_deposits | tenancy_id, expected_amount, currency, status. Liability, not rental income. |
 | deposit_transactions | deposit_id, type, amount, occurred_at, actor, reference. Append-only movement history. |

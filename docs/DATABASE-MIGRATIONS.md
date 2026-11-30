@@ -302,14 +302,15 @@ Create:
 - maintenance_status_history
 - notifications
 - notification_deliveries
+- notification_delivery_attempts
 - notification_preferences
 - notification_templates if managed templates are approved
 
 Then add:
 - organization/property/unit/member composite FKs
 - maintenance scope constraints
-- delivery deduplication key
-- worker retry indexes
+- delivery deduplication key and unique per-delivery attempt number
+- worker retry indexes and provider-message lookup indexes for attempt history
 - private attachment metadata and access boundaries
 
 Acceptance:
@@ -317,6 +318,7 @@ Acceptance:
 - Tenant can access only requests related to authorized tenancy/profile.
 - Internal maintenance notes are not tenant-visible.
 - Delivery retry cannot duplicate the business event or notification.
+- Every provider request has a durable attempt record; a retry creates a new attempt record without deleting prior history.
 - Provider acceptance is not reported as confirmed handset delivery.
 
 ## Phase 12 — SaaS billing and platform administration
