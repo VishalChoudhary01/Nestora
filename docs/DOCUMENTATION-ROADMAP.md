@@ -133,10 +133,9 @@ These documents contain decisions that can materially change the database, autho
 
 - `SAAS-SUBSCRIPTIONS.md` — authored on `docs/architecture-baseline`: immutable plan versions, server-side entitlements, usage metering/quotas, subscription lifecycle, renewal/payment/refund, upgrade/downgrade, cancellation/suspension, platform finance, audit, testing and approval-gated commercial/tax decisions.
 - `MOBILE-APP-ARCHITECTURE.md`: future Expo/React Native client, API reuse, secure session storage, deep links, push notifications, and offline behavior.
-- `MOBILE-APP-ARCHITECTURE.md`: future Expo/React Native client, API reuse, secure session storage, deep links, push notifications, and offline behavior.
 - `LOCALIZATION-AND-I18N.md`: language catalog, translation workflow, locale formats, currency/date display, and fallback behavior.
 - `LEGAL-AND-COMPLIANCE-CHECKLIST.md`: review checklist for Indian privacy, rental, consumer, payment, tax, and marketplace obligations; professional legal/tax review required.
-- `PRODUCT-ANALYTICS-EVENTS.md`: privacy-conscious product event taxonomy and consent rules.
+
 
 # 3. Role hierarchy to document and implement
 
@@ -559,6 +558,15 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Specified date basis, organization timezone, inclusive-start/exclusive-end windows, as-of snapshots, currency grouping, freshness/completeness, export authorization/retention, formula-injection defense, projections/cache isolation and reconciliation tests.
 - Recorded 20 Product/Finance/Legal/Privacy/Engineering decision gates. Accounting basis, occupancy denominator, aging bands, SLA targets, FX, tax display, small-cohort thresholds and export retention remain approval-gated.
 - Updated README, PRD, FINANCIAL-DOMAIN, API-BUSINESS-LOGIC and PERFORMANCE-AND-SCALING. No report UI, API route, database projection, export worker, analytics pipeline or PDF generator is claimed as implemented.
+
+### Product analytics event specification progress
+
+- Authored `PRODUCT-ANALYTICS-EVENTS.md` as the product-analytics event taxonomy and collection contract.
+- Defined acquisition, onboarding, workspace activation, property/listing, search/discovery, save, application, viewing, owner response, subscription and retention event families with versioned schemas and stable event identities.
+- Specified consent/purpose gating, anonymous-to-authenticated identity linking, bot/internal traffic filtering, deduplication, event ordering, durable delivery, late/lost event handling, privacy-safe dimensions, small-cohort suppression and funnel denominator rules.
+- Separated product analytics from audit/security telemetry, domain events, financial records and operational reporting. Product events cannot establish payment, application, tenancy, invoice or entitlement truth.
+- Added retention/deletion lineage, processor/vendor review, access controls, event quality observability, schema evolution, test oracles and approval-gated product/privacy decisions.
+- Updated README, SEARCH-AND-MARKETPLACE, REPORTING-AND-ANALYTICS, DATA-LIFECYCLE, OBSERVABILITY and SECURITY cross-references. This remains a target contract; no event SDK, collector, warehouse, tracking pixel, consent manager or analytics vendor is claimed as deployed.
 
 ### Implementation roadmap execution-matrix expansion
 
