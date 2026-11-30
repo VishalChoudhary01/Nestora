@@ -171,7 +171,7 @@ sequenceDiagram
   participant Worker as Payment worker
 
   Tenant->>Web: Request invoice payment + idempotency key
-  Web->>DB: Validate scope; reserve attempt and amount
+  Web->>DB: Validate scope and reserve attempt and amount
   DB-->>Web: Attempt created (PENDING_PROVIDER_ORDER)
   Web->>Gateway: Create order (outside DB transaction)
   Gateway-->>Web: Provider order response
