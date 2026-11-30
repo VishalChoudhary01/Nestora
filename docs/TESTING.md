@@ -35,6 +35,10 @@ The test system must establish that:
 
 When M11 begins, native-client verification follows `MOBILE-APP-ARCHITECTURE.md` and includes Android/iOS device E2E, secure session storage/rotation/revocation, deep-link and push lifecycle, permission-denied paths, app background/termination, offline/unknown write outcomes, accessibility (TalkBack/VoiceOver), private file transfer and older-client API compatibility. Keep native tests in the mobile app or a dedicated mobile test package; do not imply the current root Next.js test tooling already supports React Native. Exact runner, device farm and build service require an implementation decision.
 
+## 1.2 Localization and internationalization test ownership
+
+Localization tests follow `LOCALIZATION-AND-I18N.md` and cover translation-key/parameter parity, enabled-locale completeness, plural rules, ICU/message syntax, `en-IN` formatting, date-only timezone invariance, decimal-safe currency formatting, user/device preference precedence, server/client hydration consistency, notification/PDF font rendering, Unicode input, text expansion and accessibility. RTL tests are mandatory before enabling any RTL locale. These are target tests; no i18n library or locale catalogue is claimed as installed.
+
 ## 2. Testing principles
 
 1. **Test behavior and invariants, not implementation trivia.** Assertions should survive safe refactors.
