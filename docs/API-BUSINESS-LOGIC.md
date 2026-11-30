@@ -1978,7 +1978,7 @@ A duplicate key with the same fingerprint returns the same case/result. Same key
 3. Exclude internal notes at repository/projection level.
 4. Serialize sender as a safe display class (for example, `you` or `Nestora support`); do not expose staff personal details unless an approved policy explicitly allows it.
 5. Preserve message ordering and immutable creation time.
-6. Never include private attachment URLs or raw evidence object keys. Attachment support is disabled until AUD-004 defines secure evidence records and upload authorization.
+6. Never include private attachment URLs or raw evidence object keys. Secure evidence metadata and storage relationships are specified in `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md`; requester attachment routes remain disabled until CS-DEC-013, SUP-DB-005, the upload threat model, Security/Privacy approval, implementation and scanner/access/deletion tests are complete.
 
 ## 30.5 Customer reply
 
