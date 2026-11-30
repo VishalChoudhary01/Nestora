@@ -97,6 +97,8 @@ Nestora should:
 
 The product must not assume that every future organization is in India, but India is the initial product and compliance context.
 
+**Legal release boundary:** Legal classification is activity- and entity-specific. Nestora's combined rental marketplace and payment plans require a written assessment of intermediary/e-commerce status, merchant/fund flows and the RBI payment-aggregator boundary before enabling collection for landlords. State tenancy, stamp and registration requirements must be resolved for each property jurisdiction. See [LEGAL-AND-COMPLIANCE-CHECKLIST.md](LEGAL-AND-COMPLIANCE-CHECKLIST.md). This is a release gate, not a claim that any registration, approval or compliance control already exists.
+
 ## 4.2 Revenue model
 
 Nestora is a SaaS product. Subscription plans, entitlements, usage limits, subscription invoices, and subscription payments may be introduced after the core rental workflows are stable.
