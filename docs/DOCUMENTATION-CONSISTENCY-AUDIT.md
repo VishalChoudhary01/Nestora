@@ -251,7 +251,7 @@ The 2026 Amendment, G.S.R. 789(E), dated 9 September 2026, commences **1 January
 - Formal officer/deputy appointment, public disclosure, staffing and continuity coverage.
 - Counsel approval of exact receipt trigger, one-calendar-month calculation boundary/timezone, transitional cases and definition/evidence of redressal.
 - Confirmed NCH partner/convergence onboarding and separate seller-side Rule 6(4)(b) officer/deadline responsibility where required.
-- Counsel decision on intermediary classification, Rule 3(2)(a) applicability, 36-hour exclusions, Rule 3(2)(b) two-hour categories, Rule 3(1)(d) authority validation/three-hour coverage, Rule 3(1)(g) preservation and Rule 3A GAC appeals.
+- Counsel decision on intermediary classification, Rule 3(2)(a) applicability, 36-hour exclusions, Rule 3(2)(b) two-hour categories, Rule 3(1)(d) written-delegation/rank/content-locator validation and three-hour coverage, Rule 3(1)(g) preservation and Rule 3A GAC appeals.
 - Implement schema/migrations, independent statutory clock instances, routes/permissions, officer commands, effective-dated clock worker, notifications, reports and runbooks for each approved obligation.
 - Complete regime-specific boundary, eligibility/exclusion, authorised-order, two-/three-hour urgent-action, 180-day preservation, GAC appeal, authorization, evidence, failure, retention and restore tests; rehearse 1 January 2027 Consumer E-Commerce cutover.
 
