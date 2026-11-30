@@ -996,3 +996,60 @@ Record approved decisions in ADR.md, PRD.md and relevant security/data lifecycle
 - Add cross-organization, cross-tenant, co-occupant, support-scope and public/private exposure tests.
 - Update DATABASE-SCHEMA.md, DATABASE-CONSTRAINTS.md, ROLE-PERMISSIONS-MATRIX.md, DATA-LIFECYCLE.md, BACKGROUND-JOBS.md and API contracts when the final storage model changes.
 - If retention, legal authority, provider capability or public exposure policy is unresolved, stop and record the decision rather than inventing a permanent behavior.
+
+
+---
+
+## 28. Support case evidence storage contract
+
+The support evidence metadata model is defined in `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md`. This section governs object storage and transfer mechanics.
+
+### 28.1 Classification and object namespace
+
+- Support evidence is always `PLATFORM_RESTRICTED`, private and unavailable from public/CDN listing paths.
+- Use a server-generated opaque object key scoped to environment, case and evidence ID; do not embed requester email, phone, public reference or raw case text in the key.
+- Store provider object version, size, SHA-256 checksum, MIME metadata, scanner result, retention policy key and deletion tombstone.
+- Evidence metadata belongs to one support case. If attached to a message, a composite FK must prove that message belongs to the same case.
+- Do not reuse a tenant document or listing-media row to represent support evidence.
+
+### 28.2 Upload lifecycle (disabled until approval)
+
+1. Authenticate requester/agent and authorize the exact case and upload capability.
+2. Verify the requester is the case owner or the agent has current assignment, permission and required grant.
+3. Validate file category, extension, expected MIME, size, count, rate limit and policy version.
+4. Create a one-time upload intent bound to case, actor, evidence ID, opaque object key, expiry and checksum/size constraints.
+5. Transfer only to private quarantine.
+6. Finalize server-side; inspect actual object version, bytes, checksum and content signature.
+7. Run malware scanning and any approved content-disarm step.
+8. Mark evidence clean only after a trusted scanner result; timeout/error remains unavailable.
+9. Link evidence to a customer-visible message or restricted internal record through an authorized command.
+10. Audit upload, scan, preview, download, rejection, quarantine and deletion.
+
+The customer API does not accept raw storage keys, public URLs, object version IDs, scan status, visibility or classification. The initial requester support API has no attachment endpoint; do not enable this sequence until SUP-DB-005 and the support upload threat model are approved.
+
+### 28.3 Download and preview
+
+- Every download rechecks current case ownership/assignment, command permission, support grant, evidence scan state, retention and legal hold.
+- Internal evidence is never exposed to a requester merely because it is linked to the same case.
+- A clean customer-submitted file may be returned only through the approved customer-visible evidence policy.
+- Use short-lived, single-purpose signed URLs; never persist them in messages, audit metadata, analytics, referrer headers or browser local storage.
+- Disable inline rendering of untrusted HTML/SVG and active content. Prefer safe download or isolated preview.
+- Record actor, case, evidence ID, grant, purpose, request ID and outcome for sensitive reads without copying file contents into audit logs.
+
+### 28.4 Retention and deletion
+
+- Recheck scoped legal holds immediately before deleting bytes.
+- Delete exact object versions; do not assume deleting a key removes versioned objects.
+- Persist metadata tombstone and provider deletion result; retry idempotently.
+- Restore workflows must replay deletion tombstones and holds before serving restored objects.
+- Retention duration is owned by DATA-LIFECYCLE.md and counsel; this document defines no statutory period.
+
+### 28.5 Failure behavior and tests
+
+- Upload timeout/unknown result: inspect object state; do not create a clean evidence row from client progress.
+- Scanner unavailable: retain quarantine and retry; never fail open.
+- Case closed/reassigned/grant revoked before download: deny the next access.
+- Object missing/checksum mismatch: mark unavailable, alert and preserve metadata for investigation.
+- Test cross-case evidence IDs, cross-requester access, internal-note attachment, revoked grant, scan timeout, versioned deletion, hold, restore replay and signed-URL leakage.
+
+**Release gate:** evidence upload/download stays disabled until Product, Security, Privacy and Legal approve the file classes, limits, scan workflow, access matrix and retention schedule.
