@@ -108,7 +108,7 @@ Every declared enum now has an explicit value set and an ownership/use mapping. 
 
 The payment integration specification requires a written legal classification of Nestora's marketplace, merchant-of-record, payment-provider and fund-flow roles before rent, deposit or other merchant collection is enabled.
 
-The legal checklist identifies the RBI payment-aggregator / marketplace boundary as a release-critical classification and says that the actual entity and fund-flow model must be reviewed. It records that a payment aggregator business shall not carry out marketplace business.
+The legal checklist identifies the RBI payment-aggregator / marketplace boundary as a release-critical classification and says that the actual entity and fund-flow model must be reviewed. It records that a payment aggregator business shall not carry out marketplace business. `PAYMENT-INTEGRATION.md` also requires a written classification before live third-party merchant collection. However, the production readiness checklist's §12.3 previously required only Finance and Engineering sign-off and did not bind that legal classification to the release-specific approval packet.
 
 However, `PRODUCTION-READINESS-CHECKLIST.md` §12.3 states that live payment activation requires separate **Finance and Engineering** sign-off. It does not explicitly require Legal's written classification or identify the legal evidence that must be attached to the release record. The M7 minimum exit row in `IMPLEMENTATION-ROADMAP.md` also lists technical/payment evidence without naming the legal classification as a release artifact.
 
@@ -118,11 +118,11 @@ The specialist payment/legal documents impose a hard prerequisite, but the opera
 
 **Required remediation**
 
-1. Add a mandatory Legal/qualified-counsel approval item to the live-payment production gate.
-2. Require a written, current analysis covering legal entity, merchant-of-record, marketplace role, provider role, actual funds flow, collection/settlement control, refunds and merchant onboarding.
-3. Attach the opinion/decision reference, owner, source date and validity/review trigger to the release evidence record.
-4. Add a server-side no-go/feature-enable dependency: live merchant collection remains disabled until Legal, Finance, Security and Engineering approvals are recorded.
-5. Make the M7/M10 roadmap acceptance criteria point to the same approval evidence; do not maintain a separate informal approval process.
+1. Add a mandatory, capability-specific Legal classification to the live-payment launch gate in `PRODUCTION-READINESS-CHECKLIST.md` §12.3.
+2. Require a dated written classification of Nestora's actual legal entity, marketplace role, merchant-of-record model, provider role, and complete funds flow, including the current RBI PA marketplace-business restriction.
+3. Link the release record to the opinion, flow diagram, provider/merchant contract, LEG-DEC-004 through LEG-DEC-007 (and LEG-DEC-017 where applicable), Finance/CA approval, Security/Engineering/Product sign-offs, and implementation evidence.
+4. Make the live-payment feature flag fail closed until the approval packet is complete for the exact release, provider account, legal entity and capability.
+5. Separate sandbox/technical certification from legal authorization to process live third-party funds; explicitly distinguish owner-confirmed offline receipt recording and Nestora's own SaaS subscription from rent/deposit/payout flows, with separate classification.
 
 **Accountable owners:** Legal / qualified Indian counsel (classification); Finance (fund-flow/accounting); Product and Engineering (feature gate); Security (provider and operational controls).  
 **Closure evidence:** approved written classification, updated checklist and roadmap, and a test proving live collection cannot be enabled without the required approval state.
@@ -336,7 +336,7 @@ Do not resolve a finding by adding a note to only one document. Changes affectin
 | Finding | Primary owner | Dependency | Status |
 |---|---|---|---|
 | AUD-001 | Backend / Database | Domain state owners | CLOSED — documentation contract; runtime validation pending |
-| AUD-002 | Legal / Finance / Product / Engineering | Written fund-flow and entity classification | OPEN — live-payment hard stop |
+| AUD-002 | Legal / Finance / Product / Engineering | Written fund-flow and entity classification | OPEN — remediation documented; external counsel decision and release evidence pending |
 | AUD-003 | Product / Backend API / Security | Approved channels and requester model | OPEN |
 | AUD-004 | Backend / Database / Privacy | Approved case/event/evidence model | OPEN |
 | AUD-005 | Legal / Grievance owner / Support | Current applicability and statutory calendar | OPEN |
