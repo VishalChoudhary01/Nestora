@@ -651,6 +651,17 @@ Platform permission families:
 - platform.audit.read
 - platform.subscription.read, platform.subscription.manage, platform.subscription.adjust
 
+Additional organization permissions required by the detailed route inventory:
+- amenity.read, amenity.manage
+- billing.run.read, billing.run.preview, billing.run.execute
+- document.read
+- maintenance.attachment.upload
+- media.upload.complete, media.delete
+- member.invitation.read, member.manage
+- property.media.upload, unit.media.upload
+
+These keys are organization-plane permissions and are defined with baseline role/scope policy in ROLE-PERMISSIONS-MATRIX.md. Upload completion is bound to an existing upload intent; it does not authorize creation of a new target or change of parent. Generic document.read does not supersede the tenant-document, agreement, or financial-evidence relationship checks.
+
 Tenant permissions are relationship-based capabilities, not organization staff grants. Public visitors have only public marketplace capabilities.
 
 ---
