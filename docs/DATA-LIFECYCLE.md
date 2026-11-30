@@ -4,11 +4,15 @@
 **Product:** Nestora — India-first rental property management SaaS with an integrated rental marketplace  
 **Architecture:** TypeScript strict · Next.js App Router · modular monolith · PostgreSQL/Prisma · Redis-backed workers · private S3-compatible storage  
 **Default market settings:** India · INR · Asia/Kolkata  
-**Related specifications:** PRD, BUSINESS-RULES, STATE-MACHINES, DATABASE-SCHEMA, DATABASE-CONSTRAINTS, DATABASE-MIGRATIONS, AUTHENTICATION, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, ADMIN-GOVERNANCE, SECURITY, AUDIT-LOGGING, FILE-STORAGE, NOTIFICATIONS, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, DEPLOYMENT, BACKUP-AND-DISASTER-RECOVERY, INCIDENT-RUNBOOKS, LOCALIZATION-AND-I18N
+**Related specifications:** PRD, BUSINESS-RULES, STATE-MACHINES, DATABASE-SCHEMA, DATABASE-CONSTRAINTS, DATABASE-MIGRATIONS, AUTHENTICATION, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, ADMIN-GOVERNANCE, SECURITY, AUDIT-LOGGING, FILE-STORAGE, NOTIFICATIONS, BACKGROUND-JOBS, WEBHOOKS-AND-IDEMPOTENCY, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, DEPLOYMENT, BACKUP-AND-DISASTER-RECOVERY, INCIDENT-RUNBOOKS, LOCALIZATION-AND-I18N, LEGAL-AND-COMPLIANCE-CHECKLIST
 
 > This document defines the lifecycle architecture to implement. It is not a legal opinion, approved retention schedule, or evidence that deletion/anonymization jobs are deployed. Retention periods, lawful processing purposes, statutory timelines, cross-border transfers, and legal-hold rules must be approved by qualified counsel and the responsible privacy owner before production.
 
 ---
+
+## 0.1 Legal applicability and commencement source
+
+Use `LEGAL-AND-COMPLIANCE-CHECKLIST.md` for the dated DPDP commencement matrix, transitional IT Act/SPDI questions, Data Fiduciary/Processor role assessment, rights/grievance readiness and counsel-approved retention decisions. This document defines technical lifecycle behavior; it does not determine the lawful basis, statutory retention period or final legal role. Revalidate the law and commencement status for the actual release date.
 
 ## 1. Purpose
 
