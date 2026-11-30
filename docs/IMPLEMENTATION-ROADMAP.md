@@ -461,3 +461,543 @@ Maintain the following evidence table as work begins:
 | M11 — Native mobile | DEFERRED | — | M10 and stable production API |
 
 Update these statuses only with linked evidence and reviewer approval. If repository inspection shows existing implementation, replace the initial status with a verified assessment and cite the relevant commit, tests and deployment environment.
+
+
+---
+
+## 11. Evidence-driven milestone execution matrix
+
+This section makes each M0–M11 milestone executable and reviewable. It adds traceability, implementation sequencing, evidence and recovery requirements; it does not replace the milestone goals and acceptance criteria in Sections 3 and 7.
+
+### 11.1 How to read the traceability references
+
+- **BR references** point to stable rule IDs in BUSINESS-RULES.md. The ranges below are inclusive and must be checked against the current rulebook before implementation.
+- **State references** point to canonical sections in STATE-MACHINES.md. The state-machine section is authoritative for status names, guards, allowed transitions and side effects.
+- **API references** point to route groups in API-ROUTES.md. Representative paths and permissions are included where useful; the route inventory remains canonical.
+- **Use-case references** point to the numbered use-case families in API-BUSINESS-LOGIC.md. Route Handlers call these use cases; they do not own domain behavior.
+- **Data references** point to logical table groups in DATABASE-SCHEMA.md. These are proposed schema contracts, not evidence that Prisma models or migrations exist.
+- **Migration references** point to ordered phases in DATABASE-MIGRATIONS.md. A phase number is a dependency guide, not permission to generate or apply a migration before final schema and policy review.
+- **Test references** describe the minimum evidence for acceptance. TESTING.md owns the test harness, fixture isolation, tiers and shared test conventions.
+
+A rule range is not a claim that every rule in the family is relevant to every code change. The issue/PR must narrow it to the exact rules enforced by the slice and explain any applicable rule omitted from tests.
+
+### 11.2 Milestone-to-source traceability matrix
+
+| Milestone | Business rule IDs | State-machine sections / decisions | API route groups and representative permissions | Use-case families |
+|---|---|---|---|---|
+| M0 — Foundation | No domain BR range. Security, configuration and engineering standards apply cross-cuttingly. | No business aggregate state. Health/readiness and deployment lifecycle are operational contracts. | No domain route required beyond health/readiness endpoints approved by deployment design. | Runtime/bootstrap, configuration validation, health/readiness, database boundary, logging/error infrastructure. |
+| M1 — Identity/workspace | BR-ID-001..018; BR-ORG-001..003 where workspace bootstrap applies; BR-AUD-001..008 for authentication/security audit coverage. | STATE-MACHINES 3.1–3.3; decision gates SM-DEC-001 and SM-DEC-002. | API-ROUTES §3: POST /auth/register, /auth/verify-phone, /auth/resend-phone-otp, /auth/login, /auth/logout, /auth/password/reset; identity is public-challenge/authenticated-self, not organization RBAC. | API-BUSINESS-LOGIC §7 identity and authentication. Workspace creation begins only after verified identity; see §8.1. |
+| M2 — Authorization/staff/audit | BR-ORG-001..015; BR-PLAT-001..008; BR-AUD-001..008; BR-CON-001..008 where grants, revocation and ownership race. | STATE-MACHINES 4.1–4.5; decisions SM-DEC-003, SM-DEC-004 and SM-DEC-020. | API-ROUTES §5 organization/membership; §16 platform administration. Representative keys: organization.read, member.read, member.invite, member.suspend, member.remove, platform.admin_grant.create/manage, with exact registry names verified before coding. | API-BUSINESS-LOGIC §8 organization/access control and platform admin operations. |
+| M3 — Property inventory | BR-INV-001..010; applicable BR-ORG scope rules; BR-AUD-001..008 for sensitive inventory changes. | STATE-MACHINES §5.1 record lifecycle, occupancy and operational availability as independent dimensions. | API-ROUTES §6: /organizations/{organizationId}/properties, /properties/{propertyId}/units, archive/restore; permissions property.read/create/update/archive/restore and unit.read/create/update. | API-BUSINESS-LOGIC §9 property inventory and §9.3 media upload. |
+| M4 — Marketplace | BR-MKT-001..013; BR-APP-001..010; relevant BR-INV rules for listing eligibility; BR-AUD rules for moderation. | STATE-MACHINES §§5.2–5.5 listing, application, viewing and moderation/report lifecycles; decisions SM-DEC-005..008. | API-ROUTES §§4 and 7: public GET /marketplace/listings; organization listing draft/publish/pause/unpublish; application/viewing/report routes. Permission families listing.*, application.*, viewing.*; applicant own-resource routes remain relationship-based. | API-BUSINESS-LOGIC §10 marketplace, listing publication, search, applications and viewings. |
+| M5 — Tenant/tenancy | BR-TEN-001..009; BR-LEASE-001..015; BR-AGR-001..006; relevant BR-APP rules for approval handoff. | STATE-MACHINES §§6.1–6.3; decisions SM-DEC-009..011. | API-ROUTES §§8 and 13: tenant profiles, tenant invitations/documents, tenancy lifecycle, tenant self-service. Permission families tenant.*, tenancy.*, agreement.*; tenant self-service is relationship-based, not staff RBAC. | API-BUSINESS-LOGIC §§11–12 tenant linking, tenancy, move-in/out and agreements. |
+| M6 — Rent schedules/invoices | BR-BILL-001..012; BR-PAY-001..009; BR-CON-001..008 where recurring jobs, invoice uniqueness or concurrent balance updates apply. | STATE-MACHINES §§7.1–7.2 rent schedule, invoice document and derived balance; decision SM-DEC-012 and applicable SM-DEC-013. | API-ROUTES §9: rent-schedule and invoice routes; permission families rent_schedule.*, invoice.*. | API-BUSINESS-LOGIC §13 rent schedules, recurring invoice generation, manual invoice/credit and balance queries. |
+| M7 — Payments/refunds/ledger | BR-ONPAY-001..012; BR-OFFPAY-001..006; BR-REF-001..009; BR-ACC-001..008; BR-PAY-001..009; BR-CON-001..008; applicable BR-AUD rules. | STATE-MACHINES §§7.3–7.6 and §7.8; decisions SM-DEC-014 and SM-DEC-015. Keep payment attempt, captured payment, refund, settlement and ledger status separate. | API-ROUTES §10 and §18.1: tenant payment attempts/status; POST /webhooks/razorpay; offline receipt/confirm/reverse; payment allocation/reversal; refund request/approve/reject/status; settlement/reconciliation routes. Permission families payment.*, refund.*, reconciliation.*. | API-BUSINESS-LOGIC §§14.1–14.9 payment attempt/order, checkout verification, webhook, unknown outcome recovery, allocation, offline confirmation, refunds, settlement and ledger posting. |
+| M8 — Deposits/operations | BR-DEP-001..006; BR-EXP-001..005; BR-MNT-001..007; BR-NOT-001..008; applicable BR-ACC and BR-AUD controls. | STATE-MACHINES §7.7 deposits; §§8.1–8.4 expenses, maintenance, notifications and background jobs; decision gates SM-DEC-016..018. | API-ROUTES §§11, 12, 13, 14 and 15. Permission families deposit.*, expense.*, maintenance.*, notification.*, report.*. | API-BUSINESS-LOGIC §§15–18 deposits, expenses, maintenance, notifications, workers and reporting. |
+| M9 — SaaS/platform administration | BR-SUB-001..005; BR-PLAT-001..008; BR-AUD-001..008; applicable BR-CON rules for billing/idempotency. | STATE-MACHINES §§4.5, 8.5 and 8.6; decision SM-DEC-019 and platform support decision SM-DEC-020. | API-ROUTES §§16–17: /platform administration and /organizations/{organizationId}/subscription; permission families platform.*, subscription.*, subscription.invoice.*, subscription.payment.*. | API-BUSINESS-LOGIC §8.6 platform operations and subscription use cases when added to the canonical use-case inventory. |
+| M10 — Production hardening/launch | All applicable BR families; mandatory focus on BR-AUD-001..008, BR-CON-001..008, security/privacy/retention and financial correctness. | All state machines exercised in deployed workflows; no new status is introduced merely for operations. | API-ROUTES §§18.1–18.2, privileged platform operations, exports and operational endpoints; permission and workload-identity policy must be verified. | Cross-cutting: deployment, migrations, backup/restore, outbox/inbox, monitoring, incident response, reconciliation and release operations. |
+| M11 — Native mobile | Reuse the relevant BR-ID, BR-TEN, BR-LEASE, BR-BILL, BR-PAY, BR-ONPAY, BR-REF and BR-AUD rules; no duplicate mobile-specific business-rule authority. | Reuse authentication/session, tenancy, payment and notification states; no client-owned state transition. | Reuse stable API-ROUTES groups §§3, 8–10 and 13–17 as appropriate. No mobile-only privilege or alternate financial endpoint. | Reuse the same application use cases and API contracts; add a mobile transport/client adapter only. |
+
+### 11.3 Data and migration dependency map by milestone
+
+The table names logical data groups from DATABASE-SCHEMA.md and migration ordering from DATABASE-MIGRATIONS.md. Final table/column names, relationship options, nullability and uniqueness must be reconciled with the approved schema before migration generation.
+
+| Milestone | Principal logical data groups | Migration phases | Data-integrity gate before dependent code |
+|---|---|---|---|
+| M0 | PostgreSQL baseline; shared IDs/timestamps; environment/configuration; only the shared audit/idempotency/inbox/outbox primitives needed by the first slice. | Phase 00; selected Phase 01 primitives. | Empty-database migration succeeds; roles/extensions/connection limits are reviewed; no secrets in schema, fixtures or logs. |
+| M1 | users, credentials, sessions, phone_verification_challenges, email_verification_challenges, password_reset_tokens, login_attempts. | Phase 02 after baseline/shared primitives. | Unique normalized identity policy approved; challenge purpose/destination/expiry/replay constraints; raw session/reset tokens not persisted; safe account enumeration behavior. |
+| M2 | organizations, organization_members, organization_invitations, permissions, organization_roles, organization_role_permissions, member_roles, property_assignments, ownership_transfers; platform role/grant records. | Phases 03–04. | Exactly one primary owner invariant; organization-scoped composite relationships; permission registry ownership; revocation and grant ceiling; platform/organization foreign-key boundaries. |
+| M3 | properties, buildings, floors, rental_units, amenities, property_amenities, unit_amenities, property_media, unit_media. | Phase 05. | Composite organization/property relationships; valid optional hierarchy; archive/delete guards; no cross-organization child references. |
+| M4 | listings, listing_revisions where required, listing_media, saved_listings, rental_applications, application_status_history, application_internal_notes, property_viewings, listing_reports, moderation_actions. | Phase 06. | One listing-to-unit policy; listing eligibility; public projection allow-list; unique saved-listing identity; history preservation and moderation audit. |
+| M5 | tenant_profiles, tenant_documents, tenant_invitations, tenancies, tenancy_occupants, rental_agreements, agreement_versions, agreement_signatures, tenancy_status_history. | Phase 07. | Safe tenant-account link proof; same-organization relationships; exclusive occupancy exclusion/concurrency policy; date boundary decision; executed agreement-version immutability. |
+| M6 | rent_schedules, rent_schedule_versions, rent_schedule_items where needed, invoices, invoice_items, credit_notes, credit_note_items, invoice_number_sequences. | Phase 08 plus required Phase 01 worker/outbox primitives. | One invoice per approved billing identity; immutable issued snapshot; exact decimal/currency policy; effective-dated schedule versions; unique numbering; concurrent worker idempotency. |
+| M7 | payment_attempts, payment_attempt_allocations only if multi-invoice checkout is approved, payments, payment_allocations, refunds, payment_webhook_events, gateway_settlements, gateway_settlement_items, offline_payment_confirmations, accounts, ledger_transactions, ledger_entries, reconciliation_batches, reconciliation_items. | Phase 09 followed by Phase 10; Phase 01 inbox/outbox/idempotency must already be ready. | Provider-account-scoped unique identities; durable webhook inbox; allocation/refund concurrency; confirmed-payment-only allocation; balanced per-currency journals; immutable source facts and idempotent posting. |
+| M8 | security_deposits, deposit_transactions, financial_adjustments, expense_categories, expenses, expense_attachments, maintenance_requests, maintenance_comments, maintenance_attachments, maintenance_status_history, notifications, notification_deliveries, notification_preferences. | Phase 10 for deposit/accounting dependencies; Phase 11 for operations and notifications. | Deposit liability separate from rent; bounded deductions/refunds; expense approval and paid state separation; maintenance scope; private attachment authorization; notification idempotency. |
+| M9 | Subscription plans/versions, organization subscriptions, entitlements/usage, subscription invoices/payments, platform finance and support/audit records as defined in the final schema. | Phase 12. | No subscription/rent record mixing; entitlement enforcement server-side; platform identity/scope separation; idempotent plan transitions and billing. |
+| M10 | Hardening constraints/indexes; retention/archival metadata; reconciliation and restore evidence; operational configuration and monitoring records where approved. | Phase 13 and any reviewed expand/contract hardening migration. | Backup/PITR restore, restore-gap reconciliation, migration rehearsal, index/constraint validation, production access review and rollback/forward-fix evidence. |
+| M11 | Prefer no new domain tables. Add device/push registration records only after a separate schema decision and privacy/retention review. | No default new phase; reviewed additive migration only if a real mobile capability requires persistence. | Existing API/resource authorization remains authoritative; token revocation, device ownership, expiry and deletion policy tested. |
+
+### 11.4 Milestone execution cards
+
+Each card defines the minimum implementation order, proof and recovery boundary. The narrower feature issue must still list the exact changed files and rules.
+
+#### M0 — Engineering foundation
+
+**Implementation order**
+1. Audit the actual repository, lockfile, runtime, scripts, framework versions and existing routes.
+2. Decide and pin the supported Node.js/package-manager/tooling versions.
+3. Add server-only validated environment configuration and a safe example file.
+4. Establish database client and migration execution boundary only after version compatibility is confirmed.
+5. Establish structured logs, request correlation, health/readiness and safe error contracts.
+6. Add deterministic unit/integration test harness and CI jobs.
+7. Prove a clean clone and empty-database path before beginning a domain slice.
+
+**Minimum test evidence**
+- Clean install from committed lockfile on supported runtime.
+- Invalid/missing required environment value fails safely; no secret appears in browser bundle or logs.
+- Health/readiness does not expose environment values, stack traces or credentials.
+- Database connection failure is distinguishable from process liveness.
+- Typecheck, lint, tests and production build run through the same CI commands as local verification.
+- Migration test starts from an empty database and captures the reviewed SQL/result.
+
+**Acceptance evidence**
+- Repository/toolchain audit attached to the M0 issue.
+- CI run on the exact PR commit.
+- Redacted environment validation tests and database migration log.
+- Reviewer confirms the implemented starter matches the approved architecture or records an ADR deviation.
+
+**Rollback/recovery boundary**
+- Revert application/config changes when no persistent data has been written.
+- Treat schema changes as forward-fix unless a migration-specific recovery plan proves reversal is safe.
+- Never delete environment secrets or user files while reverting scaffolding.
+
+#### M1 — Identity, phone verification and workspace bootstrap
+
+**Implementation order**
+1. Approve required identity/contact and verification policy; resolve SM-DEC-001/002.
+2. Add identity schema and constraints.
+3. Implement password hashing, registration challenge, OTP send/verify, resend/cooldown and rate limits.
+4. Implement session issuance, rotation, logout, logout-all, password recovery and revocation.
+5. Add workspace creation only after verified identity; create organization and primary-owner membership atomically.
+6. Add audit and notification/outbox behavior for security-sensitive lifecycle events.
+
+**Minimum tests**
+- Valid/invalid registration; missing or malformed required contact fields; normalized duplicate identity.
+- OTP wrong purpose/destination, expired, consumed, replayed, attempt-exhausted, resend cooldown and provider failure.
+- Rate limiting and generic public response prevent account enumeration.
+- Password hashing and credential reset; reset revokes sessions under approved policy.
+- Session rotation, logout, logout-all, expiry and suspended/revoked access.
+- Two independent users create isolated organizations; workspace creation retry does not create duplicate owner/workspace.
+
+**Acceptance evidence**
+- API contract tests for the auth routes.
+- PostgreSQL uniqueness and concurrent verification tests.
+- Security review for cookie/session/CSRF/rate-limit choices.
+- E2E register → verify phone → login → create workspace.
+- Audit evidence for registration/verification/session/security changes.
+
+**Rollback/recovery boundary**
+- Disable the affected registration/verification route or provider feature flag; preserve existing users and challenge evidence.
+- Revoke compromised sessions/tokens; never restore a consumed OTP or reactivate a revoked raw token.
+- Use additive corrections for identity data; do not delete accounts to hide duplicate identity defects.
+- Roll back only additive schema pieces with no dependent production data; otherwise use a forward migration.
+
+#### M2 — Authorization, staff, platform governance and audit
+
+**Implementation order**
+1. Finalize organization vs platform security planes and actor-context model.
+2. Introduce the canonical permission registry and role templates.
+3. Implement membership, invitation, role assignment, property assignment and revocation.
+4. Implement server-side policy evaluation and repository/resource scoping.
+5. Implement ownership transfer and administrative/support grants as separate protected workflows.
+6. Persist required audit events in the same transaction as critical state changes.
+7. Add route-to-permission registry drift test before expanding route surface.
+
+**Minimum tests**
+- Owner A cannot list/read/mutate Owner B organization resources by identifier substitution.
+- Manager can access only assigned properties and only explicitly granted finance/operational capabilities.
+- Revoked/suspended membership and platform grants lose access at the required freshness boundary.
+- Custom role cannot grant platform, primary-owner or out-of-ceiling permissions.
+- Owner transfer concurrency leaves exactly one primary owner and preserves history.
+- Support grant is case-scoped, expires/revokes and does not permit financial mutation by default.
+- Permission denial, sensitive read and approved mutation generate expected audit events.
+
+**Acceptance evidence**
+- Complete permission registry and route inventory parity report.
+- Positive, negative, cross-organization, cross-property and revocation tests.
+- Ownership-transfer integration test and audit record.
+- Security reviewer approval of platform/organization separation and step-up/approval policies.
+
+**Rollback/recovery boundary**
+- Revoke unsafe grants and disable the affected route/permission; do not delete historical grants or audit rows.
+- For a faulty permission rollout, restore the prior registry version or remove the specific grant through the reviewed migration/service workflow.
+- Do not restore privileges automatically when reverting an application deployment.
+- Ownership-transfer corrections require an explicit audited transfer/reversal procedure, not manual owner-column edits.
+
+#### M3 — Property inventory
+
+**Implementation order**
+1. Implement property create/read/update and organization scoping.
+2. Add optional buildings/floors only if the approved product scope needs them.
+3. Implement units and hierarchy validation.
+4. Implement archive/restore rules and safeguards for referenced/occupied units.
+5. Add private property/unit media through upload intent, quarantine, scanning and authorized download.
+6. Add inventory dashboards from defined source records.
+
+**Minimum tests**
+- Same-organization and correct-property parent/child references.
+- Cross-organization property/unit/building/floor IDs denied at application and database boundaries.
+- Archive/restore eligibility and uniqueness; referenced/occupied inventory cannot be destructively deleted.
+- Concurrent create/update and stale version behavior.
+- Private media MIME/size/quarantine and signed-download authorization.
+- Assigned manager access vs unassigned property denial.
+
+**Acceptance evidence**
+- PostgreSQL composite-FK and constraint tests.
+- API tests for property/unit CRUD and lifecycle commands.
+- E2E create property → create unit → archive/restore under authorized role.
+- Private media access test for both authorized and unauthorized actors.
+
+**Rollback/recovery boundary**
+- Disable writes to the affected inventory feature while retaining reads where safe.
+- Hide/unpublish dependent listings before correcting invalid inventory references.
+- Prefer archive/forward-fix; do not hard-delete units with tenancy, application, invoice, payment or audit history.
+- Reconcile object-storage objects and DB metadata before any cleanup.
+
+#### M4 — Marketplace and applicant workflows
+
+**Implementation order**
+1. Implement listing draft from an eligible unit.
+2. Implement media association and public/private projection boundary.
+3. Implement publish/pause/unpublish/archive as guarded state transitions.
+4. Build public search/read from an allow-listed projection.
+5. Add saved listings, applications and viewing requests with own-resource identity.
+6. Add owner review, moderation/report and cache invalidation/outbox behavior.
+
+**Minimum tests**
+- Archived, occupied, unavailable or otherwise ineligible units cannot publish.
+- Publish re-checks eligibility in the authoritative transaction under concurrent inventory changes.
+- Public API omits tenant PII, internal notes, private documents and owner-only metadata.
+- Applicant reads only own applications/viewings; staff reads follow property scope.
+- Duplicate submit is idempotent; withdrawal/review/moderation transitions follow state guards.
+- Search pagination is bounded; filters use allowed fields; cache invalidation occurs after committed publication state.
+- Private/unscanned media cannot appear in public listing projection.
+
+**Acceptance evidence**
+- Public DTO privacy snapshot/contract tests.
+- Listing eligibility and concurrent publish/unpublish integration tests.
+- E2E public discovery → application/viewing → owner review.
+- Moderation audit evidence and indexed-query plan for representative search.
+
+**Rollback/recovery boundary**
+- Pause/unpublish affected listings without deleting listing or application history.
+- Rebuild the public projection from authoritative records after a projection defect.
+- Invalidate cache after the corrected committed state; do not restore stale public data as a rollback shortcut.
+- Revert a search-indexer deployment independently of source listing state where possible.
+
+#### M5 — Tenant profiles, tenancy and agreements
+
+**Implementation order**
+1. Create tenant profiles with strict organization scope and minimal PII exposure.
+2. Implement invitation and verified account-link proof; resolve duplicate/mismatched identity handling.
+3. Implement tenancy draft, submit, approve, activate, move-in, notice, renewal and move-out.
+4. Enforce occupant links and exclusive unit occupancy/date-boundary policy.
+5. Implement agreement aggregate, immutable versions, signer identity/evidence and authorized downloads.
+6. Connect approved applications to tenancy without treating application approval as automatic activation.
+
+**Minimum tests**
+- Tenant profile can exist before account link, but unverified contact alone cannot link an account.
+- Tenant sees only own tenancy, occupants, agreements and documents.
+- Cross-organization tenant and document IDs are denied.
+- Two exclusive active tenancies cannot overlap, including a two-connection concurrent race.
+- Date adjacency/inclusive-vs-exclusive boundary follows approved decision.
+- Application approval does not activate tenancy without activation prerequisites.
+- Executed agreement versions/signatures are immutable and access-controlled.
+- Move-out preserves prior history, invoices, payments and evidence.
+
+**Acceptance evidence**
+- PostgreSQL overlap/exclusion concurrency tests.
+- E2E owner onboarding tenant → verified link → tenancy approval/activation → agreement.
+- Tenant self-service E2E with cross-tenant denial.
+- Legal/product approval for agreement execution and signer evidence.
+
+**Rollback/recovery boundary**
+- Suspend the affected transition rather than deleting a tenancy or agreement.
+- Correct an incorrect date/status through an authorized audited correction preserving prior version/history.
+- If an agreement execution provider is ambiguous, verify the same execution reference; do not create duplicate signing sessions without policy.
+- Preserve tenant documents and legal holds during deployment rollback.
+
+#### M6 — Rent schedules and invoices
+
+**Implementation order**
+1. Approve timezone, billing-day fallback, proration, grace/late-fee and rounding decisions.
+2. Implement effective-dated rent schedule versions and recurring charge definitions.
+3. Implement invoice generation identity and recurring billing job/outbox.
+4. Implement invoice items, numbering, draft/issue and immutable issued snapshot.
+5. Implement credit notes/adjustments as separate records.
+6. Implement derived outstanding/overdue calculations and tenant/owner read models.
+
+**Minimum tests**
+- Amount, currency and rounding use exact decimal arithmetic and approved scale.
+- Month-end, leap-year, due-date and organization-timezone boundaries.
+- Schedule version changes affect only future eligible invoices; issued invoice remains immutable.
+- Duplicate/concurrent billing jobs create one invoice per approved tenancy/period identity.
+- Ended/suspended tenancy follows approved billing cut-off.
+- Credit note changes collectible balance without rewriting issued invoice.
+- Invoice number concurrency, unique period and retry/recovery behavior.
+
+**Acceptance evidence**
+- Product/Finance decision record for billing calendar and arithmetic.
+- Clean and upgrade migration tests.
+- PostgreSQL concurrent invoice-generation test.
+- E2E tenancy/rent schedule → generated invoice → issued invoice → derived balance.
+- Audit/outbox and retry evidence for recurring billing.
+
+**Rollback/recovery boundary**
+- Disable or pause new billing runs while retaining existing invoice reads.
+- Do not delete issued invoices or rewrite historical rent schedules to repair past billing.
+- Use approved credit note/reissue or future-period correction workflow.
+- Resume recurring jobs only after checking job identity, already-created invoice keys and outbox state.
+
+#### M7 — Payments, refunds and ledger
+
+**Implementation order**
+1. Resolve offline confirmation (SM-DEC-014), refund approval/retry (SM-DEC-015), partial/split allocation and unapplied-funds policies.
+2. Approve merchant model, provider account, test/live credential isolation and accounting chart/mapping.
+3. Implement logical payment attempt and provider order adapter; never perform provider call inside a DB transaction.
+4. Implement checkout UX that presents pending/unknown states and cannot mark success.
+5. Implement raw-body signed webhook intake, durable inbox, idempotent worker and provider lookup.
+6. Implement capture finalization, allocations, unapplied funds and balanced journal in one local transaction.
+7. Implement offline receipt pending/confirmation and audit.
+8. Implement refund request/approval/provider submission/reconciliation and accounting compensation.
+9. Implement settlement import, bank match and finance exception queue.
+10. Certify sandbox and rehearse failure/duplicate/restore scenarios before any live switch.
+
+**Minimum tests**
+- Valid/invalid provider signature, wrong merchant account/order/amount/currency.
+- Duplicate event, different event IDs for same payment, out-of-order failure after success and late success after expiry.
+- Provider order/payment/refund timeout remains unknown and resolves using the same logical identity.
+- Provider capture followed by DB rollback; retry finalizes exactly one payment/allocation/journal.
+- Concurrent invoice allocation and cumulative refund-cap race against real PostgreSQL.
+- Online/offline race, settled invoice during checkout, overpayment and unapplied-funds disposition.
+- Offline receipt unauthorized actor, wrong property, duplicate bank reference, pending/rejected confirmation and maker-checker.
+- Full/partial refund, approval payload mutation, unknown response and provider success/local ledger failure.
+- Settlement gross/fee/tax/net and bank-credit reconciliation with missing/duplicate/mismatch rows.
+- Tenant cannot read another tenant's attempt/payment/receipt; manager/platform support cannot exceed explicit grant.
+
+**Acceptance evidence**
+- Provider sandbox test report and verified provider contract/version.
+- Reviewed migrations and database uniqueness/constraint/concurrency proof.
+- Webhook inbox/outbox/worker replay evidence.
+- Balanced journal evidence by currency and traceable source identity.
+- Finance-approved accounting mapping and documented unresolved exceptions.
+- Reconciled provider settlement and bank evidence for test period.
+- Signed finance/security/engineering gate before live credential activation.
+
+**Rollback/recovery boundary**
+- Feature-flag or circuit-break **new** checkout/refund submissions when unsafe; continue safe webhook intake and reconciliation.
+- Never mass-mark attempts failed, cancel captured payments or blindly replay provider requests.
+- External capture/refund is irreversible by application rollback; resolve with provider evidence and explicit compensating refund/reversal.
+- Roll database forward where a destructive reversal would lose financial evidence; pause financial mutation workers until restored data is reconciled.
+- Restore service only after existing attempts, captures, refunds, inbox/outbox, ledger and settlement are reconciled.
+
+#### M8 — Deposits and operations
+
+**Implementation order**
+1. Implement deposit obligation/receipt and separate liability movements.
+2. Implement deductions, disputes and refund with amount ceilings and evidence.
+3. Implement expense draft, submission, approval, paid event and reversal.
+4. Implement maintenance request, assignment, comments, attachment and lifecycle.
+5. Implement notification preference, templates, delivery attempts and durable retry.
+6. Implement occupancy/financial/operations reports from authoritative records.
+
+**Minimum tests**
+- Deposit receipt is not rent revenue; deductions/refunds cannot exceed held amount under concurrency.
+- Disputed/incorrect deduction preserves original facts and approval/evidence.
+- Expense approval and mark-paid are separate; unauthorized actor cannot approve or pay.
+- Maintenance tenant visibility, property assignment, comments and private attachments.
+- Notification duplicates, provider failure, retry, preference and recipient-scope checks.
+- Reports reconcile to invoices, collections, deposits, expenses and maintenance source records.
+
+**Acceptance evidence**
+- Deposit ledger/liability review by Finance.
+- PostgreSQL cap/concurrency tests.
+- Tenant/owner/staff maintenance E2E.
+- Notification retry and provider callback test report.
+- Report reconciliation sample with as-of date, timezone, scope and currency.
+
+**Rollback/recovery boundary**
+- Disable affected mutation/notification producer but keep historical records readable.
+- Retry notifications independently; never undo a financial record because a notification failed.
+- Correct deposits/expenses through explicit reversal or adjustment.
+- Preserve maintenance and attachment evidence; deletion follows file/data lifecycle policy.
+
+#### M9 — SaaS subscriptions and platform administration
+
+**Implementation order**
+1. Approve plan catalogue, entitlement definitions, trial/grace/cancellation and usage-measurement policy.
+2. Implement separate subscription aggregate and entitlement evaluation.
+3. Implement subscription invoices/payments using platform financial identity and distinct source references.
+4. Implement upgrade/downgrade/cancel/reactivate lifecycle.
+5. Implement platform administration, support case access, moderation and suspension with approval/audit.
+6. Prove subscription delinquency cannot corrupt tenant rental obligations or erase organization history.
+
+**Minimum tests**
+- Entitlement enforced server-side across UI/API/worker paths.
+- Organization cannot self-assign a higher plan by changing a client payload.
+- Plan transitions are idempotent, versioned and audited.
+- Subscription invoices/payments cannot be allocated to rent invoices.
+- Platform Finance and Support cannot silently become organization members or access organization financial PII.
+- Suspension preserves inventory, tenancy and financial history; reinstatement follows policy.
+
+**Acceptance evidence**
+- Approved commercial and entitlement decision record.
+- Subscription billing contract and independent test ledger.
+- Cross-plane authorization and support-grant expiry tests.
+- E2E plan change → entitlement effect → subscription invoice/payment.
+- Product/Finance/Security sign-off.
+
+**Rollback/recovery boundary**
+- Disable new plan changes/checkout while continuing to evaluate existing entitlements under an approved fallback.
+- Do not delete subscription invoices/payments or rewrite historical plan periods.
+- Use explicit entitlement correction or credit/refund flow.
+- If a platform grant is over-broad, revoke it and invalidate caches; do not undo unrelated organization membership.
+
+#### M10 — Production hardening and launch
+
+**Implementation order**
+1. Freeze release scope and enumerate every enabled capability.
+2. Verify environment isolation, secrets, database roles, backups and deployment topology.
+3. Rehearse migrations on a production-like copy, including lock/timeout and recovery paths.
+4. Run full security/privacy/tenant-isolation review and resolve critical/high findings.
+5. Validate dashboards, alert thresholds, on-call ownership and incident contacts.
+6. Perform backup restore and restore-gap reconciliation.
+7. Perform worker restart, queue outage, webhook backlog, provider outage and payment reconciliation exercises.
+8. Run performance/load and accessibility checks against representative workloads.
+9. Complete production-readiness checklist and record independent GO/NO-GO approval.
+10. Promote a specific tested artifact gradually and verify smoke checks before enabling sensitive writes.
+
+**Minimum tests and drills**
+- Full unit/API/PostgreSQL/E2E suite on the release commit.
+- Two-organization and two-tenant isolation/security suite.
+- Migration from supported previous schema and clean install.
+- Restore to isolated environment, validate data and reconcile external provider gap.
+- Worker crash before/after commit, queue outage, outbox replay and dead-letter recovery.
+- Provider outage, invalid webhook signature, unknown payment/refund and settlement mismatch drill.
+- Secret rotation/revocation and access review.
+- Load test for critical read/write/query patterns; accessibility audit for core journeys.
+- Incident exercise with named commander, technical lead, Finance/Security and customer communication owner.
+
+**Acceptance evidence**
+- Production-readiness record for exact commit/artifacts/environment.
+- CI and E2E run links; migration rehearsal and restore log.
+- Pen-test/security/privacy findings and closure/accepted-risk evidence.
+- Dashboard/alert screenshots or query links and successful test alert.
+- Rehearsed operational runbooks and signed recovery drill.
+- Finance reconciliation sign-off and legal/privacy review where required.
+- Explicit GO/NO-GO with approvers.
+
+**Rollback/recovery boundary**
+- Application artifact rollback is permitted only when database changes are backward compatible with both versions.
+- Use expand-and-contract; do not reverse an applied destructive migration as a routine deployment rollback.
+- For incompatible or irreversible data changes, stop promotion and use a forward-fix or rehearsed restore with recovery-gap reconciliation.
+- Keep payment/webhook intake and evidence preservation safe during a UI rollback.
+- Define per-capability kill switches; do not assume all features can be safely disabled with one global switch.
+
+#### M11 — Native mobile (later)
+
+**Implementation order**
+1. Confirm M10 release gates and stable versioned API contracts.
+2. Define mobile architecture, supported OS versions, secure storage and deep-link ownership in an ADR.
+3. Reuse authentication/session, tenant relationship, permissions and API DTOs.
+4. Implement tenant self-service before owner/manager workflows unless product usage proves another priority.
+5. Implement secure document access, push-token registration and deep links only with consent/retention policy.
+6. Add offline/read-only behavior carefully; no offline authority for payment, tenancy or approval mutations.
+7. Release through controlled mobile beta and app-store review.
+
+**Minimum tests**
+- Secure token storage, rotation, logout/revocation and lost-device handling.
+- Deep links cannot bypass API authorization or switch tenant/organization scope.
+- API contract parity with web; no duplicated business rules or client-side financial calculations.
+- Document URLs expire and re-check access.
+- Push token is bound to authenticated user/device and can be revoked.
+- Offline states do not queue unsafe financial/tenancy/admin mutations for blind replay.
+- Accessibility, screen size, network transition and app upgrade tests.
+
+**Acceptance evidence**
+- Mobile ADR and threat/privacy review.
+- Contract tests against the same API schema.
+- Device matrix and beta E2E results.
+- Token revocation, deep-link and private-document security evidence.
+- Support/release/rollback plan for mobile versions.
+
+**Rollback/recovery boundary**
+- Revoke mobile release or disable affected remote capability where the app supports it.
+- Preserve server-side authorization and API compatibility; never rely on app removal as access revocation.
+- Version server contracts before breaking changes and maintain a compatibility window for supported clients.
+- Revoke compromised push/device tokens and sessions without deleting user financial history.
+
+### 11.5 Required evidence packet for every slice
+
+Attach or link the following evidence to each implementation issue/PR. Mark a field N/A only with a reason and reviewer.
+
+| Evidence item | Required content |
+|---|---|
+| Scope and traceability | User outcome, in-scope BR IDs, state sections, API routes, permissions and use cases |
+| Repository baseline | Base commit, branch, actual files/dependencies inspected and any deviations from target docs |
+| Data/migration | Schema diff, migration SQL, preflight/lock notes, empty DB and upgrade result, backfill result and recovery plan |
+| Authorization | Actor/security plane, resource scope, positive and negative access tests, cross-tenant test |
+| State and business invariants | Allowed/forbidden transition tests and invariant assertions |
+| Side effects | Audit/outbox records, notification/provider calls, idempotency key and retry behavior |
+| Test execution | Exact commands, CI run, PostgreSQL version/fixture strategy, unit/integration/contract/E2E results |
+| Failure proof | Relevant timeout, duplicate, concurrency, worker crash, provider failure or rollback/forward-fix test |
+| Security/privacy | Secret/log review, data minimization, file access/retention and threat findings |
+| Operations | Logs/metrics/traces, alert, runbook, feature flag and operational owner |
+| Release | Tested commit/artifact, environment, migration version, smoke result and deploy/rollback/forward-fix decision |
+| Review | Code reviewer, domain/product owner and specialist approval where required; open decisions and accepted risk |
+
+A green CI run without the right tests is not evidence that a business invariant is correct. A screenshot is not evidence of tenant isolation. A successful sandbox redirect is not evidence of payment finalization or settlement.
+
+### 11.6 Migration, release and rollback policy across all milestones
+
+1. **Add before remove.** Prefer additive schema changes and backward-compatible code before removing old columns, enums, routes or projections.
+2. **One migration owner.** Production migrations run through one controlled deployment job, not concurrently from web or worker instances.
+3. **Preflight first.** Check database identity, migration history, row counts, lock risk, invalid existing data and backup/restore state.
+4. **Rehearse large operations.** Backfills and index/constraint validation run in bounded batches or an approved PostgreSQL online pattern.
+5. **Keep mixed-version compatibility.** During rolling deploy, old and new web/worker code must tolerate the schema version until the contract phase is approved.
+6. **No routine rollback of destructive migrations.** Revert application code only when schema remains compatible; otherwise forward-fix or use an approved restore plan.
+7. **External effects need compensation.** Provider captures/refunds, sent messages, signed agreements and uploaded/deleted objects may not be undone by application rollback.
+8. **Pause only the unsafe operation.** Preserve safe reads, evidence intake, webhook verification and reconciliation when possible.
+9. **Reconcile after restore.** Compare restored internal state with provider, bank, notification and storage facts over the recovery gap before resuming writes.
+10. **Record exact versions.** Migration ID, application commit, worker commit, provider mode, environment, feature flags and test evidence belong in the release record.
+11. **No implicit data loss.** A rollback plan must state which data can be lost, which facts are external/irreversible and how they will be reconstructed.
+12. **Forward-only correction where necessary.** Financial, legal and identity records are corrected by explicit versioned/compensating actions, not destructive rewrites.
+
+### 11.7 Milestone sequencing and parallel-work constraints
+
+- M0 is the required foundation. Do not begin domain write paths until environment, database migration, CI and test boundaries are reproducible.
+- M1 precedes M2 because organization membership and owner authority depend on trusted identity/session context.
+- M2 precedes M3–M9 because each workspace feature needs authorization, property/resource scope and audit behavior.
+- M3 precedes M4 because listings must reference valid inventory.
+- M4 precedes M5 only for the marketplace-to-applicant conversion path. Direct owner-created tenant/tenancy onboarding may be developed as a separately gated sub-slice if its identity, authorization and inventory dependencies are met; do not create a fake marketplace dependency for direct onboarding.
+- M5 precedes M6 because recurring rent schedules and invoices require an authorized tenancy/billing relationship.
+- M6 precedes M7 because rental collection depends on issued invoices and authoritative outstanding balances.
+- M7 precedes M8 only for workflows that depend on payment/refund/ledger primitives. Maintenance and notifications may be implemented earlier as isolated sub-slices after M2/M3, but must not bypass the milestone exit requirements or create unreviewed schema duplication.
+- M9 follows core rental/payment operations to prevent platform subscription concerns from distorting tenant rent accounting.
+- M10 is a launch gate, not a feature bucket that can be skipped. Hardening begins earlier, but launch acceptance requires evidence across all enabled capabilities.
+- M11 remains deferred until web APIs and production workflows are stable.
+
+Parallel work is allowed only for independent read-only documentation, UI prototypes, test design or bounded features with stable contracts. Do not parallelize conflicting schema migrations, shared enum design, permission-registry edits, financial posting rules or deployment changes without one named integration owner.
+
+### 11.8 Blocking decision register by implementation family
+
+The existing decision tables in PRD.md, BUSINESS-RULES.md, STATE-MACHINES.md, FINANCIAL-DOMAIN.md, ROLE-PERMISSIONS-MATRIX.md and API documents remain authoritative. This table provides a milestone gate index, not a second decision source.
+
+| Family | Source decision references | Must be resolved before |
+|---|---|---|
+| Identity and verification | SM-DEC-001, SM-DEC-002; corresponding PRD/authentication decisions | Enforcing required contact verification, uniqueness and recovery behavior |
+| Workspace and platform governance | SM-DEC-003, SM-DEC-004, SM-DEC-020; role matrix/admin-governance decisions | Organization suspension/closure, owner transfer, platform support elevation |
+| Inventory and marketplace | SM-DEC-005..008; listing/application/viewing decisions | Reservation/hold, listing expiry/moderation, guest applications and viewing commitments |
+| Tenancy and agreement | SM-DEC-009..011; tenancy/agreement decision register | Occupancy boundary, activation prerequisites, executed agreement/signature evidence |
+| Billing | SM-DEC-012, SM-DEC-013; financial-domain invoice/credit policy | Proration, due-date rules, credit note and invoice balance impact |
+| Payments/offline/refunds | SM-DEC-014, SM-DEC-015; Financial Domain and payment decision registers | Offline confirmation, refund threshold/retry/cap, allocation, unapplied funds and live gateway |
+| Deposits/expenses/maintenance | SM-DEC-016..018; finance/operations policy | Deposit deductions/refunds, expense approval, maintenance SLA/reopen |
+| SaaS subscriptions | SM-DEC-019; subscription commercial decision register | Plans, trials, grace periods, entitlement and subscription billing |
+| Production/privacy | Retention/legal/incident decisions in DATA-LIFECYCLE, SECURITY and release checklist | Production retention, legal hold, data deletion, incident notification and launch approval |
+
+A decision is resolved only when the decision owner, selected behavior, alternatives, rationale, effective date and impacted documents are recorded. A code default or an unreviewed value in an example is not approval.
+
+### 11.9 Change and drift control
+
+When an implementation reveals that a route, rule, table, permission or state is missing:
+
+1. Stop the affected implementation path if the missing item changes security, money, identity, legal evidence or irreversible external behavior.
+2. Identify the source document owner and propose the smallest consistent update.
+3. Update BR/SM, schema/constraints, API/use-case and permission documents together where applicable.
+4. Add a decision/ADR for a changed architectural or product policy.
+5. Update this roadmap's slice mapping and acceptance evidence.
+6. Add regression tests before marking the issue ready for implementation review.
+7. Do not silently create an alternate enum, route, permission alias or shadow table.
+
+The implementation must pass a source-to-code drift review: every implemented route has an API inventory entry and authorization policy; every persisted state has a canonical state-machine entry; every financial write has a business rule, transaction/idempotency identity, journal/reversal and reconciliation behavior; every schema relationship has a constraint/migration strategy.
+
