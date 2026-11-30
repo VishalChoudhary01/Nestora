@@ -23,7 +23,7 @@
 - DATA-LIFECYCLE.md owns retention, export, erasure and downstream propagation.
 - SECURITY.md, TESTING.md, IMPLEMENTATION-ROADMAP.md and DEPLOYMENT.md own security, quality, sequencing and release evidence.
 
-> This document is an implementation target, not evidence that translated catalogues, locale routing, user preferences, fonts, localized notifications, localized PDFs or language selection are implemented. It does not approve any legal/tax translation, currency conversion, date/calendar policy or country rollout. Localization changes presentation and communication; it never changes the authoritative meaning or value of a source-domain record.
+> This document is an implementation target, not evidence that translated catalogues, locale routing, user preferences, fonts, localized notifications, localized PDFs or language selection are implemented. It does not approve any legal/tax translation, currency conversion, date/calendar policy or country rollout. It is not legal advice, a legal opinion or a determination of statutory compliance. Localization changes presentation and communication; it never changes the authoritative meaning or value of a source-domain record.
 
 ---
 
