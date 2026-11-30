@@ -663,6 +663,14 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Defined scoped counsel applicability, receipt semantics, effective-dated policies, independent statutory clocks, officer appointment, acknowledgement/redressal evidence, seller/NCH handoffs, escalation, privacy, audit and tests.
 - AUD-005 is partially remediated at the documentation level only. Counsel applicability, officer appointment, NCH readiness, schema/API/worker implementation and release evidence remain open. No compliance or production capability is claimed.
 
+### AUD-006 — offline payment persistence decision resolved
+
+- Created `OFFLINE-PAYMENT-CONFIRMATION-AND-RECONCILIATION.md` (23 sections).
+- Added ADR-020 selecting Option B: pending offline claims use `offline_payment_submissions`; a canonical `payments` row is created only after authorized confirmation.
+- Reconciled Business Rules, State Machines, Database Schema/Constraints, Payment Flows, Financial Domain, Finance Runbook, API routes/contracts/business logic, role permissions, Authorization, Audit Logging, M7 roadmap and README.
+- Removed the two competing persistence options from the canonical specification. Pending submissions cannot allocate, settle invoices, post collection journals or generate payment receipts.
+- AUD-006 is resolved at design level but remains partially open for Product/Finance/Security policy ratification, implementation, migration, tests and release evidence.
+
 ## Next recommended task — remediate audit findings
 
 Use `DOCUMENTATION-CONSISTENCY-AUDIT.md` as the active findings register. AUD-001 is closed at the documentation-contract level; runtime schema/ORM validation remains a pre-generation task. Resolve AUD-002 before any live merchant collection and AUD-006 before M7 offline-payment implementation. Then close AUD-003/AUD-004 before enabling customer support and AUD-005 before enabling any legally covered grievance workflow. Update all affected source-of-truth documents together, add regression tests, and attach decision/implementation evidence before closing each finding. Do not author another broad specification until the P0/P1 contracts are reconciled.
