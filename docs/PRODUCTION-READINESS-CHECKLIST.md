@@ -673,6 +673,23 @@ Numeric latency, throughput and capacity thresholds must come from the approved 
 - [ ] Support hours and out-of-hours expectations are published accurately.
 - [ ] No customer is promised an SLA or feature that operations cannot deliver.
 
+### 24.1 Statutory consumer grievance readiness — conditional on Legal applicability
+
+- [ ] Dated counsel opinion confirms applicability by legal entity, service/activity, supplier role, consumer and intake channel; unresolved classification remains gated.
+- [ ] Formal grievance officer and deputy/continuity appointment, public contact details and command permissions are verified.
+- [ ] Source receipt, authoritative entity receipt and system ingestion timestamps are distinct and auditable.
+- [ ] 48-hour acknowledgement and one-calendar-month redressal calculation use a counsel-approved, versioned rule and boundary tests.
+- [ ] Statutory clock cannot pause/reset on queue, assignment, seller/provider/customer waiting, ticket closure or internal SLA events.
+- [ ] Original complaint and officer-recorded copy are separately preserved; amended Rule 4(5) copy workflow is tested for complaints governed from 1 January 2027.
+- [ ] Effective-date transition from the original 2020 Rules to the 2026 Amendment is rehearsed; no future requirement is misrepresented as already effective.
+- [ ] NCH partnership/convergence requirement from 1 January 2027 is assessed and completed where the covered entity is required to comply.
+- [ ] Marketplace ticket number, legal entity/officer/contact disclosures and seller-side obligations are approved where applicable.
+- [ ] Redressal is evidenced by an authorized decision and completed action; a reply, supplier referral, ticket closure or refund initiation alone cannot mark redressed.
+- [ ] Breach escalation, staffed continuity, privacy, retention, legal hold, restore and evidence reporting are exercised.
+- [ ] Legal, Support Operations, Privacy/Security and Engineering sign the dated release evidence packet.
+
+**Hard gate:** Do not enable the covered statutory workflow or claim compliance until each applicable item is evidenced. This gate does not decide whether Nestora is legally covered.
+
 ## 25. Go/no-go decision
 
 The Release Owner records one outcome only after reviewing evidence from all applicable sections.
