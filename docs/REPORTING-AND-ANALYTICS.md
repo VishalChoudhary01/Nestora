@@ -670,7 +670,7 @@ Operational reports and product analytics are not the same.
 
 Operational data comes from authoritative domain facts such as issued invoice, confirmed payment, tenancy, listing state or maintenance request. Product analytics may use listing view, search interaction or onboarding step events, but these events are not authoritative domain facts.
 
-When PRODUCT-ANALYTICS-EVENTS.md is authored:
+PRODUCT-ANALYTICS-EVENTS.md owns the event taxonomy and collection contract:
 - define event names/schema/version, actor and anonymous identifiers;
 - define purpose, consent/notice and allowed destination;
 - define deduplication and bot/internal traffic exclusion;
