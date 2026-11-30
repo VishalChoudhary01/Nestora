@@ -481,10 +481,10 @@ Before enabling any legally covered e-commerce grievance workflow:
 - implement recorded-complaint copy and NCH convergence from 1 January 2027 where the amended Rules apply;
 - implement seller-side routing, separate Rule 6(4)(b) officer/receipt/deadline ownership, redressal authority, monitoring, evidence, retention and restore controls;
 - obtain a separate counsel decision on whether each Nestora content service/entity is an intermediary under the IT Rules;
-- where covered, implement Rule 3(2)(a)(i) 24-hour acknowledgement/seven-day resolution, the limited 36-hour Rule 3(1)(b) removal path with exclusions, and the specified two-hour Rule 3(2)(b) remove/disable action as distinct clock instances;
+- where covered, implement Rule 3(2)(a)(i) 24-hour acknowledgement/seven-day resolution, Rule 3(2)(a)(ii) order/notice/direction receipt and acknowledgement (without inventing a numeric deadline), the limited 36-hour Rule 3(1)(b) removal path with exclusions, and the specified two-hour Rule 3(2)(b) remove/disable action as distinct events/clock instances;
 - implement the separate three-hour Rule 3(1)(d) response to validated court/Government actual knowledge, with written-delegation and Joint Secretary/Director or police-DIG rank checks for written intimations, statutory-basis/nature-of-unlawful-act validation and exact-information locator evidence;
 - enforce Rule 3(1)(g) 180-day preservation of the specified removed information and associated records, including longer lawful holds and restore replay;
-- implement Rule 3A appeal intake, filing eligibility, Committee decision and compliance-report handling where applicable, with the unresolved/no-communication filing trigger approved by counsel;
+- implement Rule 3A appeal intake and fully digital online dispute resolution from filing through decision, Committee order and compliance-report handling; use the 30-day filing period from receipt of Grievance Officer communication and obtain counsel approval for qualifying unresolved/no-communication cases;
 - staff and rehearse urgent intake, officer coverage, moderation authority and evidence capture for the approved channels;
 - pass exact boundary, eligibility/exclusion, effective-date, authorization, failure and audit tests; and
 - rehearse and approve the 1 January 2027 commencement cutover.
