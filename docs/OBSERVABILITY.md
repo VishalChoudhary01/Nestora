@@ -43,6 +43,8 @@ Nestora must deliberately separate logs, metrics, traces, audit events, analytic
 | Audit event | Who performed a consequential action and under which authority? | Role changed, payment confirmed, document viewed | Append-only audit journal |
 | Security event | Was suspicious or policy-relevant behavior observed? | OTP abuse, denied privileged access, signature failure | Security pipeline; selected events also audited |
 | Product analytics event | How is the product used? | Search interaction, onboarding completion | Consent/purpose-governed analytics system |
+
+PRODUCT-ANALYTICS-EVENTS.md owns product event names, schemas, collection consent/purpose, identity handling, deduplication and analytics retention. Do not reuse audit/security events or business-domain events as product analytics by default.
 | Domain/financial record | What is the actual business state? | Payment, invoice, tenancy, ledger entry | PostgreSQL/domain system |
 | Provider record | What external action did a provider perform? | Captured payment, refund, message acceptance | Provider's authoritative system for its effect |
 
