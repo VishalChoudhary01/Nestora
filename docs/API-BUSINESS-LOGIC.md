@@ -93,7 +93,7 @@ Application Use Case
 | Maintenance | Requests, assignment, comments, attachments | Property/unit availability without explicit inventory command |
 | Notifications | Notification intent and delivery status | Primary business transaction success |
 | Reporting | Read models and aggregates | Mutating authoritative source records |
-| Subscriptions | Nestora plans, entitlements, subscription invoices/payments | Tenant rent billing |
+| Subscriptions | Nestora plans/immutable versions, entitlements, usage, subscription invoices/payments/refunds, platform subscription accounting | Tenant rent billing |
 
 A module may expose application use cases through a small public interface. Other modules must not import its private repository implementation or mutate its tables directly.
 
@@ -1788,6 +1788,8 @@ A PR that cannot fill actor, transition, transaction, idempotency, recovery and 
 | SM-DEC-017 expense thresholds | Expense approval/payment | No assumed amount threshold |
 | SM-DEC-018 maintenance SLA/closure | Maintenance close/reopen | Require reason/evidence; no invented SLA |
 | SM-DEC-019 subscription entitlement | Metered features/downgrade | Enforce approved plan policy only |
+
+Subscription use-case detail is specified in `SAAS-SUBSCRIPTIONS.md`. Before implementation, add each selected command to this canonical use-case inventory with its exact route/worker trigger, permission, transaction, idempotency, audit/outbox and tests. Do not treat this family-level row as a completed use case.
 | SM-DEC-020 support elevation | Support customer access | Deny without active case-scoped support grant |
 
 Unresolved policy does not block unrelated foundation work; it blocks only commands whose correctness depends on that decision.
@@ -1854,6 +1856,7 @@ Related source-of-truth documents:
 - [Authentication](AUTHENTICATION.md)
 - [Authorization](AUTHORIZATION.md)
 - [Financial Domain](FINANCIAL-DOMAIN.md)
+- [SaaS Subscriptions, Plans and Entitlements](SAAS-SUBSCRIPTIONS.md)
 - [Payment Flows](PAYMENT-FLOWS.md)
 - [Implementation Roadmap](IMPLEMENTATION-ROADMAP.md)
 
