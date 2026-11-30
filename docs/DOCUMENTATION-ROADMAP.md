@@ -137,8 +137,8 @@ These documents contain decisions that can materially change the database, autho
 
 - `SAAS-SUBSCRIPTIONS.md` — authored on `docs/architecture-baseline`: immutable plan versions, server-side entitlements, usage metering/quotas, subscription lifecycle, renewal/payment/refund, upgrade/downgrade, cancellation/suspension, platform finance, audit, testing and approval-gated commercial/tax decisions.
 
-- `LOCALIZATION-AND-I18N.md`: language catalog, translation workflow, locale formats, currency/date display, and fallback behavior.
-- `LEGAL-AND-COMPLIANCE-CHECKLIST.md`: review checklist for Indian privacy, rental, consumer, payment, tax, and marketplace obligations; professional legal/tax review required.
+- `LOCALIZATION-AND-I18N.md` — authored on `docs/architecture-baseline`; cross-client language, locale negotiation, translation, formatting, accessibility/RTL readiness and release contract.
+- `LEGAL-AND-COMPLIANCE-CHECKLIST.md` — authored on `docs/architecture-baseline`: 34-section dated applicability/evidence register, 30 approval-gated legal decisions, RBI PA/marketplace hard-stop, DPDP commencement, State property, consumer/intermediary, tax, CERT-In, grievance, vendor and release gates. Legal/tax review remains mandatory; no compliance claim is made.
 
 
 # 3. Role hierarchy to document and implement
@@ -437,7 +437,7 @@ These documents are specifications, not implemented functionality. Reconcile the
 
 ## Next recommended authoring task
 
-The legal/compliance checklist has been authored; its current status and source snapshot are recorded in the progress entry below. The next authoring task is to be selected from the remaining product and implementation risks after a fresh repository audit.
+Next recommended cross-client specification: author `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` as the implementation-ready accessibility contract for web and future native clients. Define applicable standards and target conformance only after counsel/product approval; semantic HTML, keyboard/focus, screen readers, contrast, zoom/reflow, forms/errors, motion/reduced-motion, charts/maps, localization/RTL, testing and release evidence. Do not claim legal compliance from a chosen WCAG target alone.
 
 ### Frontend documentation sequence:
 1. `FRONTEND-ARCHITECTURE.md` — authored on this branch; defines App Router topology, Server/Client Component boundaries, feature ownership, API integration, caching, security, accessibility, performance and test gates.
@@ -580,6 +580,15 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Recorded the DPDP phased dates from the 13 November 2025 commencement notification; core provisions are scheduled for 13 May 2027, subject to current Gazette verification and any later change.
 - Linked the checklist from README and reconciled the roadmap inventory. Supporting technical specifications remain authoritative for implementation; qualified Indian counsel and tax advisers must approve applicability and obligations.
 - This is a legal issue-spotting document, not legal advice, a compliance opinion, evidence of implemented controls or a certification. No payment, tax, privacy or property-law implementation is claimed as complete.
+
+### Legal and compliance checklist progress
+
+- Authored `LEGAL-AND-COMPLIANCE-CHECKLIST.md` as a 34-section India-first legal applicability and evidence register, dated against official/primary-source material available on 30 November 2026.
+- Covered phased DPDP Act/Rules commencement and transitional IT Act/SPDI questions; intermediary and e-commerce classification; consumer grievances and dark patterns; rental/tenancy, State stamp/registration and Bihar review; electronic contracts and BSA evidence; RERA triggers; RBI PA/marketplace separation; payment security; GST ECO/TCS/section 9(5); Income-tax Act 2025/Rules 2026; CERT-In; TRAI; employment; IP; vendors; retention/legal holds; contracts; complaints; 30 decision gates and an official source register.
+- Highlighted a release-critical classification: the RBI PA direction updated 11 November 2026 states that PA business shall not carry out marketplace business. Nestora's actual entity, marketplace, merchant and fund-flow model requires written legal review before any flow in which Nestora receives or aggregates funds for landlords/merchants is implemented.
+- Recorded the DPDP phased dates from the 13 November 2025 commencement notification; core provisions are scheduled for 13 May 2027, subject to current Gazette verification and any later change.
+- Updated README, PRD, DATA-LIFECYCLE, PAYMENT-INTEGRATION, PAYMENT-FLOWS, SECURITY and INCIDENT-RUNBOOKS. Supporting technical specifications remain authoritative for implementation; qualified Indian counsel and tax advisers must approve applicability and obligations.
+- This is a legal issue-spotting document, not legal advice, a compliance opinion, evidence of implemented controls or certification. No payment, tax, privacy or property-law implementation is claimed complete.
 
 ### Localization and internationalization specification progress
 
