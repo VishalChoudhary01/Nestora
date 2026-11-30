@@ -1325,8 +1325,8 @@ A link is context, never authorization. Validate the requester's relationship be
 
 - `support_sla_instances`: one versioned internal target per case/target key, clock kind `internal_service`, policy version, elapsed/business-time basis, timezone where needed, start/due/met/breach timestamps and state.
 - `support_sla_events`: append-only start/pause/resume/met/breach/cancel events for internal clocks.
-- `support_statutory_grievances` (conditional after Legal approval): case, legal entity/jurisdiction/regime/instrument version, applicability decision, designated officer reference, immutable receipt instant, acknowledgement/redress due instants, response/disposition timestamps and calendar policy version.
-- `support_statutory_clock_events` (conditional): append-only receipt, classification, calculation, acknowledgement, response, disposition and corrected-calculation evidence.
+- `support_statutory_grievances` (conditional after Legal approval): case, legal entity/service/supplier/consumer scope, jurisdiction/regime/instrument version and effective period, counsel applicability decision, designated officer appointment/deputy, source channel/external reference, source/authoritative receipt/ingestion/officer-recorded timestamps and receipt basis, immutable original complaint snapshot, separate officer-recorded snapshot/version/hash, 48-hour acknowledgement evidence, one-calendar-month redressal evidence, amended-rule recorded-copy evidence from 2027-01-01 where applicable, redressal action/decision evidence and versioned calculation policy.
+- `support_statutory_clock_events` (conditional): append-only receipt, applicability, policy calculation, acknowledgement, recorded-copy dispatch, investigation, supplier response, corrective action, redressal, external escalation, breach and corrected-calculation evidence.
 
 Statutory clocks are never copied from or paused by internal SLA records. No statutory table/clock is enabled without a dated counsel applicability decision.
 
