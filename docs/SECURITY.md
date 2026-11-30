@@ -9,11 +9,15 @@
 **Payments:** Razorpay initially behind a provider adapter; online and offline payment workflows  
 **Files:** Private S3-compatible object storage  
 **Background processing:** PostgreSQL durable inbox/outbox with Redis-backed worker  
-**Related specifications:** PRD.md, ARCHITECTURE.md, AUTHENTICATION.md, VERIFICATION-FLOWS.md, AUTHORIZATION.md, ROLE-PERMISSIONS-MATRIX.md, ADMIN-GOVERNANCE.md, API-CONTRACTS.md, API-ROUTES.md, ERROR-HANDLING.md, DATABASE-SCHEMA.md, DATABASE-CONSTRAINTS.md, FILE-STORAGE.md, PAYMENT-INTEGRATION.md, PAYMENT-RESILIENCE-AND-RECOVERY.md, WEBHOOKS-AND-IDEMPOTENCY.md, AUDIT-LOGGING.md, DATA-LIFECYCLE.md, PRODUCT-ANALYTICS-EVENTS.md, OBSERVABILITY.md, INCIDENT-RUNBOOKS.md, BACKUP-AND-DISASTER-RECOVERY.md and TESTING.md.
+**Related specifications:** PRD.md, ARCHITECTURE.md, AUTHENTICATION.md, VERIFICATION-FLOWS.md, AUTHORIZATION.md, ROLE-PERMISSIONS-MATRIX.md, ADMIN-GOVERNANCE.md, API-CONTRACTS.md, API-ROUTES.md, ERROR-HANDLING.md, DATABASE-SCHEMA.md, DATABASE-CONSTRAINTS.md, FILE-STORAGE.md, PAYMENT-INTEGRATION.md, PAYMENT-RESILIENCE-AND-RECOVERY.md, WEBHOOKS-AND-IDEMPOTENCY.md, AUDIT-LOGGING.md, DATA-LIFECYCLE.md, PRODUCT-ANALYTICS-EVENTS.md, OBSERVABILITY.md, INCIDENT-RUNBOOKS.md, BACKUP-AND-DISASTER-RECOVERY.md and TESTING.md, LEGAL-AND-COMPLIANCE-CHECKLIST.md.
 
 > This document is the central security engineering index and minimum security baseline. Feature-specific documents remain authoritative for their detailed lifecycle and data contracts. Any exception must have an owner, threat assessment, compensating control, expiry/review date and an accepted ADR. "Not implemented yet" must never be represented as "secure by default".
 
 ---
+
+## 0.1 Legal reporting and evidence boundary
+
+`LEGAL-AND-COMPLIANCE-CHECKLIST.md` owns the dated legal applicability register for CERT-In, DPDP transition, payment-system and other notification duties. Security engineering owns controls and evidence; the Security/Legal owners must verify the current reporting trigger, responsible entity, deadline and recipient before an incident. Do not infer statutory compliance from an alert or runbook being present.
 
 ## 1. Purpose and security objectives
 
