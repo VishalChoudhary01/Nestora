@@ -1360,7 +1360,7 @@ The enum catalogue in Section 4 is the proposed persisted vocabulary. These sepa
 | Online payment attempt | `payment_attempt_status` | Exact canonical values are listed in Section 4; attempt does not prove collection |
 | Confirmed collection | `payment_status` | `confirmed`, `reversed`, `disputed`; no pending state |
 | Offline submission | `offline_submission_status` | `pending_confirmation`, `confirmed`, `rejected`, `cancelled`; ADR-020 Option B |
-| Offline confirmation | `offline_confirmation_status` | Removed by ADR-020; pending status belongs to `offline_submission_status` |
+| Offline confirmation 
 | Gateway settlement | `settlement_status` | Pending/partial/settled/exception; not payment capture |
 | Refund lifecycle | `refund_status` | Includes `outcome_unknown` and `review_required`; unknown remains reserved until authoritative resolution |
 | Deposit position | `deposit_status` or reconciled projection | Immutable deposit transactions are balance source; status alone cannot authorize deduction/refund |
