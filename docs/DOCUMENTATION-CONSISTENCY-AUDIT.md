@@ -22,7 +22,7 @@ The audit originally found six material implementation-readiness findings and on
 | AUD-002 | P0 — live-payment hard stop | Legal / payments | The payment specifications require written Legal classification, but the production live-payment gate lists only Finance and Engineering sign-off | Open |
 | AUD-003 | P1 — feature-contract gap | Support API | Authenticated requester routes, DTOs and use cases are now specified; public channels, participants, attachments and operational approval remain gated | Partially remediated — authenticated requester contract documented; product/security approval and tests pending |
 | AUD-004 | P1 — persistence gap | Support data | Detailed support data model, schema/constraint alignment, retention, storage and audit contracts are now documented; approvals and migration evidence remain | Partially remediated — design authored and reconciled; approvals/implementation pending |
-| AUD-005 | P1 — legal-operations gate | Grievances | The legal checklist records a conditional 48-hour acknowledgement / one-month redressal rule, but the support runbook does not bind that rule to a versioned statutory clock | Open; applicability requires counsel |
+| AUD-005 | P1 — legal-operations gate | Grievances | A detailed effective-dated statutory grievance control model now binds conditional 48-hour acknowledgement / one-calendar-month redressal to evidence, receipt, officer, escalation and 2027 amendment cutover | Partially remediated — design and cross-document controls documented; counsel decision and implementation remain |
 | AUD-006 | P1 — M7 decision blocker | Offline payments | The canonical storage choice between two offline-confirmation models remains unresolved across the schema/state/business rules | Open; explicitly approval-gated |
 | AUD-007 | P2 — documentation hygiene | Roadmap / README | A completed support document remains named as the next authoring task; duplicate progress entries and a duplicate README link remain | Partially remediated in audit update |
 
@@ -210,38 +210,49 @@ The canonical schema had only a compact `support_tickets` row and conditional `s
 
 **Current disposition:** The design is documented and reconciled across canonical documents. AUD-004 remains partially open until decisions, actual schema/migration, backfill, automated tests and release evidence exist. No runtime support persistence or attachment capability is claimed.
 
-### AUD-005 — Consumer grievance deadlines are not operationally bound to the support clock model
+### AUD-005 — Consumer grievance deadlines require an effective-dated operational control
 
-<badge color="warning">P1 — legal-operations gate</badge>
+<badge color="warning">P1 — design documented; legal applicability and implementation remain open</badge>
 
-**Sources**
+**Sources reconciled**
 
-- `LEGAL-AND-COMPLIANCE-CHECKLIST.md` §10.3.
-- `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` §§16 and 23.
-- `DATABASE-SCHEMA.md` support ticket model and future support SLA records.
+- `STATUTORY-GRIEVANCE-AND-REGULATORY-DEADLINE-CONTROLS.md` — new 25-section statutory operations specification.
+- `LEGAL-AND-COMPLIANCE-CHECKLIST.md` §10.3 and §33 — current/future-effective legal basis, applicability and official Gazette register.
+- `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` §23.2 — conditional clock, receipt, officer and evidence rules.
+- `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md` §§15–16 — proposed receipt, applicability, snapshot, acknowledgement, redressal and clock-event fields.
+- `DATABASE-SCHEMA.md` §12.12 — expanded conditional statutory register and event requirements.
+- `PRODUCTION-READINESS-CHECKLIST.md` §24.1 — conditional release gate.
+- `README.md` — document index.
 
-**Evidence**
+**Legal baseline and commencement**
 
-The legal checklist states that the Consumer Protection (E-Commerce) Rules text specifies acknowledgement of consumer complaints within 48 hours and redressal within one month for covered entities, subject to counsel confirming current applicability to the Nestora entity and model.
+The 2020 Consumer Protection (E-Commerce) Rules, G.S.R. 462(E), provide a grievance-officer mechanism and, for covered entities, acknowledgement within 48 hours and redressal within one month from receipt. Applicability to Nestora's actual legal entity, marketplace/rental role, suppliers and complaints remains for qualified Indian counsel.
 
-The support runbook §23 correctly says that statutory grievances require a counsel-approved classification and versioned deadline calendar. It also states that no numerical statutory response period is asserted in that runbook. The two documents therefore do not establish a contradictory universal deadline; they leave a material operational mapping unfinished.
+The 2026 Amendment, G.S.R. 789(E), dated 9 September 2026, commences **1 January 2027**. From that date, amended Rule 4(5) additionally requires a copy of the complaint as recorded by the grievance officer; amended Rule 4(7) makes National Consumer Helpline convergence partnership mandatory for covered e-commerce entities. The original best-efforts NCH wording remains the baseline through 31 December 2026, subject to any further amendment.
 
-**Why it matters**
+**Remediation now documented**
 
-A conditional legal obligation must become a trackable control when it applies. A generic internal support SLA, ticket-age report or customer-support acknowledgement cannot silently substitute for a statutory grievance clock.
+1. Added a legal entity/activity/supplier/consumer/channel-scoped applicability decision; `under_review` is not silently treated as not applicable.
+2. Separated source receipt, authoritative entity receipt and system ingestion; assignment or delayed entry cannot reset receipt.
+3. Defined 48-hour and one-calendar-month policy representation with counsel-approved timezone, boundary, receipt and transitional rules; no conversion of a month to 30 days.
+4. Separated statutory clocks from internal support SLAs, payment-provider deadlines and generic ticket lifecycle.
+5. Defined grievance officer appointment/deputy, acknowledgement evidence, immutable original complaint and separate officer-recorded copy for the amended period.
+6. Defined redressal evidence, supplier investigation, NCH convergence, public disclosures, breach monitoring, permissions and privacy/retention controls.
+7. Added effective-date, clock-boundary, failed-delivery, authorization, no-pause, idempotency and restore test requirements.
+8. Added a conditional production release gate and indexed the specification.
 
-**Required remediation**
+**Remaining blockers**
 
-1. Obtain current counsel approval on whether each Nestora legal entity/service is covered by the relevant e-commerce grievance requirements.
-2. If applicable, map the exact 48-hour acknowledgement and one-month redressal rule to a versioned statutory policy, with start event, calendar/timezone, evidence of acknowledgement and due-date escalation.
-3. Keep statutory clocks separate from internal service targets and provider deadlines.
-4. Ensure transfers, customer-waiting states and case closure cannot silently stop or reset the statutory clock.
-5. Add deadline-calculation boundary tests and a monitored escalation owner.
+- Dated counsel opinion for each covered Nestora legal entity, service/activity, supplier category, consumer class and intake channel.
+- Formal officer/deputy appointment, public disclosure, staffing and continuity coverage.
+- Counsel approval of exact receipt trigger, one-calendar-month calculation boundary/timezone, transitional cases and definition/evidence of redressal.
+- Confirmed NCH partner/convergence onboarding and seller-side responsibility where required.
+- Implement schema/migrations, routes/permissions, officer commands, effective-dated clock worker, notifications, reports and runbooks.
+- Complete boundary, authorization, evidence, failure, retention and restore tests; rehearse 1 January 2027 cutover.
 
-**Accountable owners:** Legal / designated grievance owner; Support Operations; Product / Backend.  
-**Closure evidence:** dated applicability opinion, versioned deadline rule, public disclosure where required, stored receipt/response evidence and tests.
+**Accountable owners:** Qualified Indian counsel / Legal; designated Grievance Officer; Support Operations; Backend / Database; Privacy / Security; Product / Marketplace.
 
-**Boundary:** This finding does not independently interpret the Rules or declare Nestora covered. Applicability and current text require qualified Indian counsel.
+**Current disposition:** AUD-005 is partially remediated at the specification and cross-document level. It remains open until counsel signs applicability and the operational/technical controls are implemented and evidenced. No Nestora legal coverage, officer appointment, NCH partnership, production monitoring or compliance is claimed.
 
 ### AUD-006 — Offline payment persistence alternatives remain unselected
 
@@ -345,7 +356,7 @@ Do not resolve a finding by adding a note to only one document. Changes affectin
 | AUD-002 | Legal / Finance / Product / Engineering | Written fund-flow and entity classification | OPEN — remediation documented; external counsel decision and release evidence pending |
 | AUD-003 | Product / Backend API / Security | Approved channels, requester model, DTOs and authorization tests | PARTIAL — authenticated requester contract documented; approvals/tests pending |
 | AUD-004 | Backend / Database / Privacy | Approved case/event/evidence model, migration and tests | PARTIAL — model and cross-document contracts documented; approval/implementation pending |
-| AUD-005 | Legal / Grievance owner / Support | Current applicability and statutory calendar | OPEN |
+| AUD-005 | Legal / Grievance owner / Support | Applicability opinion, appointed officer, effective-dated statutory policy, evidence and tests | PARTIAL — design documented; counsel and implementation pending |
 | AUD-006 | Product / Finance / Backend | Offline evidence and maker-checker policy | OPEN — M7 blocker |
 | AUD-007 | Documentation maintainer | Roadmap/index cleanup | PARTIAL |
 
