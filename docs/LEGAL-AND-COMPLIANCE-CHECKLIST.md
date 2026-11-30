@@ -422,7 +422,7 @@ If counsel identifies a PA business and a marketplace business in the same entit
 
 If counsel determines a flow is outside PA activity, record the facts and reasoning supporting that conclusion. Continue to apply all other applicable payment, consumer, tax, privacy, security and contractual requirements; “not a PA” is not a blanket exemption.
 
-## 16. Payment security, refunds, disputes and payment data
+## 17. Payment security, refunds, disputes and payment data
 
 - [ ] Confirm which party is responsible for authentication, fraud monitoring, merchant risk, dispute management, chargeback response and customer refund.
 - [ ] Obtain provider's current terms, product approval, API/SDK requirements, merchant onboarding and settlement schedule.
@@ -437,7 +437,7 @@ If counsel determines a flow is outside PA activity, record the facts and reason
 - [ ] Verify whether payment-system data localization applies to Nestora directly, its provider, or any outsourced service; do not assume all Nestora data is subject to one blanket residency rule.
 - [ ] Review RBI's November 2026 cyber-resilience direction for non-bank payment-system operators if Nestora or a group entity falls within scope.
 
-## 17. GST and indirect-tax classification
+## 18. GST and indirect-tax classification
 
 GST treatment is transaction-specific. Nestora may have distinct supplies: SaaS subscriptions, platform/advertising fees, marketplace facilitation, payment/collection services (if any), landlord rental supplies and other services. GST treatment of residential/commercial letting, owner status, supplier registration, marketplace involvement and consideration collection must be determined by a qualified GST adviser.
 
@@ -473,7 +473,7 @@ The CGST framework defines an electronic commerce operator broadly by ownership,
 - [ ] Separate Nestora SaaS invoices from rent invoices, deposits, provider receipts and owner expense records.
 - [ ] Keep tax code/rate configuration effective-dated and approved by Finance; do not infer tax from product category or customer locale.
 
-## 18. Direct tax, withholding and Income-tax Act transition
+## 19. Direct tax, withholding and Income-tax Act transition
 
 The Income-tax Act, 2025 came into force on **1 April 2026** and the Income-tax Rules, 2026 were notified on 20 March 2026. New compliance logic must use the current Act/Rules, forms and transition/savings provisions. Do not copy old Income-tax Act, 1961 section references into new Nestora workflows without a documented mapping and adviser approval.
 
@@ -487,7 +487,7 @@ The Income-tax Act, 2025 came into force on **1 April 2026** and the Income-tax 
 - [ ] Assess permanent establishment, withholding, export of services and cross-border payments only if the actual structure/customer/provider footprint makes them relevant.
 - [ ] Keep tax rule changes in reviewed, effective-dated configuration and test prior-period treatment.
 
-## 19. Property, municipal and operational permissions
+## 20. Property, municipal and operational permissions
 
 For every property location and category, counsel/operations must determine whether local authorization, registration, tax, safety or occupancy requirements apply.
 
@@ -500,7 +500,7 @@ For every property location and category, counsel/operations must determine whet
 - [ ] Do not market a property as legally approved, fire-compliant, safe, authorized or verified without documented basis.
 - [ ] Assign responsibility between owner, property manager and Nestora in contracts and operational UI; a contractual allocation does not remove a statutory duty where law imposes it directly.
 
-## 20. Employment, contractor and workplace obligations
+## 21. Employment, contractor and workplace obligations
 
 Only enable employer/staff workflows after the relevant employing entity and workforce model are known.
 
@@ -512,7 +512,7 @@ Only enable employer/staff workflows after the relevant employing entity and wor
 - [ ] Ensure landlord/organization staff are not incorrectly represented as Nestora employees or vice versa.
 - [ ] Avoid using a role label in software to determine legal employment classification.
 
-## 21. Notifications, marketing, SMS and communications
+## 22. Notifications, marketing, SMS and communications
 
 - [ ] Separate service/security messages from promotional/commercial communications.
 - [ ] Confirm applicability of TRAI TCCCPR 2018 and current directions for bulk SMS/calls; register as Principal Entity where required.
@@ -525,7 +525,7 @@ Only enable employer/staff workflows after the relevant employing entity and wor
 - [ ] Review email, WhatsApp/business messaging, automated calling and third-party support channel terms separately.
 - [ ] Provide opt-out/complaint routes for channels and message classes where applicable.
 
-## 22. Cybersecurity, CERT-In and incident reporting
+## 23. Cybersecurity, CERT-In and incident reporting
 
 CERT-In Directions dated 28 April 2022 apply to specified entities, including service providers, intermediaries, data centres and body corporates within the stated scope. They include designated point-of-contact, incident reporting and logging requirements. CERT-In's 20 November 2026 advisory reiterates the six-hour reporting requirement for applicable incidents and emphasizes payment-workflow verification.
 
@@ -550,7 +550,7 @@ CERT-In's November 2026 advisory highlights attacks that alter business records/
 - do not allow one compromised control plane to alter both the source instruction and its verification evidence;
 - preserve tamper-resistant audit logs and perform independent reconciliation.
 
-## 23. Intellectual property, user content and software licensing
+## 24. Intellectual property, user content and software licensing
 
 - [ ] Secure ownership/assignment of Nestora code, designs, brand, domain, documentation and contractor deliverables.
 - [ ] Review trademarks and brand clearance before commercial release.
@@ -561,7 +561,7 @@ CERT-In's November 2026 advisory highlights attacks that alter business records/
 - [ ] Review mapping, geocoding, fonts, stock images, property data feeds, analytics and AI/translation vendor terms.
 - [ ] Avoid training or fine-tuning models on private tenant, applicant, identity or financial records without separate legal basis and approval.
 
-## 24. Vendor, processor, outsourcing and cross-border controls
+## 25. Vendor, processor, outsourcing and cross-border controls
 
 For each hosting, database, storage, backup, analytics, email, SMS, OTP, payment, identity, support, monitoring, AI and translation vendor:
 
@@ -576,7 +576,7 @@ For each hosting, database, storage, backup, analytics, email, SMS, OTP, payment
 - [ ] Do not treat vendor marketing statements as legal certification.
 - [ ] Ensure critical data can be exported/recovered and provider termination does not destroy statutory records.
 
-## 25. Data retention, deletion, legal hold and records
+## 26. Data retention, deletion, legal hold and records
 
 This section is an evidence/control checklist, not a schedule of statutory retention periods.
 
@@ -592,7 +592,7 @@ This section is an evidence/control checklist, not a schedule of statutory reten
 - [ ] Provide access/export/correction/erasure routes only to authenticated and properly scoped requesters.
 - [ ] Test restoration, backup expiration and legal-hold preservation.
 
-## 26. Contracts and legal-document inventory
+## 27. Contracts and legal-document inventory
 
 Counsel must review and version all customer/partner-facing documents. At minimum:
 
@@ -616,7 +616,7 @@ Counsel must review and version all customer/partner-facing documents. At minimu
 
 Every document needs version, effective date, approving counsel, locale/language, display/acceptance evidence and change history. Existing signed documents remain tied to the version accepted at the time.
 
-## 27. Grievance, complaints and dispute operations
+## 28. Grievance, complaints and dispute operations
 
 - [ ] Identify separate consumer, intermediary/content, privacy/Data Principal, payment, landlord-tenant, subscription, security and employment complaint types.
 - [ ] Publish legally required contact/officer details for each applicable role.
@@ -629,7 +629,7 @@ Every document needs version, effective date, approving counsel, locale/language
 - [ ] Do not promise a statutory outcome or admit liability without the designated approver.
 - [ ] Report complaint volume, aging, repeat patterns and unresolved high-risk matters to management.
 
-## 28. Legal and regulatory change monitoring
+## 29. Legal and regulatory change monitoring
 
 Assign a named owner to monitor:
 - Gazette of India and State Gazettes;
@@ -656,7 +656,7 @@ For every change:
 
 Do not use a news summary or search snippet as legal truth when an official Gazette/regulator instrument is available.
 
-## 29. Release gates and no-go conditions
+## 30. Release gates and no-go conditions
 
 A feature cannot ship merely because its code and tests pass.
 
@@ -713,7 +713,7 @@ A feature cannot ship merely because its code and tests pass.
 - [ ] Tax configuration is effective-dated and reviewed by a qualified professional.
 - [ ] Statements and exports reconcile to source records; no tax claim is inferred from UI values.
 
-## 30. Decisions required before legal sign-off
+## 31. Decisions required before legal sign-off
 
 | ID | Decision / question | Owner(s) | Blocks |
 |---|---|---|---|
@@ -750,7 +750,7 @@ A feature cannot ship merely because its code and tests pass.
 
 No decision is considered closed because a code path, document template or vendor contract exists. Store the written opinion/approval and implementation evidence.
 
-## 31. Compliance audit and evidence review cadence
+## 32. Compliance audit and evidence review cadence
 
 Recommended governance cadence; exact frequency must be approved by counsel and management:
 - Before each new legal entity, State, payment flow, feature category or customer type is enabled.
@@ -761,7 +761,7 @@ Recommended governance cadence; exact frequency must be approved by counsel and 
 
 A review must sample actual production evidence, not only inspect policy documents.
 
-## 32. Relationship to Nestora's canonical technical documents
+## 33. Relationship to Nestora's canonical technical documents
 
 - PRD.md — actual features, actors and product commitments.
 - BUSINESS-RULES.md / STATE-MACHINES.md — business meaning and state transitions.
@@ -777,7 +777,7 @@ A review must sample actual production evidence, not only inspect policy documen
 
 This checklist identifies legal questions and required evidence. Each owning technical document remains authoritative for its system design; qualified Legal/Tax advisers remain authoritative for final legal and tax interpretation.
 
-## 33. Source register — official and primary materials checked
+## 34. Source register — official and primary materials checked
 
 The following sources were used for issue-spotting as at 30 November 2026. Use the latest consolidated text and amendments before implementation.
 
@@ -814,7 +814,7 @@ The following sources were used for issue-spotting as at 30 November 2026. Use t
 
 Official-source links may move. If a URL becomes unavailable, search the issuing authority's current Gazette or consolidated legislation page; do not substitute an unofficial article as the legal source.
 
-## 34. Final sign-off record
+## 35. Final sign-off record
 
 Before launch, attach:
 - signed applicability opinion for each regulated/marketplace/payment role;
