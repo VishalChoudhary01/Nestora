@@ -7,7 +7,7 @@
 **Client/server state:** TanStack Query · React Hook Form + Zod · Redux Toolkit only where justified  
 **Async processing:** PostgreSQL inbox/outbox · Redis-backed queue · separate TypeScript worker  
 **Initial market:** India · INR · Asia/Kolkata  
-**Related specifications:** PRD, IMPLEMENTATION-ROADMAP, ARCHITECTURE, FOLDER-STRUCTURE, FRONTEND-ARCHITECTURE, FRONTEND-STATE-MANAGEMENT, UI-ROUTES-AND-NAVIGATION, BUSINESS-RULES, STATE-MACHINES, DATABASE-SCHEMA, DATABASE-CONSTRAINTS, DATABASE-MIGRATIONS, API-ROUTES, API-BUSINESS-LOGIC, AUTHENTICATION, VERIFICATION-FLOWS, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, ADMIN-GOVERNANCE, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, WEBHOOKS-AND-IDEMPOTENCY, FINANCIAL-DOMAIN, BACKGROUND-JOBS, FILE-STORAGE, NOTIFICATIONS, AUDIT-LOGGING, DATA-LIFECYCLE, PERFORMANCE-AND-SCALING, BACKUP-AND-DISASTER-RECOVERY, INCIDENT-RUNBOOKS, DEPLOYMENT, SECURITY
+**Related specifications:** PRD, IMPLEMENTATION-ROADMAP, ARCHITECTURE, FOLDER-STRUCTURE, FRONTEND-ARCHITECTURE, FRONTEND-STATE-MANAGEMENT, UI-ROUTES-AND-NAVIGATION, BUSINESS-RULES, STATE-MACHINES, DATABASE-SCHEMA, DATABASE-CONSTRAINTS, DATABASE-MIGRATIONS, API-ROUTES, API-BUSINESS-LOGIC, AUTHENTICATION, VERIFICATION-FLOWS, AUTHORIZATION, ROLE-PERMISSIONS-MATRIX, ADMIN-GOVERNANCE, PAYMENT-INTEGRATION, PAYMENT-RESILIENCE-AND-RECOVERY, WEBHOOKS-AND-IDEMPOTENCY, FINANCIAL-DOMAIN, BACKGROUND-JOBS, FILE-STORAGE, NOTIFICATIONS, AUDIT-LOGGING, DATA-LIFECYCLE, PERFORMANCE-AND-SCALING, BACKUP-AND-DISASTER-RECOVERY, INCIDENT-RUNBOOKS, DEPLOYMENT, SECURITY, ACCESSIBILITY-AND-INCLUSIVE-DESIGN
 
 > This document defines the testing strategy to implement. It does not claim the proposed test tools, test environments, pipelines, mocks or suites are already configured. The current repository starter has only `dev`, `build`, `start` and `lint` package scripts and does not yet include Vitest/Playwright configuration. Install compatible test tooling in a reviewed implementation change rather than assuming it exists.
 
@@ -30,6 +30,10 @@ The test system must establish that:
 - releases can be promoted and recovered with repeatable evidence.
 
 **Quality principle:** A feature is not complete because the happy path works. It is complete only when its permissions, edge cases, failure modes, concurrency behavior, data integrity, observability and recovery behavior are tested to the risk level of the feature.
+
+## 1.1 Accessibility test ownership
+
+`ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` owns the cross-client accessibility test matrix, critical task coverage, manual evidence, A0–A3 defect severity and release gates. Test automation must not be presented as WCAG or IS 17802 certification. Critical web journeys require keyboard and screen-reader testing, zoom/reflow and contrast checks; native M11 requires VoiceOver and TalkBack on supported devices. Keep audit scope, browser/OS/assistive-technology versions and known exceptions attached to the test evidence.
 
 ## 1.1 Native mobile test ownership
 
