@@ -62,8 +62,9 @@ These documents contain decisions that can materially change the database, autho
 |---|---|---|
 | `BACKEND-ARCHITECTURE.md` | Authored on `docs/architecture-baseline` | Modular monolith boundaries, layers, dependency direction, application use cases, domain services, repositories, adapters, transactions, outbox/inbox, worker, error mapping, module interaction rules, security, testing, and implementation sequence |
 | `BUSINESS-RULES.md` | Expanded and reconciled on `docs/architecture-baseline` | 40-section canonical rulebook with rule ownership/use-case map, enforcement/traceability matrix, cross-document reconciliation, required-email alignment with PRD/auth/schema/constraints, end-to-end workflows, API/command invariants, domain event contract, decision register, test contract, and PR checklist. Proposed business contract; product decisions and implementation evidence remain separate. |
-| `STATE-MACHINES.md` | New | State diagrams, allowed transitions, guards, actor permissions, side effects, terminal states, retries, cancellation, and audit requirements |
-| `API-ROUTES.md` | New | Complete route inventory with HTTP method, path, DTO, auth requirement, permission key, resource scope, idempotency, rate limits, response, and error codes |
+| `STATE-MACHINES.md` | Expanded and reconciled on `docs/architecture-baseline` | 15-section state machine set with canonical agreement aggregate/version/signer separation, exact online payment/refund enums and transitions, offline confirmation decision gate, independent challenge/delivery states, membership/invitation separation, invoice document vs derived settlement, maintenance lifecycle, actor/guard/side-effect rules, and concurrency/recovery tests |
+| `API-ROUTES.md` | Expanded and reconciled on `docs/architecture-baseline` | Complete `/api/v1` route inventory with methods, principals, exact permission keys, resource scope, idempotency/rate limits, canonical public error names and authorization boundaries |
+| `API-BUSINESS-LOGIC.md` | Expanded and reconciled on `docs/architecture-baseline` | 29-section application use-case contract: source-of-truth hierarchy, trusted actor context, exact command permissions, state transition order, transaction/lock ownership, identity/verification, organization/property/marketplace/tenancy/agreement/billing/payment/refund/deposit/ledger/maintenance/job flows, idempotency, event/audit history, decision gates, use-case traceability, PR template and test oracle. Proposed workflow only; no code or migration claimed. |
 | `API-CONTRACTS.md` | Expanded and reconciled | Concrete TypeScript DTO/Zod patterns, serialization, pagination, ETag/idempotency, asynchronous operations, authorization outcomes, step-up/approval preconditions, non-disclosing 404, safe retry metadata, client recovery and API contract tests |
 
 ### P0.3 Authentication, verification, and authorization
@@ -356,7 +357,7 @@ Completed on the documentation branch:
 
 These are design documents, not implemented functionality. OTP TTL, attempt/send thresholds, provider choice, pending-registration reservation, email-verification requirement, session lifetimes, admin MFA and recovery policy remain explicit decisions.
 
-## Next recommended authoring task
+## Payment reliability specification status
 
 Completed payment reliability specifications on this branch:
 1. `PAYMENT-INTEGRATION.md` — provider adapter contract, Razorpay order/payment lifecycle, signature verification, webhook intake, reconciliation, refunds, settlement and security.
@@ -364,6 +365,15 @@ Completed payment reliability specifications on this branch:
 3. `WEBHOOKS-AND-IDEMPOTENCY.md` — durable inbox/outbox, API idempotency, consumer deduplication, retries, event versioning, dead-letter handling, replay controls and operational recovery.
 
 These documents are specifications, not implemented functionality. Reconcile them with `PAYMENT-FLOWS.md`, `FINANCIAL-DOMAIN.md`, `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `API-ROUTES.md`, and `DATABASE-SCHEMA.md` before payment implementation.
+
+### API business logic and state-machine reconciliation progress
+
+- Expanded the existing `API-BUSINESS-LOGIC.md` into a 29-section application/use-case contract. Added source-of-truth hierarchy, canonical trusted actor context, exact command permission map, transaction and lock ownership, state-transition execution order, cross-domain use-case traceability, decision gates, async worker authorization/replay, transition/audit/outbox evidence, a mandatory implementation PR template and a detailed test oracle.
+- Replaced legacy public error aliases in the business-logic error table with the shared API/error contract codes; aligned tenancy overlap with `TENANCY_DATE_CONFLICT`, and removed umbrella `listing.manage`, `maintenance.manage`, `tenancy.manage` and role-title-only authorization examples.
+- Reconciled the use-case payment vocabulary with the schema: `order_requested`, `provider_order_outcome_unknown`, `checkout_pending`, `payment_outcome_unknown`, `awaiting_reconciliation`, `review_required`, `succeeded`, `failed`, `cancelled`, `expired`. Clarified that `succeeded` requires verified provider collection plus committed local finalization and is separate from gateway settlement.
+- Updated the earlier state-machine sections to separate agreement aggregate/version/signer states; online payment attempt from confirmed collection and settlement; refund lifecycle from payment lifecycle; offline confirmation representation remains Option A/Option B decision-gated; and maintenance lifecycle uses clean Mermaid syntax.
+- Updated `PAYMENT-RESILIENCE-AND-RECOVERY.md` to use the exact persisted lower-snake-case payment-attempt enum and explicitly include `awaiting_reconciliation` and `review_required`.
+- These are proposed contracts. No application source, permission registry, provider adapter, migration, database constraint, test suite or live payment integration was implemented by this documentation update.
 
 ### Business rules reconciliation progress
 
@@ -408,7 +418,7 @@ These documents are specifications, not implemented functionality. Reconcile the
 
 ## Next recommended authoring task
 
-Reconcile and expand `STATE-MACHINES.md` against BUSINESS-RULES.md, DATABASE-SCHEMA.md, DATABASE-CONSTRAINTS.md, API-ROUTES.md and the payment/verification specifications. Normalize state names, allowed transitions, actor permissions, step-up/approval gates, retryable versus terminal states, unknown external outcomes, derived projections (invoice settlement/occupancy), and persisted history. Keep delivery state separate from verification state, payment attempts separate from confirmed collections, and document lifecycle separate from settlement.
+Expand the existing `IMPLEMENTATION-ROADMAP.md` into an evidence-driven execution plan. Map each milestone to the specific use-case families, BR/SM rule IDs, API routes and permission keys, schema/constraint/migration dependencies, external integrations, decision gates, positive/negative/concurrency/fault-injection tests, acceptance evidence and rollback/recovery conditions. Preserve the current milestone sequence unless an explicit dependency or product decision requires a change; do not create a second implementation roadmap.
 
 ### Frontend documentation sequence:
 1. `FRONTEND-ARCHITECTURE.md` — authored on this branch; defines App Router topology, Server/Client Component boundaries, feature ownership, API integration, caching, security, accessibility, performance and test gates.
@@ -510,4 +520,4 @@ Keep the frontend dependent on documented API contracts; never move business or 
 
 - Added `BACKEND-ARCHITECTURE.md` on `docs/architecture-baseline`. It defines Nestora's modular-monolith boundaries, inward dependency direction, domain/application/infrastructure separation, module ownership, suggested module layout, server-derived actor context, request pipeline, scoped repository contracts, transaction ownership, financial write path, provider ports/adapters, durable outbox/inbox, idempotency, read models, error handling, audit/observability, caching, security, testing, failure recovery, implementation sequence, and open decisions.
 - The document explicitly distinguishes the proposed target architecture from the inspected root-level Next.js repository. It does not claim that Prisma, Redis, workers, provider integrations, or the proposed module folders are already implemented.
-- Next recommended work: reconcile `BACKEND-ARCHITECTURE.md` with `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, and `API-ROUTES.md`; then expand the canonical schema and route contracts against approved domain decisions.
+- Cross-document reconciliation work is now recorded in `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `API-ROUTES.md`, `API-CONTRACTS.md`, `AUTHORIZATION.md`, `ROLE-PERMISSIONS-MATRIX.md`, `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, and `API-BUSINESS-LOGIC.md`. The next documentation task is to make `IMPLEMENTATION-ROADMAP.md` trace each milestone to these contracts and evidence gates.
