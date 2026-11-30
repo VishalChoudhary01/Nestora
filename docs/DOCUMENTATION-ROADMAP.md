@@ -11,139 +11,110 @@ This file is an index and execution plan. It does not claim that a listed specif
 
 # 1. Current documentation inventory
 
-The following files were found in `docs/` on the documentation branch.
+The table below is generated from the current `docs/` directory on `docs/architecture-baseline`. Every file is listed exactly once. The presence of a document does not mean its proposed behavior is implemented or approved.
 
-| Existing document | Current assessment | Required action |
+| Document | Scope |
+|---|---|
+| [`ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md`](ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md) | accessibility and inclusive design.md specification. |
+| [`ADMIN-GOVERNANCE.md`](ADMIN-GOVERNANCE.md) | admin governance.md specification. |
+| [`ADR.md`](ADR.md) | Accepted technical decisions and consequences. |
+| [`API-BUSINESS-LOGIC.md`](API-BUSINESS-LOGIC.md) | api business logic.md specification. |
+| [`API-CONTRACTS.md`](API-CONTRACTS.md) | api contracts.md specification. |
+| [`API-ROUTES.md`](API-ROUTES.md) | api routes.md specification. |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | architecture.md specification. |
+| [`AUDIT-LOGGING.md`](AUDIT-LOGGING.md) | audit logging.md specification. |
+| [`AUTHENTICATION.md`](AUTHENTICATION.md) | authentication.md specification. |
+| [`AUTHORIZATION.md`](AUTHORIZATION.md) | authorization.md specification. |
+| [`BACKEND-ARCHITECTURE.md`](BACKEND-ARCHITECTURE.md) | backend architecture.md specification. |
+| [`BACKGROUND-JOBS.md`](BACKGROUND-JOBS.md) | background jobs.md specification. |
+| [`BACKUP-AND-DISASTER-RECOVERY.md`](BACKUP-AND-DISASTER-RECOVERY.md) | backup and disaster recovery.md specification. |
+| [`BUSINESS-RULES.md`](BUSINESS-RULES.md) | business rules.md specification. |
+| [`CI-CD-PIPELINE.md`](CI-CD-PIPELINE.md) | ci cd pipeline.md specification. |
+| [`CODE-REVIEW-AND-PR-CHECKLIST.md`](CODE-REVIEW-AND-PR-CHECKLIST.md) | code review and pr checklist.md specification. |
+| [`CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md`](CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md) | customer support and grievance operations.md specification. |
+| [`DATA-LIFECYCLE.md`](DATA-LIFECYCLE.md) | data lifecycle.md specification. |
+| [`DATABASE-CONSTRAINTS.md`](DATABASE-CONSTRAINTS.md) | database constraints.md specification. |
+| [`DATABASE-MIGRATIONS.md`](DATABASE-MIGRATIONS.md) | database migrations.md specification. |
+| [`DATABASE-SCHEMA.md`](DATABASE-SCHEMA.md) | database schema.md specification. |
+| [`DATABASE-SEEDING-AND-FIXTURES.md`](DATABASE-SEEDING-AND-FIXTURES.md) | database seeding and fixtures.md specification. |
+| [`DEPLOYMENT.md`](DEPLOYMENT.md) | deployment.md specification. |
+| [`DEVELOPMENT-WORKFLOW.md`](DEVELOPMENT-WORKFLOW.md) | development workflow.md specification. |
+| [`DOCUMENTATION-CONSISTENCY-AUDIT.md`](DOCUMENTATION-CONSISTENCY-AUDIT.md) | Cross-document findings and implementation gates. |
+| [`DOCUMENTATION-ROADMAP.md`](DOCUMENTATION-ROADMAP.md) | Documentation inventory and remediation pointer. |
+| [`ENGINEERING-STANDARDS.md`](ENGINEERING-STANDARDS.md) | engineering standards.md specification. |
+| [`ENVIRONMENT-CONFIGURATION.md`](ENVIRONMENT-CONFIGURATION.md) | environment configuration.md specification. |
+| [`ERD.md`](ERD.md) | erd.md specification. |
+| [`ERROR-HANDLING.md`](ERROR-HANDLING.md) | error handling.md specification. |
+| [`Engineering Standards — Rental SaaS.md`](Engineering%20Standards%20%E2%80%94%20Rental%20SaaS.md) | Supplemental legacy engineering note; canonical standard is ENGINEERING-STANDARDS.md. |
+| [`FILE-STORAGE.md`](FILE-STORAGE.md) | file storage.md specification. |
+| [`FINANCIAL-DOMAIN.md`](FINANCIAL-DOMAIN.md) | financial domain.md specification. |
+| [`FOLDER-STRUCTURE.md`](FOLDER-STRUCTURE.md) | folder structure.md specification. |
+| [`FRONTEND-ARCHITECTURE.md`](FRONTEND-ARCHITECTURE.md) | frontend architecture.md specification. |
+| [`FRONTEND-STATE-MANAGEMENT.md`](FRONTEND-STATE-MANAGEMENT.md) | frontend state management.md specification. |
+| [`GIT-AND-BRANCH-PROTECTION.md`](GIT-AND-BRANCH-PROTECTION.md) | git and branch protection.md specification. |
+| [`IMPLEMENTATION-ROADMAP.md`](IMPLEMENTATION-ROADMAP.md) | Single source of truth for M0–M11 sequencing and release evidence. |
+| [`INCIDENT-RUNBOOKS.md`](INCIDENT-RUNBOOKS.md) | incident runbooks.md specification. |
+| [`LEGAL-AND-COMPLIANCE-CHECKLIST.md`](LEGAL-AND-COMPLIANCE-CHECKLIST.md) | legal and compliance checklist.md specification. |
+| [`LOCALIZATION-AND-I18N.md`](LOCALIZATION-AND-I18N.md) | localization and i18n.md specification. |
+| [`MOBILE-APP-ARCHITECTURE.md`](MOBILE-APP-ARCHITECTURE.md) | mobile app architecture.md specification. |
+| [`MONITORING-AND-ALERTING.md`](MONITORING-AND-ALERTING.md) | monitoring and alerting.md specification. |
+| [`NOTIFICATIONS.md`](NOTIFICATIONS.md) | notifications.md specification. |
+| [`OBSERVABILITY.md`](OBSERVABILITY.md) | observability.md specification. |
+| [`OFFLINE-PAYMENT-CONFIRMATION-AND-RECONCILIATION.md`](OFFLINE-PAYMENT-CONFIRMATION-AND-RECONCILIATION.md) | offline payment confirmation and reconciliation.md specification. |
+| [`PAYMENT-FLOWS.md`](PAYMENT-FLOWS.md) | payment flows.md specification. |
+| [`PAYMENT-INTEGRATION.md`](PAYMENT-INTEGRATION.md) | payment integration.md specification. |
+| [`PAYMENT-OPERATIONS-AND-FINANCE-RUNBOOK.md`](PAYMENT-OPERATIONS-AND-FINANCE-RUNBOOK.md) | payment operations and finance runbook.md specification. |
+| [`PAYMENT-RESILIENCE-AND-RECOVERY.md`](PAYMENT-RESILIENCE-AND-RECOVERY.md) | payment resilience and recovery.md specification. |
+| [`PERFORMANCE-AND-SCALING.md`](PERFORMANCE-AND-SCALING.md) | performance and scaling.md specification. |
+| [`PRD.md`](PRD.md) | Canonical product intent and requirements. |
+| [`PRODUCT-ANALYTICS-EVENTS.md`](PRODUCT-ANALYTICS-EVENTS.md) | product analytics events.md specification. |
+| [`PRODUCT-REQUIREMENTS.md`](PRODUCT-REQUIREMENTS.md) | Legacy requirements overview retained for compatibility; PRD is canonical. |
+| [`PRODUCTION-READINESS-CHECKLIST.md`](PRODUCTION-READINESS-CHECKLIST.md) | production readiness checklist.md specification. |
+| [`REPORTING-AND-ANALYTICS.md`](REPORTING-AND-ANALYTICS.md) | reporting and analytics.md specification. |
+| [`ROLE-PERMISSIONS-MATRIX.md`](ROLE-PERMISSIONS-MATRIX.md) | role permissions matrix.md specification. |
+| [`SAAS-SUBSCRIPTIONS.md`](SAAS-SUBSCRIPTIONS.md) | saas subscriptions.md specification. |
+| [`SEARCH-AND-MARKETPLACE.md`](SEARCH-AND-MARKETPLACE.md) | search and marketplace.md specification. |
+| [`SECURITY.md`](SECURITY.md) | security.md specification. |
+| [`STATE-MACHINES.md`](STATE-MACHINES.md) | state machines.md specification. |
+| [`STATUTORY-GRIEVANCE-AND-REGULATORY-DEADLINE-CONTROLS.md`](STATUTORY-GRIEVANCE-AND-REGULATORY-DEADLINE-CONTROLS.md) | statutory grievance and regulatory deadline controls.md specification. |
+| [`SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md`](SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md) | support data model and db constraints.md specification. |
+| [`TESTING.md`](TESTING.md) | testing.md specification. |
+| [`TYPESCRIPT-HANDBOOK.md`](TYPESCRIPT-HANDBOOK.md) | typescript handbook.md specification. |
+| [`UI-ROUTES-AND-NAVIGATION.md`](UI-ROUTES-AND-NAVIGATION.md) | ui routes and navigation.md specification. |
+| [`VERIFICATION-FLOWS.md`](VERIFICATION-FLOWS.md) | verification flows.md specification. |
+| [`WEBHOOKS-AND-IDEMPOTENCY.md`](WEBHOOKS-AND-IDEMPOTENCY.md) | webhooks and idempotency.md specification. |
+
+**Inventory check:** 68 Markdown files found; no missing or stale inventory entries. README index verification is tracked separately below.
+
+---
+
+# 2. Implementation readiness backlog — not an authoring list
+
+All files in the current documentation inventory exist. The remaining work is decision approval, implementation, tests and release evidence—not creating another copy of an existing specification. Use `DOCUMENTATION-CONSISTENCY-AUDIT.md` for finding details and `IMPLEMENTATION-ROADMAP.md` for M0–M11 sequencing.
+
+| Finding | Current state | Required evidence / release gate |
 |---|---|---|
-| `PRD.md` | Canonical product definition with actors, lifecycle, scope, requirements, acceptance criteria, and AI contributor instructions | Maintain as primary product source of truth |
-| `ADR.md` | Architecture decisions are recorded | Expand only when decisions need rationale, alternatives, consequences, or superseding decisions |
-| `ERD.md` | Detailed domain relationships and ERD baseline | Reconcile against final schema and constraints |
-| `IMPLEMENTATION-ROADMAP.md` | Expanded on `docs/architecture-baseline` | M0–M11 traceability matrix; cross-cutting document ownership; vertical-slice sequence; first property→unit→listing slice; product decision gates; ready/done criteria; status vocabulary; repository audit, foundation execution and stop conditions. Planning specification only; milestone statuses require linked implementation evidence. |
-| `ARCHITECTURE.md` | Expanded on `docs/architecture-baseline` | System context and runtime topology; layered dependency rules; domain capability map; protected request and server-rendering flows; separate platform/organization/tenant security planes; synchronous vs durable asynchronous processing; payment/webhook boundary; data ownership/consistency; deployment topology; failure/degraded behavior; scalability and architecture governance. Backend/frontend details remain in their dedicated specifications. Target architecture only; not proof of deployed infrastructure. |
-| `DATABASE-SCHEMA.md` | Tables/domains are summarized | Expand into field-level schema, keys, indexes, constraints, retention, and Prisma mapping |
-| `DATABASE-MIGRATIONS.md` | Expanded on `docs/architecture-baseline` | 25-section PostgreSQL/Prisma migration operating model: dependency phases, migration governance, preflight/stop conditions, locks and NOT VALID validation, concurrent indexes, resumable backfills, app/worker compatibility, version-pinned Prisma workflow, CI/staging/production rehearsal, failure recovery, forward-fix/restore, evidence, security, product decision gates, and PR template. Proposed workflow only; no migration tooling is claimed as configured. |
-| `API-CONTRACTS.md` | Expanded and authorization-aligned on `docs/architecture-baseline` | 39-section versioned wire contract: DTO/Zod ownership, success/error envelopes, canonical authorization outcomes (401/403/concealed 404), step-up/approval, safe error metadata, tenant/applicant/support scope, ETag 412 vs missing-precondition 428, idempotency, async operation authorization, client recovery and contract tests. Reconciled with ERROR-HANDLING and API-ROUTES. |
-| `FOLDER-STRUCTURE.md` | Expanded on `docs/architecture-baseline` | Canonical current-vs-target repository tree, module ownership, route-to-feature mapping, dependency direction, worker/database boundaries, import restrictions, conditional feature generation, tests and staged migration |
-| `AUTHENTICATION.md` | Expanded authentication and account security specification | Review remaining policy decisions; keep aligned with implementation |
-| `AUDIT-LOGGING.md` | Authored on `docs/architecture-baseline` | Platform/organization audit planes, actor attribution, mandatory event coverage, sensitive-read auditing, atomic writes, append-only controls, tamper-evident archive, scoped access, retention, and incident evidence |
-| `AUTHORIZATION.md` | Expanded policy evaluation and resource-scope model | Keep aligned with role matrix and implementation |
-| `PAYMENT-INTEGRATION.md` | Authored | Razorpay adapter boundary, order creation, checkout verification, webhook inbox, finalization, refunds, settlement, security, and launch gates |
-| `FINANCIAL-DOMAIN.md` | Expanded on `docs/architecture-baseline` | 29-section financial/accounting contract: money/currency/rounding, rent schedules and immutable invoices, derived receivables, payment attempts/collections/allocations, offline records, refunds/chargebacks, deposit liability, expenses, chart-of-accounts boundaries, illustrative balanced journals, gateway clearing/settlement, reconciliation exceptions, financial authorization, concurrency/idempotency, reporting, retention, SaaS billing separation, test contract and explicit Finance/Accounting decision register. Journal examples are illustrative pending qualified approval. |
-| `SAAS-SUBSCRIPTIONS.md` | Authored on `docs/architecture-baseline` | 30-section M9 contract: plan catalogue/versioning, immutable terms, entitlement model, usage metering and concurrent quota reservation, subscription lifecycle, renewal/dunning, checkout/provider ambiguity, invoices/payments/refunds, upgrade/downgrade/cancellation, suspension, platform finance/accounting, API/use cases, schema refinements, jobs, reports, edge cases, tests, security and 20 approval-gated product/finance/legal decisions. No commercial prices, quota values, tax rates or trial/grace durations invented. |
-| `REPORTING-AND-ANALYTICS.md` | Authored on `docs/architecture-baseline` | 34-section reporting contract: owner/manager/accountant/tenant/platform audiences, scope-before-aggregation authorization, metric catalogue, date/as-of/timezone/currency semantics, occupancy, tenancy, receivables/aging, collections/allocations/refunds, deposits, expenses, maintenance, marketplace, subscriptions, tenant statements, accounting/period close, report APIs, async CSV/spreadsheet/PDF exports, projections/cache freshness, privacy, observability, formula/reconciliation tests and 20 approval-gated decisions. No accounting basis, occupancy denominator, tax or SLA policy invented. |
-| `PRODUCT-ANALYTICS-EVENTS.md` | Authored on `docs/architecture-baseline` | 31-section event contract: versioned schemas, purpose/consent governance, anonymous/authenticated identity, collection trust boundaries, marketplace/product funnel events, deduplication/order/replay, bot/internal traffic, retention/deletion, privacy-safe aggregation, event quality, observability, tests and 20 approval-gated decisions. Analytics remains non-authoritative for payments, tenancies, invoices, occupancy and permissions. |
-| `MOBILE-APP-ARCHITECTURE.md` | Authored on `docs/architecture-baseline` | 31-section M11 native-client contract: Expo/React Native topology, native authentication ADR, Keychain/Keystore storage, navigation/security contexts, API client, state/cache, offline boundaries, push, deep links, payments, private files, device permissions, accessibility, environments/signing, release/rollback, telemetry, threat model, testing and 22 approval-gated decisions. Mobile remains deferred until M10 and no native app/infrastructure is claimed as deployed. |
-| `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` | Authored on `docs/architecture-baseline` | 35-section cross-client accessibility contract: WCAG 2.2 AA web engineering baseline; RPwD Act/Rules and IS 17802 applicability review; GIGW scope distinction; WCAG2ICT/native guidance; semantic components, keyboard/focus, screen readers, contrast, zoom/reflow, target size, forms, financial states, charts/maps, media, motion, cognitive/authentication barriers, PDFs, web/native testing, defect severity, 20 approval-gated decisions and release gates. Target specification only; no audit, certification or legal conformance is claimed. |
-| `LOCALIZATION-AND-I18N.md` | Authored on `docs/architecture-baseline` | 32-section cross-client localization contract: BCP 47 locale negotiation and preference ownership, English (India) baseline/Hindi approval gate, shared catalogues/glossary/pluralization, separate locale/timezone/currency, date-only/UTC semantics, INR/multi-currency formatting, E.164/address/measurement display, web/native parity, SEO/search, accessibility/RTL readiness, notifications/PDF/export snapshots, privacy, 22 approval-gated decisions and test/release criteria. No language rollout, schema migration or translation tooling is claimed as implemented. |
-| `CUSTOMER-SUPPORT-AND-GRIEVANCE-OPERATIONS.md` | Authored on `docs/architecture-baseline` | 43-section support operating contract: channel intake, identity/authority checks, case taxonomy and lifecycle, priority, ownership/handoffs, safety/security/privacy/finance/legal escalation, payment unknown-outcome handling, statutory grievance assessment, evidence, customer communications, support access, retention, reporting, tests, go-live gates and 22 approval-gated decisions. No staffing, published SLA, grievance officer or support desk is claimed live. |
-| `LEGAL-AND-COMPLIANCE-CHECKLIST.md` | Authored on `docs/architecture-baseline` | 34-section India-first legal issue-spotting and evidence register: DPDP phased commencement/transitional IT Act-SPDI review, intermediary/e-commerce and consumer grievance, dark patterns, State tenancy/stamp/registration, electronic contracts/BSA evidence, RERA triggers, RBI PA/marketplace boundary, payment security, GST ECO/TCS/9(5), Income-tax Act 2025/Rules 2026, CERT-In, TRAI, employment, IP, vendors, retention/legal holds, 30 approval-gated decisions, release no-go gates and official source register. Requires current qualified legal/tax review; no compliance claim is made. |
-| `PAYMENT-OPERATIONS-AND-FINANCE-RUNBOOK.md` | Authored on `docs/architecture-baseline` | Human finance-operations procedure covering daily/weekly/month-end controls, provider and bank imports, exact-identity matching, unapplied funds, offline confirmation evidence, duplicate-capture investigations, refund approvals, disputes, settlement and ledger exceptions, emergency suspension, audit evidence, case templates and production rehearsal gates. Operational thresholds/accounting policy remain approval-gated. |
-| `SECURITY.md` | Expanded on `docs/architecture-baseline` | Threat model/trust boundaries, identity/session, tenant isolation, API/XSS/CSRF/SSRF, private files, payment/webhook, database, secrets/KMS, infrastructure, secure SDLC, abuse controls, monitoring, privacy, incident response, test strategy and production release gates |
-| `TESTING.md` | Expanded on `docs/architecture-baseline` | 47-section test strategy: domain/application/component/API, PostgreSQL/Prisma, tenant isolation, payment/ledger, worker/webhook, concurrency, failure injection, E2E, frontend cache, accessibility, mutation testing, CI tiers, test platform readiness and ownership |
-| `DEPLOYMENT.md` | Expanded on `docs/architecture-baseline` | 29-section target release/operations specification: Vercel topology, repository reality, environment isolation, branch promotion, connection pooling, version-gated Prisma migration, worker compatibility, secrets, CI/CD, smoke checks, domains/TLS, payments, recurring jobs, observability, rollback, DR, open decisions and implementation sequence |
-| `DATABASE-SEEDING-AND-FIXTURES.md` | Authored on `docs/architecture-baseline` | 26-section data setup contract: reference/catalog seeds vs local demo data vs per-test factories vs privileged bootstrap; environment allow-lists and DB identity checks; dependency ordering; permission/role catalog validation; synthetic identities; property/listing/tenancy scenarios; fake/sandbox payment and balanced ledger fixtures; no invented subscription plans; idempotency, cleanup, parallel isolation, CI/CD integration, runbooks and acceptance gates. Explicitly no live Super Admin or demo seed by default and no seed tooling claimed as installed. |
-| `CI-CD-PIPELINE.md` | Authored on `docs/architecture-baseline` | 25-section pipeline architecture: verified repository baseline; PR validation; Node/npm pinning; lint/typecheck/build; future test service topology; migration validation; artifacts/provenance; Preview, Staging and Production gates; GitHub Actions permissions; concurrency, recovery, rollback/forward-fix; staged rollout and acceptance checklist. Explicitly distinguishes existing scripts from future tooling and does not claim workflows/deployments are configured. |
-| `GIT-AND-BRANCH-PROTECTION.md` | Authored on `docs/architecture-baseline` | Repository governance specification: observed default branch and branch-search results; proposed main/develop/feature/docs/hotfix model; protection recommendations; approvals, CODEOWNERS, merge and CI policy; Production deployment safeguards; token permissions; release tags; emergency bypass; rollout and verification register. A PR template was added at `.github/pull_request_template.md`. Effective branch protection remains unknown and is not claimed as configured. |
-| `CODE-REVIEW-AND-PR-CHECKLIST.md` | Authored on `docs/architecture-baseline` | Canonical 23-section review policy: risk classification, severity/outcomes, author checklist, product/domain review, auth and tenant isolation, API/DTO contracts, frontend accessibility, backend boundaries, database/migration safety, finance/payments/webhooks, privileged access/secrets, jobs/storage/notifications, performance, test evidence, target-vs-configured CI gates, exceptions, reviewer workflow and PR template alignment. Does not claim branch protection or CI is configured. |
-| `DEVELOPMENT-WORKFLOW.md` | Authored on `docs/architecture-baseline` | 20-section contributor workflow: verified-vs-target command policy, clean clone/install, local env/service setup, branch and environment mapping, feature planning, database/migration lifecycle, tests, PR/review, Preview/Staging/Production release, rollback vs forward-fix, hotfix, docs-only work, AI-agent workflow, troubleshooting and completion gates. Commands not present in the repository are explicitly marked future/conditional. |
-| `ENGINEERING-STANDARDS.md` | Expanded on `docs/architecture-baseline` | 24-section canonical contributor/AI-agent contract: repository-first workflow, TypeScript, naming, React/Next.js, state ownership, API/DTO/Zod, server authorization, domain boundaries, Prisma/transactions/concurrency/migrations, money/time, payments/idempotency, jobs/providers, security/privacy/audit, errors/observability, testing, performance/accessibility, dependencies, Git/PR, review, AI agent rules, Definition of Done and maintenance. Does not claim future tooling is already enforced. |
-| `TYPESCRIPT-HANDBOOK.md` | Authored on `docs/architecture-baseline` | Comprehensive 30-section handbook: strict compiler settings, core language/types, null safety, narrowing, discriminated unions, generics, utility types, React props/events/state, Zod/DTO contracts, typed Redux Toolkit, server-side API guards, Next.js boundaries, type testing, anti-patterns and adoption sequence |
-| `ENVIRONMENT-CONFIGURATION.md` | Authored on `docs/architecture-baseline` | 26-section configuration contract: verified repo baseline vs target, APP_ENV/NODE_ENV, per-process ownership, canonical variable registry, browser/server boundaries, typed Zod validation, Local/CI/Preview/Staging/Production isolation, feature flags, secret storage/rotation, safe failure behavior, testing and implementation sequence |
-| `PRODUCT-REQUIREMENTS.md` | Earlier requirements overview duplicates part of PRD | Keep temporarily for compatibility; mark PRD as canonical and avoid parallel edits |
-| `Engineering Standards — Rental SaaS.md` | Original engineering note | Consolidate unique rules into `ENGINEERING-STANDARDS.md`, then archive/remove only through a reviewed change |
+| AUD-002 — payment/funds-flow legal classification | Open | Written qualified Indian counsel decision for the exact entity, merchant-of-record, provider and funds flow before live rent, deposit or merchant collection. |
+| AUD-001 — database custom type inventory | Documentation contract closed; runtime validation pending | Final Prisma type inventory and ORM validation before schema generation/migrations. |
+| AUD-006 — offline payment persistence | ADR-020 Option B selected; policy and implementation pending | Product/Finance/Security approval, migration/backfill, API, maker-checker, concurrency and reconciliation tests before M7 offline-payment launch. |
+| AUD-003 / AUD-004 — support API and persistence | Partially remediated in specifications | Product/Security/Privacy approval, schema/migration, requester/agent authorization and evidence/retention tests before support launch. |
+| AUD-005 — statutory grievance controls | Partially remediated; legal applicability conditional | Counsel applicability decision, officer/operations readiness, effective-dated policy and implementation evidence before any covered workflow. |
+| AUD-007 — documentation hygiene | Cleanup applied on this branch; merge evidence pending | Review/merge this cleanup and re-run index checks on the target branch. |
 
-**Assessment rule:** A file existing does not mean its topic is implementation-ready. The action above is based on current document scope, not filename presence alone.
+### 2.1 Execution order
 
-# 2. Required documents to author or expand
+1. Resolve AUD-002 before enabling live payment capability.
+2. Complete AUD-001 schema/ORM validation before Prisma schema generation.
+3. Complete AUD-006 policy and Option B implementation before M7 offline collections.
+4. Complete AUD-003/AUD-004 before support feature enablement.
+5. Complete AUD-005 before any legally covered grievance workflow.
+6. Merge and review AUD-007 cleanup.
 
-## Priority P0 — Must be complete before implementing the affected domain
+Do not author another broad architecture document to compensate for missing implementation evidence. Update an owning source-of-truth document only when a genuine new decision, requirement or implementation drift appears.
 
-These documents contain decisions that can materially change the database, authorization model, payment accounting, or API design.
+---
 
-### P0.1 Database and persistence
-
-| File | Action | Required contents |
-|---|---|---|
-| `DATABASE-SCHEMA.md` | Expanded on `docs/architecture-baseline` | Existing entity catalogue retained and expanded with canonical field-level contracts, PostgreSQL/Prisma mappings, identity/authorization/inventory/marketplace/tenancy/billing/payment/ledger/operations/infrastructure fields, enum-state separation, relationship/index matrix, implementation workflow, and explicit unresolved decisions. Reconcile with ERD and constraints before generating models. |
-| `DATABASE-CONSTRAINTS.md` | Expanded and schema-aligned on `docs/architecture-baseline` | Canonical column-name alignment, nullable identity/provider uniqueness, merchant-account-scoped provider IDs, invoice/billing/idempotency indexes, organization-scoped composite-FK catalogue, row checks, aggregate locking contracts, ledger/deposit reversals, owner and tenancy policy gates, and PostgreSQL race-test checklist. Proposed SQL only; final policy and migration validation remain required. |
-| `DATABASE-MIGRATIONS.md` | Expand existing | Migration dependencies, SQL review, expand/contract, backfills, locks, concurrent indexes, staging rehearsal, production deployment, recovery and forward-fix policy |
-| `DATA-LIFECYCLE.md` | Authored on `docs/architecture-baseline` | Data inventory/classification, India DPDP phased-readiness, account and organization closure, retention policy model, legal holds, rights requests, anonymization, deletion propagation, processors, backups and verification |
-
-### P0.2 Backend and domain design
-
-| File | Action | Required contents |
-|---|---|---|
-| `BACKEND-ARCHITECTURE.md` | Authored on `docs/architecture-baseline` | Modular monolith boundaries, layers, dependency direction, application use cases, domain services, repositories, adapters, transactions, outbox/inbox, worker, error mapping, module interaction rules, security, testing, and implementation sequence |
-| `BUSINESS-RULES.md` | Expanded and reconciled on `docs/architecture-baseline` | 40-section canonical rulebook with rule ownership/use-case map, enforcement/traceability matrix, cross-document reconciliation, required-email alignment with PRD/auth/schema/constraints, end-to-end workflows, API/command invariants, domain event contract, decision register, test contract, and PR checklist. Proposed business contract; product decisions and implementation evidence remain separate. |
-| `STATE-MACHINES.md` | Expanded and reconciled on `docs/architecture-baseline` | 15-section state machine set with canonical agreement aggregate/version/signer separation, exact online payment/refund enums and transitions, offline confirmation decision gate, independent challenge/delivery states, membership/invitation separation, invoice document vs derived settlement, maintenance lifecycle, actor/guard/side-effect rules, and concurrency/recovery tests |
-| `API-ROUTES.md` | Expanded and reconciled on `docs/architecture-baseline` | Complete `/api/v1` route inventory with methods, principals, exact permission keys, resource scope, idempotency/rate limits, canonical public error names and authorization boundaries |
-| `API-BUSINESS-LOGIC.md` | Expanded and reconciled on `docs/architecture-baseline` | 29-section application use-case contract: source-of-truth hierarchy, trusted actor context, exact command permissions, state transition order, transaction/lock ownership, identity/verification, organization/property/marketplace/tenancy/agreement/billing/payment/refund/deposit/ledger/maintenance/job flows, idempotency, event/audit history, decision gates, use-case traceability, PR template and test oracle. Proposed workflow only; no code or migration claimed. |
-| `API-CONTRACTS.md` | Expanded and reconciled | Concrete TypeScript DTO/Zod patterns, serialization, pagination, ETag/idempotency, asynchronous operations, authorization outcomes, step-up/approval preconditions, non-disclosing 404, safe retry metadata, client recovery and API contract tests |
-
-### P0.3 Authentication, verification, and authorization
-
-| File | Action | Required contents |
-|---|---|---|
-| `AUTHENTICATION.md` | Expanded | Registration, required mobile, phone/email verification policy, password/session security, CSRF, recovery, contact changes, account closure, platform-admin authentication and security tests |
-| `VERIFICATION-FLOWS.md` | Authored | Phone OTP, email verification, resend, cooldown, attempts, expiry, provider failure/unknown delivery, replay, contact changes, recovery, tenant linking, and invitation acceptance |
-| `ROLE-PERMISSIONS-MATRIX.md` | Expanded and reconciled on `docs/architecture-baseline` | Platform/organization role baselines, route-permission gap closure (13 missing keys), effective grant model, registry metadata, role ceilings/delegation, upload/document rules, billing-run guards, route drift checks and expanded authorization tests |
-| `ADMIN-GOVERNANCE.md` | Authored | Platform grants, MFA/step-up, independent approvals, break-glass, case-scoped support access, suspension, moderation/appeals, audit, and revocation; policy decisions remain open |
-| `AUTHORIZATION.md` | Expanded on `docs/architecture-baseline` | 28-section server-side authorization contract: trusted actor context, security planes, RBAC/ABAC/ReBAC, resource ancestry, tenant/applicant/public relationships, support access, use-case and repository enforcement, step-up/approval, revocation/cache freshness, worker identity, uploads/documents, RLS considerations, denial semantics and authorization tests |
-
-### P0.4 Payments and financial correctness
-
-| File | Action | Required contents |
-|---|---|---|
-| `PAYMENT-INTEGRATION.md` | New | Razorpay adapter boundary, order creation, signature validation, webhook verification, provider API timeouts, credentials, amount/currency validation, provider references, test/live modes, and integration contract |
-| `PAYMENT-RESILIENCE-AND-RECOVERY.md` | Authored | Unknown outcomes, duplicate/out-of-order webhooks, worker crash windows, retries, reconciliation, unapplied funds, refund recovery, manual review, runbooks, and disaster recovery |
-| `PAYMENT-OPERATIONS-AND-FINANCE-RUNBOOK.md` | Authored on `docs/architecture-baseline` | Daily finance operations, evidence/import controls, capture-to-ledger and settlement-to-bank reconciliation, offline receipts, unapplied funds, duplicate charges, refund maker-checker, disputes, accounting corrections, period close, emergency suspension, operator checklists and acceptance gates. |
-| `PAYMENT-FLOWS.md` | Expanded on `docs/architecture-baseline` | 23-section end-to-end interaction contract: tenant invoice/payment initiation, provider order and checkout, signed webhook intake/finalization, offline confirmation, partial and split allocations, duplicate captures, timeout/unknown outcomes, refunds, chargebacks/disputes, local DB failure recovery, settlement/bank reconciliation, customer status/receipts, idempotency, permissions, edge-case matrix, test/release gates. Canonical state names and finance rules remain owned by `STATE-MACHINES.md` and `FINANCIAL-DOMAIN.md`. |
-| `FINANCIAL-DOMAIN.md` | Expand existing | Ledger chart of accounts, debit/credit examples, gateway clearing, settlement fees, owner-direct collections, deposit liability, reversal/adjustment, rounding, and period close |
-| `WEBHOOKS-AND-IDEMPOTENCY.md` | New | Raw-body signature validation, event inbox/deduplication, event ordering, idempotency keys, transactional processing, outbox, retry policy, dead-letter, and replay controls |
-
-## Priority P1 — Required before building the corresponding UI or integrating infrastructure
-
-### P1.1 Frontend and API consumers
-
-| File | Action | Required contents |
-|---|---|---|
-| `FRONTEND-ARCHITECTURE.md` | Expanded on `docs/architecture-baseline` | Shared permission-driven organization workspace (no duplicate owner/manager route trees), public/tenant/platform layouts, Server/Client boundaries, server loaders/API use cases, feature ownership, cache isolation, forms, accessibility, security, responsive behavior, testing and release verification |
-| `FOLDER-STRUCTURE.md` | Authored/expanded | Current starter versus target workspace, exact folder ownership, naming, exports, dependency/import rules, test co-location, API route placement, worker/database boundaries, optional feature generation and migration plan |
-| `UI-ROUTES-AND-NAVIGATION.md` | Authored on `docs/architecture-baseline` | Canonical public/auth/workspace/tenant/platform route inventory, shared permission-aware workspace navigation, access/redirect rules, breadcrumbs, responsive behavior, SEO and route tests |
-| `FRONTEND-STATE-MANAGEMENT.md` | Authored on `docs/architecture-baseline` | State ownership, Server Components vs TanStack Query, typed cache keys, user/workspace/tenant isolation, invalidation, retries, optimistic-update boundaries, forms, URL state and Redux Toolkit criteria |
-| `ERROR-HANDLING.md` | Authored on `docs/architecture-baseline` | Canonical envelope alignment, stable code catalogue, HTTP mapping, domain/infrastructure translation, privacy-safe validation, retry/idempotency semantics, payment unknown outcomes, worker/frontend recovery, correlation, observability and tests |
-
-### P1.2 Workers, storage, and integrations
-
-| File | Action | Required contents |
-|---|---|---|
-| `BACKGROUND-JOBS.md` | Authored on `docs/architecture-baseline` | Durable queue topology, job contracts, recurring billing, payment/refund processing, notification delivery, retries, leases, concurrency, dead-letter recovery, graceful shutdown, security, observability, tests and runbooks |
-| `FILE-STORAGE.md` | Authored on `docs/architecture-baseline` | Private object storage, upload authorization, quarantine/scanning, signed access, tenant isolation, publication, retention, deletion, backup and recovery |
-| `NOTIFICATIONS.md` | Authored on `docs/architecture-baseline` | In-app/email/SMS/future push, recipient resolution, templates, consent/preferences, OTP safety, durable delivery, retries, callbacks, privacy and recovery |
-| `SEARCH-AND-MARKETPLACE.md` | Authored on `docs/architecture-baseline` | Listing/unit source-of-truth boundaries, public DTO privacy, filters/location, PostgreSQL-first search, versioned projections, availability freshness, applications, viewings, saved listings, moderation/appeals, abuse prevention, SEO, tests and release gates |
-
-### P1.3 Quality and operations
-
-| File | Action | Required contents |
-|---|---|---|
-| `TESTING.md` | Expanded on `docs/architecture-baseline` | Domain/unit, application, component, API/contract, PostgreSQL/Prisma integration, authorization/tenant isolation, payments/ledger, webhook/worker replay, concurrency, security, E2E, accessibility, load/stress/soak, migrations, recovery, CI gates and test-data safety |
-| `OBSERVABILITY.md` | Authored on `docs/architecture-baseline` | Structured logs, metrics, distributed traces, request/job correlation, payment/worker/database/provider signals, PII redaction, dashboards, alert routing, SLOs, access governance, testing and implementation sequence |
-| `MONITORING-AND-ALERTING.md` | Authored on `docs/architecture-baseline` | Operator-facing alert catalogue, severity and ownership, signal/threshold semantics, web/API/database/worker/billing/payment/webhook/security/storage/backup/deployment alerts, routing, deduplication, silences, escalation, alert tests, privacy and runbook mapping |
-| `PRODUCTION-READINESS-CHECKLIST.md` | Authored on `docs/architecture-baseline` | Release-specific evidence register and GO/NO-GO gates for product scope, identity, tenant isolation, APIs, database/migrations, marketplace, billing, online/offline payments, storage, notifications, workers, security/privacy, audit, performance, testing, monitoring, DR, deployment, support, sign-off and post-release verification |
-| `DEPLOYMENT.md` | Expand existing | Environment promotion, secrets, preview/staging/prod separation, CI gates, migration job, worker rollout, rollback and forward-fix, health checks |
-| `BACKUP-AND-DISASTER-RECOVERY.md` | Authored on `docs/architecture-baseline` | PostgreSQL backup/PITR, object version/replica recovery, Redis queue reconstruction, key recovery, financial reconciliation, audit and deletion replay, RPO/RTO, restore drills and incident release gates |
-| `INCIDENT-RUNBOOKS.md` | Authored on `docs/architecture-baseline` | Incident declaration/severity, containment, payment/webhook/database/Redis/OTP/storage/security/ledger/deployment/privacy runbooks, communications, evidence, escalation, drills and postmortems |
-| `PERFORMANCE-AND-SCALING.md` | Authored on `docs/architecture-baseline` | Performance SLOs/budgets, PostgreSQL indexing/query/pooling, frontend rendering and scoped caches, marketplace search, worker isolation/backpressure, load/concurrency testing, capacity planning and safe degradation |
-
-## Priority P2 — Later product and platform capabilities
-
-- `SAAS-SUBSCRIPTIONS.md` — authored on `docs/architecture-baseline`: immutable plan versions, server-side entitlements, usage metering/quotas, subscription lifecycle, renewal/payment/refund, upgrade/downgrade, cancellation/suspension, platform finance, audit, testing and approval-gated commercial/tax decisions.
-
-- `LOCALIZATION-AND-I18N.md` — authored on `docs/architecture-baseline`; cross-client language, locale negotiation, translation, formatting, accessibility/RTL readiness and release contract.
-- `LEGAL-AND-COMPLIANCE-CHECKLIST.md` — authored on `docs/architecture-baseline`: 34-section dated applicability/evidence register, 30 approval-gated legal decisions, RBI PA/marketplace hard-stop, DPDP commencement, State property, consumer/intermediary, tax, CERT-In, grievance, vendor and release gates. Legal/tax review remains mandatory; no compliance claim is made.
-
-
-# 3. Role hierarchy to document and implement
+# 3. Role hierarchy — canonical access model
 
 Do not make one global hierarchy where every role is comparable. Nestora has **two separate security planes**:
 
@@ -297,21 +268,15 @@ Online payments must not be enabled in production until the team has passed:
 - Secrets, signature, and raw-body verification review.
 - Test-mode and low-value controlled production verification.
 
-# 5. Recommended authoring order
+# 5. Implementation sequencing and document ownership
 
-Do not write every document in arbitrary order. Later documents depend on earlier decisions.
+`IMPLEMENTATION-ROADMAP.md` is the single source of truth for M0–M11 implementation order, milestone dependencies, vertical slices, status, acceptance evidence and release gates. This documentation roadmap must not create a competing implementation plan.
 
-| Sequence | Document group | Why now |
-|---:|---|---|
-| 1 | `BUSINESS-RULES.md`, `STATE-MACHINES.md` | Establish the rules and legal state transitions before APIs and database constraints |
-| 2 | Expand `DATABASE-SCHEMA.md`; create `DATABASE-CONSTRAINTS.md` | Convert domain rules into concrete relational structure and integrity |
-| 3 | Expand `BACKEND-ARCHITECTURE.md`, `API-CONTRACTS.md`; create `API-ROUTES.md` | Define module ownership, request contracts, permissions, and route behavior |
-| 4 | Expand `AUTHENTICATION.md`; create `VERIFICATION-FLOWS.md`, `ROLE-PERMISSIONS-MATRIX.md`, and `ADMIN-GOVERNANCE.md` | Document identity proof, platform/org role boundaries, and privileged administration; completed as documentation, with policy decisions still open |
-| 5 | Create `PAYMENT-INTEGRATION.md`, `PAYMENT-RESILIENCE-AND-RECOVERY.md`, `WEBHOOKS-AND-IDEMPOTENCY.md`; expand financial/payment docs | Financial correctness must be designed before gateway integration |
-| 6 | Create `FRONTEND-ARCHITECTURE.md`, `UI-ROUTES-AND-NAVIGATION.md`, `FRONTEND-STATE-MANAGEMENT.md`; expand folder structure | Build UI against stable API, states, and permission definitions (frontend architecture, route map, state-management and repository structure specifications authored; implementation migration and folder creation remain) |
-| 7 | Create `BACKGROUND-JOBS.md`, `FILE-STORAGE.md`, `NOTIFICATIONS.md`, `ERROR-HANDLING.md` | Background job/worker and file-storage specifications authored; notification policy/provider behavior and error-handling catalogue remain |
-| 8 | Expand `TESTING.md`, `DEPLOYMENT.md`; create observability, backup/recovery, runbooks | Define production release readiness and recovery |
-| 9 | P2 product documents | Add later capabilities after core lifecycle decisions are stable |
+Use the owning specifications for changes: PRD for product intent; ADR for accepted technical decisions; Business Rules and State Machines for domain invariants; Database Schema/Constraints for persistence; API documents for transport/use cases; Role Permissions and Authorization for access; Financial/Payment documents for money movement; and Implementation Roadmap for sequencing.
+
+The original authoring sequence is historical. All files in the current inventory exist; remaining gaps are approval, implementation, tests and evidence recorded in the audit register.
+
+---
 
 # 6. Documentation acceptance checklist
 
@@ -360,7 +325,7 @@ Cross-document consistency must be checked before implementation. In particular:
 
 ---
 
-# 6. Documentation progress update — authentication and access control
+# 8. Historical documentation progress log
 
 Completed on the documentation branch:
 - \`AUTHENTICATION.md\` expanded into the account-security specification.
@@ -385,14 +350,14 @@ These documents are specifications, not implemented functionality. Reconcile the
 - Defined daily, weekly and period-close workflows; provider/bank import evidence; exact-identity reconciliation; offline cash/bank/UPI confirmation; unapplied-funds ownership; duplicate-capture handling; refund request/approval/completion; chargeback evidence; settlement and bank reconciliation; ledger corrections; emergency payment suspension; audit evidence; case templates and operating checklists.
 - Preserved organization/platform finance separation and the role-matrix boundaries. Accountant/Manager titles do not imply sensitive mutation rights; explicit permission, resource scope, step-up and independent approval remain required where configured.
 - Numeric limits, refund/confirmation thresholds, materiality, close calendar, accounting treatments, retention periods and operational SLAs remain decision gates. No live finance workflow, accounting control, provider account, bank feed or production staffing is claimed as implemented.
-- Indexed the runbook in README. Next documentation task remains the existing roadmap recommendation: expand `IMPLEMENTATION-ROADMAP.md` into evidence-driven vertical slices and release gates rather than create a second plan.
+- Indexed the runbook in README. The evidence-driven vertical-slice and release-gate expansion of `IMPLEMENTATION-ROADMAP.md` is complete; that file remains the single implementation-sequencing source of truth.
 
 ### API business logic and state-machine reconciliation progress
 
 - Expanded the existing `API-BUSINESS-LOGIC.md` into a 29-section application/use-case contract. Added source-of-truth hierarchy, canonical trusted actor context, exact command permission map, transaction and lock ownership, state-transition execution order, cross-domain use-case traceability, decision gates, async worker authorization/replay, transition/audit/outbox evidence, a mandatory implementation PR template and a detailed test oracle.
 - Replaced legacy public error aliases in the business-logic error table with the shared API/error contract codes; aligned tenancy overlap with `TENANCY_DATE_CONFLICT`, and removed umbrella `listing.manage`, `maintenance.manage`, `tenancy.manage` and role-title-only authorization examples.
 - Reconciled the use-case payment vocabulary with the schema: `order_requested`, `provider_order_outcome_unknown`, `checkout_pending`, `payment_outcome_unknown`, `awaiting_reconciliation`, `review_required`, `succeeded`, `failed`, `cancelled`, `expired`. Clarified that `succeeded` requires verified provider collection plus committed local finalization and is separate from gateway settlement.
-- Updated the earlier state-machine sections to separate agreement aggregate/version/signer states; online payment attempt from confirmed collection and settlement; refund lifecycle from payment lifecycle; offline confirmation representation remains Option A/Option B decision-gated; and maintenance lifecycle uses clean Mermaid syntax.
+- Updated the earlier state-machine sections to separate agreement aggregate/version/signer states; online payment attempt from confirmed collection and settlement; refund lifecycle from payment lifecycle; offline payment persistence is Option B under ADR-020; policy and implementation gates remain; and maintenance lifecycle uses clean Mermaid syntax.
 - Updated `PAYMENT-RESILIENCE-AND-RECOVERY.md` to use the exact persisted lower-snake-case payment-attempt enum and explicitly include `awaiting_reconciliation` and `review_required`.
 - These are proposed contracts. No application source, permission registry, provider adapter, migration, database constraint, test suite or live payment integration was implemented by this documentation update.
 
@@ -400,7 +365,7 @@ These documents are specifications, not implemented functionality. Reconcile the
 
 - Expanded the existing `BUSINESS-RULES.md` into a 40-section canonical rulebook. Added ownership/source-of-truth boundaries, required traceability fields, canonical cross-document clarifications, module-to-use-case map, enforcement/evidence/test matrix, ten end-to-end workflows, API/command invariants, committed-domain-event contract, BR-to-state-machine decision crosswalk, rule-family test contract, PR checklist and implementation-readiness criteria.
 - Reconciled identity requirements: PRD and AUTHENTICATION require both email and mobile at registration; email verification remains a separate decision. Updated `DATABASE-SCHEMA.md` to make user email and normalized email required, and `DATABASE-CONSTRAINTS.md` to use unique normalized-email enforcement rather than nullable partial uniqueness.
-- Clarified unresolved but important representations: pending registration storage, OTP challenge vs delivery state, owner-of-record representation, listing uniqueness, tenancy date/status occupancy semantics, offline pending-vs-confirmed payment mapping, multi-invoice checkout vs allocation, and retention/legal decisions. These remain gates rather than invented answers.
+- Clarified unresolved but important representations: pending registration storage, OTP challenge vs delivery state, owner-of-record representation, listing uniqueness, tenancy date/status occupancy semantics, offline payment persistence is Option B under ADR-020; multi-invoice checkout vs allocation and retention/legal decisions remain approval-gated. These remain gates rather than invented answers.
 - Verified and cross-referenced `API-BUSINESS-LOGIC.md`, `API-ROUTES.md`, `STATE-MACHINES.md`, `FINANCIAL-DOMAIN.md`, `PAYMENT-RESILIENCE-AND-RECOVERY.md`, `AUTHENTICATION.md`, and data/database specifications. No application feature is claimed as implemented.
 - Updated the roadmap and README index. No code, migration, or live database was changed.
 
@@ -459,7 +424,7 @@ Keep the frontend dependent on documented API contracts; never move business or 
 
 - `BACKGROUND-JOBS.md` has been authored on `docs/architecture-baseline`. It defines the durable PostgreSQL inbox/outbox and Redis queue relationship, job envelopes and lifecycle, recurring billing, payment/refund jobs, notification/OTP delivery, retry classification, leases, concurrency/fairness, scheduling/time semantics, graceful shutdown, health checks, security, metrics/alerts, failure scenarios, tests and operational runbooks.
 - The document is a target implementation contract. It does not claim that Redis, a worker process, queue processors, schedulers or the described database tables have already been deployed.
-- Next recommended documentation: `FILE-STORAGE.md`, followed by `NOTIFICATIONS.md` and `ERROR-HANDLING.md`.
+- The earlier sequence to author `FILE-STORAGE.md`, `NOTIFICATIONS.md` and `ERROR-HANDLING.md` is complete; all are present in the current inventory. This is historical, not an active task.
 
 
 ### File storage and document security progress
@@ -541,7 +506,7 @@ Keep the frontend dependent on documented API contracts; never move business or 
 
 - Added `BACKEND-ARCHITECTURE.md` on `docs/architecture-baseline`. It defines Nestora's modular-monolith boundaries, inward dependency direction, domain/application/infrastructure separation, module ownership, suggested module layout, server-derived actor context, request pipeline, scoped repository contracts, transaction ownership, financial write path, provider ports/adapters, durable outbox/inbox, idempotency, read models, error handling, audit/observability, caching, security, testing, failure recovery, implementation sequence, and open decisions.
 - The document explicitly distinguishes the proposed target architecture from the inspected root-level Next.js repository. It does not claim that Prisma, Redis, workers, provider integrations, or the proposed module folders are already implemented.
-- Cross-document reconciliation work is now recorded in `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `API-ROUTES.md`, `API-CONTRACTS.md`, `AUTHORIZATION.md`, `ROLE-PERMISSIONS-MATRIX.md`, `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, and `API-BUSINESS-LOGIC.md`. The milestone traceability expansion is now recorded in `IMPLEMENTATION-ROADMAP.md` Section 11. The next documentation task should be selected from the remaining documentation inventory after reviewing the actual README and roadmap; do not create a duplicate implementation plan.
+- Cross-document reconciliation work is now recorded in `BUSINESS-RULES.md`, `STATE-MACHINES.md`, `API-ROUTES.md`, `API-CONTRACTS.md`, `AUTHORIZATION.md`, `ROLE-PERMISSIONS-MATRIX.md`, `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, and `API-BUSINESS-LOGIC.md`. The milestone traceability expansion is now recorded in `IMPLEMENTATION-ROADMAP.md` Section 11. The documentation inventory and milestone traceability work are complete. Remaining work is captured in `DOCUMENTATION-CONSISTENCY-AUDIT.md`; do not create a duplicate implementation plan.
 
 
 
@@ -592,15 +557,6 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Linked the checklist from README and reconciled the roadmap inventory. Supporting technical specifications remain authoritative for implementation; qualified Indian counsel and tax advisers must approve applicability and obligations.
 - This is a legal issue-spotting document, not legal advice, a compliance opinion, evidence of implemented controls or a certification. No payment, tax, privacy or property-law implementation is claimed as complete.
 
-### Legal and compliance checklist progress
-
-- Authored `LEGAL-AND-COMPLIANCE-CHECKLIST.md` as a 34-section India-first legal applicability and evidence register, dated against official/primary-source material available on 30 November 2026.
-- Covered phased DPDP Act/Rules commencement and transitional IT Act/SPDI questions; intermediary and e-commerce classification; consumer grievances and dark patterns; rental/tenancy, State stamp/registration and Bihar review; electronic contracts and BSA evidence; RERA triggers; RBI PA/marketplace separation; payment security; GST ECO/TCS/section 9(5); Income-tax Act 2025/Rules 2026; CERT-In; TRAI; employment; IP; vendors; retention/legal holds; contracts; complaints; 30 decision gates and an official source register.
-- Highlighted a release-critical classification: the RBI PA direction updated 11 November 2026 states that PA business shall not carry out marketplace business. Nestora's actual entity, marketplace, merchant and fund-flow model requires written legal review before any flow in which Nestora receives or aggregates funds for landlords/merchants is implemented.
-- Recorded the DPDP phased dates from the 13 November 2025 commencement notification; core provisions are scheduled for 13 May 2027, subject to current Gazette verification and any later change.
-- Updated README, PRD, DATA-LIFECYCLE, PAYMENT-INTEGRATION, PAYMENT-FLOWS, SECURITY and INCIDENT-RUNBOOKS. Supporting technical specifications remain authoritative for implementation; qualified Indian counsel and tax advisers must approve applicability and obligations.
-- This is a legal issue-spotting document, not legal advice, a compliance opinion, evidence of implemented controls or certification. No payment, tax, privacy or property-law implementation is claimed complete.
-
 ### Localization and internationalization specification progress
 
 - Authored `LOCALIZATION-AND-I18N.md` as the cross-client source of truth for language tags, locale negotiation, user/device preference precedence, shared translation catalogues, glossary/review workflow, pluralization/interpolation, date/number/currency formatting, timezone separation, E.164/address/measurement display, web/native behavior, accessibility/RTL readiness, SEO/search, notifications, PDFs/exports, privacy, tests and release gates.
@@ -618,15 +574,6 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Specified secure native credential storage, session rotation/revocation, push-token ownership, payload minimization, deep-link allow-list and server reauthorization, private file transfer, payment unknown-outcome recovery, and offline mutation prohibitions.
 - Added accessibility, environment/signing, API compatibility, build/release/rollback, real-device E2E and 22 product/security/engineering decision gates.
 - Linked README, API-CONTRACTS, AUTHENTICATION, NOTIFICATIONS, FOLDER-STRUCTURE, TESTING, DEPLOYMENT and M11 acceptance criteria. No Expo app, device table, auth transport, push provider, CI build or store release is claimed as implemented.
-
-### Native mobile architecture specification progress
-
-- Authored `MOBILE-APP-ARCHITECTURE.md` as the target M11 Expo/React Native client contract; the milestone remains deferred until M10 production gates pass.
-- Defined app topology, route/security surfaces, API-only integration, shared backend use cases, strict TypeScript package boundaries, query/cache ownership, workspace switching and native platform permissions.
-- Preserved the unresolved mobile authentication transport as a required Security/Backend ADR. The existing web HttpOnly-cookie session is not silently reused, and no ad hoc bearer/JWT or plaintext storage fallback is prescribed.
-- Specified secure native credential storage, session rotation/revocation, push-token ownership, payload minimization, deep-link allow-list and server reauthorization, private file transfer, payment unknown-outcome recovery, and offline mutation prohibitions.
-- Added accessibility, environment/signing, API compatibility, build/release/rollback, real-device E2E and 22 product/security/engineering decision gates.
-- Updated README, API-CONTRACTS, AUTHENTICATION, NOTIFICATIONS, FOLDER-STRUCTURE, TESTING, DEPLOYMENT and M11 acceptance criteria. No Expo app, device table, auth transport, push provider, CI build or store release is claimed as implemented.
 
 ### Implementation roadmap execution-matrix expansion
 
@@ -671,7 +618,12 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Removed the two competing persistence options from the canonical specification. Pending submissions cannot allocate, settle invoices, post collection journals or generate payment receipts.
 - AUD-006 is resolved at design level but remains partially open for Product/Finance/Security policy ratification, implementation, migration, tests and release evidence.
 
-## Next recommended task — remediate audit findings
+## 9. Current next action — resolve implementation gates
 
-Use `DOCUMENTATION-CONSISTENCY-AUDIT.md` as the active findings register. AUD-001 is closed at the documentation-contract level; runtime schema/ORM validation remains a pre-generation task. Resolve AUD-002 before any live merchant collection and AUD-006 before M7 offline-payment implementation. Then close AUD-003/AUD-004 before enabling customer support and AUD-005 before enabling any legally covered grievance workflow. Update all affected source-of-truth documents together, add regression tests, and attach decision/implementation evidence before closing each finding. Do not author another broad specification until the P0/P1 contracts are reconciled.
+Documentation authoring is not the current bottleneck. Follow the prioritized findings in `DOCUMENTATION-CONSISTENCY-AUDIT.md` and milestone gates in `IMPLEMENTATION-ROADMAP.md`.
 
+**Immediate priority:** resolve AUD-002 with a written qualified Indian counsel decision for Nestora's exact legal entity, merchant-of-record position, payment provider and funds flow before enabling live rent, deposit or merchant collection.
+
+In parallel, prepare AUD-001's final Prisma type inventory. Then complete AUD-006's Product/Finance/Security policy and Option B implementation before M7, AUD-003/AUD-004 before support launch, and AUD-005 before any legally covered grievance workflow.
+
+AUD-007 cleanup has been applied and re-fetched on `docs/architecture-baseline`; merge/review evidence remains before the audit can be marked closed. No code, migration, legal approval or production process is claimed as implemented.
