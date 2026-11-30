@@ -504,7 +504,7 @@ Never hold a database transaction open across an external network request. Use d
 | DEC-010 | Late fees, deposits, advance rent, extra charges? | Billing |
 | DEC-011 | Invoice tax treatment and legal fields? | Production billing |
 | DEC-012 | Allocation priority and overpayment treatment? | Payments |
-| DEC-013 | Offline payment confirmation/approval threshold? | Offline collection |
+| DEC-013 | Offline submitter/confirmer roles, self-confirm exception, second-approval thresholds and evidence policy? | Offline collection; persistence fixed by ADR-020 Option B |
 | DEC-014 | Refund approval matrix and SLA? | Refunds |
 | DEC-015 | Deposit evidence/dispute/settlement policy? | Deposit settlement |
 | DEC-016 | Initial chart of accounts and accounting basis? | Ledger |
