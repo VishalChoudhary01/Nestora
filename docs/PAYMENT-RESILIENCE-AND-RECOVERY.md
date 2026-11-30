@@ -58,21 +58,22 @@ Do not overload one `status` field to describe every aspect of a payment.
 
 ### 4.1 Payment attempt states
 
-The canonical enum names must be reconciled with `STATE-MACHINES.md` and the Prisma schema. The following conceptual states are required:
+The canonical persisted enum is `payment_attempt_status` in DATABASE-SCHEMA.md Section 4 and STATE-MACHINES.md Section 7.3. Use the exact lower-snake-case values below; do not create aliases:
 
-| State | Meaning | Financial effect |
+| Persisted state | Meaning | Financial effect |
 |---|---|---|
-| CREATED | Local intent persisted | None |
-| ORDER_REQUESTED | Provider order request in progress | None |
-| ORDER_CREATED | Provider order reference persisted | None |
-| PROVIDER_ORDER_OUTCOME_UNKNOWN | Provider may have created order; response not conclusive | None |
-| CHECKOUT_PENDING | Checkout can be completed | None |
-| PAYMENT_OUTCOME_UNKNOWN | Customer may have paid; authoritative result not yet known | None |
-| SUCCEEDED | Provider payment authoritatively confirmed and local financial posting committed | Confirmed payment |
-| FAILED | Provider definitively reports no successful payment for this attempt | None |
-| CANCELLED | User/application cancellation accepted under policy | None unless later provider success is discovered |
-| EXPIRED | Attempt expired after safe provider verification/policy | None unless later success is discovered |
-| REVIEW_REQUIRED | Evidence conflicts or automated resolution is unsafe | No automatic allocation |
+| `created` | Local payment intent persisted | None |
+| `order_requested` | Provider order creation requested with stable attempt identity | None |
+| `order_created` | Provider order reference verified and persisted | None |
+| `provider_order_outcome_unknown` | Provider may have created the order; response is ambiguous | None |
+| `checkout_pending` | Checkout reference/configuration is available to customer | None |
+| `payment_outcome_unknown` | Customer may have submitted payment; collection is not authoritative yet | None |
+| `awaiting_reconciliation` | Automated lookup window has not resolved outcome | None; retain operation identity |
+| `review_required` | Evidence conflicts or automated resolution is unsafe | No automatic allocation; preserve evidence |
+| `succeeded` | Provider collection verified and local financial finalization committed | Confirmed payment exists |
+| `failed` | Authoritative evidence proves no successful collection for the attempt | None |
+| `cancelled` | Cancellation was accepted under policy and provider evidence checked | None unless later contradictory success is found |
+| `expired` | Attempt expired after safe provider status verification/policy | None unless later success is found |
 
 A late provider success can arrive after an attempt was marked cancelled/expired locally. Such an event must be recorded and routed to recovery; it must not be discarded or blindly allocated.
 
