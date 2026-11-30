@@ -646,6 +646,15 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Added statutory-grievance applicability gates, clock governance, safety escalation, privacy-rights routing, retention/legal-hold requirements, case evidence controls, customer message template catalogue, reporting, negative authorization tests, no-go conditions and 22 approval-gated decisions.
 - Updated README and this roadmap. The document is a target procedure only: no staffed support desk, grievance officer, ticketing UI, published SLA, support provider or legal compliance is claimed as implemented. Statutory obligations require current qualified legal review.
 
+### Support data model and database constraints specification progress
+
+- Authored `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md` as the canonical proposed persistence contract for support cases.
+- Defined case aggregate/requester ownership, customer-visible messages vs internal notes, append-only case events, assignment/handoff history, internal tasks, typed same-organization business links and private evidence metadata.
+- Separated internal service SLA instances/events from conditional statutory grievance records and statutory clock evidence; no statutory applicability or deadline is assumed.
+- Reconciled `DATABASE-SCHEMA.md`, `DATABASE-CONSTRAINTS.md`, `DATA-LIFECYCLE.md`, `FILE-STORAGE.md` and `AUDIT-LOGGING.md`; indexed the new document in README and added M9 approval/migration gates.
+- Kept support access grants in the existing governance model; typed links grant no access to target records. Attachments, external intake, participants and statutory grievance workflows remain disabled pending separate decisions.
+- AUD-004 is partially remediated at the documentation-design level. No Prisma models, SQL migration, backfill, object storage, scanner or runtime support implementation is claimed.
+
 ## Next recommended task — remediate audit findings
 
 Use `DOCUMENTATION-CONSISTENCY-AUDIT.md` as the active findings register. AUD-001 is closed at the documentation-contract level; runtime schema/ORM validation remains a pre-generation task. Resolve AUD-002 before any live merchant collection and AUD-006 before M7 offline-payment implementation. Then close AUD-003/AUD-004 before enabling customer support and AUD-005 before enabling any legally covered grievance workflow. Update all affected source-of-truth documents together, add regression tests, and attach decision/implementation evidence before closing each finding. Do not author another broad specification until the P0/P1 contracts are reconciled.
