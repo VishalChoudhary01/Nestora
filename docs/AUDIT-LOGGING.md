@@ -804,3 +804,46 @@ When a conflict is found, update the canonical owning document and record the de
 ---
 
 **Implementation rule:** The audit journal is the durable, scope-aware record of consequential system actions. It must be attributable, minimally sensitive, append-only to normal application identities, correlated across services, and recoverable under failure.
+
+
+---
+
+## 26. Support conversation, assignment and evidence audit contract
+
+The canonical support data model is `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md`. Audit events complement the case/message/event tables; they do not replace them.
+
+### 26.1 Events requiring audit attribution
+
+Record, at minimum:
+- case created, customer reply, agent customer-visible reply and internal note;
+- case category/priority/classification changes;
+- assignment, acceptance, handoff and unassignment;
+- task create, assign, due-date change, completion and cancellation;
+- resolve, close, customer reopen request and privileged staff reopen;
+- evidence upload intent, finalization, scan result, quarantine, preview, download and deletion;
+- support access grant request, approval, use, denied use, expiry and revocation;
+- typed business link creation/removal;
+- internal SLA start, pause, resume, breach and completion;
+- statutory grievance applicability decision, clock calculation, acknowledgement, response, correction and disposition, when approved;
+- requester/agent authorization denial, export attempt and redaction.
+
+### 26.2 Required attribution and minimization
+
+Include event ID/version, actor principal, active platform grant where applicable, case ID, evidence/resource ID, exact permission, support grant ID, purpose/reason, policy version, request/correlation ID, timestamp and outcome.
+
+- Do not copy full message bodies, internal notes, attachments, identity documents or provider payloads into generic audit metadata.
+- Store content in its canonical restricted table/object; audit records carry stable IDs and allow-listed summaries.
+- A support-agent read of a linked customer resource must record the case, grant, target resource type/ID, actor and result.
+- Customer-visible activity feed is a safe projection, not the raw audit stream.
+- Audit read permission is separate from case read and from support access to linked resources.
+
+### 26.3 Atomicity and failure
+
+- Case state transition, case event, message/assignment/task mutation and audit/outbox intent must share the owning transaction or a durable fail-closed design.
+- If mandatory audit persistence fails, the sensitive command must not report success.
+- Audit retries are idempotent and must not create duplicate evidence.
+- Denied sensitive reads are recorded through the security event path with abuse controls.
+
+### 26.4 Tests
+
+Test that internal notes never appear in requester activity feeds; audit metadata contains no body or signed URL; a linked-resource read records case/grant/resource; a revoked grant blocks and records the next denied attempt; event sequence and audit outcome survive retry; and audit failure prevents a critical privileged command from committing.
