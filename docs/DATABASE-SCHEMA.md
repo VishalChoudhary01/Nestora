@@ -656,8 +656,8 @@ Every enum below is a distinct PostgreSQL type. Persisted values must match the 
 - `payment_attempt_status`: `created`, `order_requested`, `order_created`, `provider_order_outcome_unknown`, `checkout_pending`, `payment_outcome_unknown`, `awaiting_reconciliation`, `review_required`, `succeeded`, `failed`, `cancelled`, `expired`.
 - `payment_method`: `card`, `net_banking`, `upi`, `cash`, `bank_transfer`, `other`.
 - `payment_source`: `gateway`, `owner_direct`, `manual_adjustment`, `other`.
-- `payment_status`: `pending_confirmation` (only if offline Option A is selected), `confirmed`, `reversed`, `disputed`.
-- `offline_confirmation_status`: `pending_confirmation`, `confirmed`, `rejected`, `reversed` (only if separate confirmation aggregate is selected).
+- `payment_status`: `confirmed`, `reversed`, `disputed`. Pending offline claims are not payments.
+- `offline_submission_status`: `pending_confirmation`, `confirmed`, `rejected`, `cancelled` (ADR-020; cancellation only when the command/policy is enabled).
 - `refund_status`: `requested`, `pending_approval`, `provider_submission_pending`, `submitted`, `outcome_unknown`, `succeeded`, `failed`, `rejected`, `review_required`.
 - `settlement_status`: `pending`, `partially_settled`, `settled`, `settlement_exception`. Direct/offline collections have no gateway settlement row; any `not_applicable` display is derived and is not a persisted settlement value.
 - `deposit_status`: `expected`, `partially_received`, `held`, `settlement_pending`, `partially_refunded`, `refunded`, `partially_deducted`, `closed`, `disputed`.
