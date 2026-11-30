@@ -799,7 +799,51 @@ The tenancy exclusion constraint is gated by the unresolved half-open/inclusive 
 - [ ] All exclusion constraints are gated by approved policy decisions.
 - [ ] Clean install, upgrade, invalid-data, and two-connection race tests pass on supported PostgreSQL.
 
-## 21.10 Related documents and next implementation work
+## 21.10 SaaS subscription integrity requirements
+
+These are proposed constraints for the subscription domain. Final SQL/index predicates must be generated only after the plan version, current-subscription and usage policies are approved.
+
+### Plan catalogue and immutable versions
+- `subscription_plan_versions` must have a unique `(subscription_plan_id, version_number)` identity.
+- A subscription must reference one exact immutable plan version; use a composite FK where the parent key is `(subscription_plan_id, plan_version_id)` or a direct FK to a globally unique version ID plus a consistency constraint.
+- `plan_entitlements` must reference the immutable plan version, not a mutable plan identity alone, when entitlements are versioned.
+- Published plan versions must not be updated in place by ordinary application roles. Enforce immutability through repository permissions/database role policy and audit publication; create a new version for changed terms.
+- Prevent overlapping effective catalogue versions for the same plan only after Product defines effective-time boundaries and whether multiple sales channels may overlap.
+
+### Subscription identity and lifecycle
+- Enforce organization/plan-version relationship with same-organization composite keys.
+- Enforce the approved one-current-subscription rule with a partial unique index over selected current statuses only after Product approves the exact status set and whether a replacement may overlap a cancel-at-period-end subscription.
+- Keep historical subscriptions; do not make `organization_id` globally unique across all subscription history.
+- A scheduled plan change must reference the source subscription/version and target immutable plan version. Add uniqueness preventing two active scheduled changes for the same subscription/effective boundary unless an ordered queue is approved.
+- Do not combine subscription, invoice, payment, refund and entitlement states in one DB enum/status field.
+
+### Subscription invoices, payments and refunds
+- Unique subscription invoice identity by subscription + billing-period/charge identity; `(period_start, period_end)` alone may be insufficient if proration, add-ons or corrections are supported.
+- Subscription invoice items must reference their parent invoice and preserve currency/price/quantity snapshots.
+- Subscription payment attempts and confirmed payments must reference a subscription invoice through a domain-specific FK. Do not accept an untyped polymorphic `payable_id` that can reference a rental invoice.
+- Provider order/payment/refund identity uniqueness must include provider account/merchant and financial product/domain scope.
+- Subscription refund reservations must not exceed confirmed refundable subscription payment value under concurrency.
+- Subscription journal source identity must be unique and separate from rental payment/allocation source identities.
+
+### Usage and quota integrity
+- Usage event ID and source-event/entitlement identity must be deduplicated at the documented scope.
+- Usage counters must include organization, entitlement key, period/window identity and unit; unique key must match that complete scope.
+- Quota reservation quantity must be positive and bounded; reservations must be consumed/released exactly once.
+- A resource create transaction must atomically reserve/check the quota or use an equivalent concurrency-safe conditional update.
+- A projection counter is rebuildable and must not become an independent editable source of truth.
+
+### Verification required
+- Two subscriptions cannot violate the approved one-current policy under concurrent creation/change.
+- Two concurrent renewal workers cannot create duplicate invoices or attempts for the same billing identity.
+- Two simultaneous quota reservations cannot exceed a hard limit.
+- Duplicate usage events cannot inflate counters.
+- Subscription provider events cannot finalize a rental payment or allocate to a rent invoice.
+- Two refund commands cannot reserve more than the refundable subscription payment amount.
+- A published plan version cannot be mutated through normal application/database roles.
+
+All exact index predicates, FK column lists, effective-date exclusion logic and status sets must be written into the migration only after the corresponding decisions are approved. This section is a target integrity contract, not deployed SQL.
+
+## 21.11 Related documents and next implementation work
 
 - [DATABASE-SCHEMA.md](DATABASE-SCHEMA.md)
 - [DATABASE-MIGRATIONS.md](DATABASE-MIGRATIONS.md)
