@@ -208,6 +208,8 @@ The API DTOs and authorization rules must remain platform-neutral. Do not assume
 
 Before a native client is released, approve a dedicated mobile authentication transport, secure token storage/rotation, device/session revocation, deep-link and callback behavior in an ADR and update \`AUTHENTICATION.md\`. Mobile must use the same application use cases, permissions and API semantics; it must not receive a second set of business rules.
 
+The full native-client architecture, route/context model, offline restrictions, push/deep-link handling, device permissions, payment/file UX, release and test gates are specified in [MOBILE-APP-ARCHITECTURE.md](MOBILE-APP-ARCHITECTURE.md).
+
 ## 6. Principal, actor and scope contract
 
 Every protected request has a server-resolved actor context. Typical principal classes are:
