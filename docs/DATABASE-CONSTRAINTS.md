@@ -812,7 +812,7 @@ The tenancy exclusion constraint is gated by the unresolved half-open/inclusive 
 - [ ] All exclusion constraints are gated by approved policy decisions.
 - [ ] Clean install, upgrade, invalid-data, and two-connection race tests pass on supported PostgreSQL.
 
-## 21.10 SaaS subscription integrity requirements
+## 21.11 SaaS subscription integrity requirements
 
 These are proposed constraints for the subscription domain. Final SQL/index predicates must be generated only after the plan version, current-subscription and usage policies are approved.
 
@@ -856,7 +856,88 @@ These are proposed constraints for the subscription domain. Final SQL/index pred
 
 All exact index predicates, FK column lists, effective-date exclusion logic and status sets must be written into the migration only after the corresponding decisions are approved. This section is a target integrity contract, not deployed SQL.
 
-## 21.11 Related documents and next implementation work
+## 21.12 Support case integrity requirements
+
+The detailed model is `SUPPORT-DATA-MODEL-AND-DB-CONSTRAINTS.md`. These requirements are mandatory for any support persistence migration.
+
+### Candidate keys, foreign keys and indexes
+
+~~~sql
+ALTER TABLE support_tickets
+  ADD CONSTRAINT support_tickets_org_id_id_uq UNIQUE (organization_id, id);
+
+ALTER TABLE support_messages
+  ADD CONSTRAINT support_messages_case_id_id_uq UNIQUE (support_ticket_id, id);
+
+ALTER TABLE support_case_events
+  ADD CONSTRAINT support_case_events_ticket_sequence_uq
+  UNIQUE (support_ticket_id, sequence_no);
+
+ALTER TABLE support_case_evidence
+  ADD CONSTRAINT support_evidence_message_same_case_fk
+  FOREIGN KEY (support_ticket_id, support_message_id)
+  REFERENCES support_messages (support_ticket_id, id)
+  ON DELETE RESTRICT;
+
+CREATE UNIQUE INDEX support_assignments_one_active_per_case_uq
+  ON support_assignments (support_ticket_id)
+  WHERE ended_at IS NULL;
+
+CREATE INDEX support_tickets_requester_created_idx
+  ON support_tickets (requester_user_id, created_at DESC, id DESC);
+
+CREATE INDEX support_messages_case_visibility_created_idx
+  ON support_messages (support_ticket_id, visibility, created_at, id);
+~~~
+
+The nullable organization context on a ticket must not be used in a composite link FK. Every typed business-link table requires non-null organization_id and composite FKs to both the ticket and exact target `(organization_id,id)`. Add the parent candidate key before the FK. Do not replace these with a string type + UUID polymorphic reference.
+
+### Row-local checks and actor consistency
+
+- Priority is one of P0–P4; size is positive and bounded; checksum is 64 lowercase hexadecimal characters.
+- `expires_at > starts_at` for grants; `due_at >= started_at` for internal SLA.
+- Redaction timestamp requires redactor and reason.
+- Quarantine state requires quarantine timestamp; clean state is only set by trusted scan completion.
+- Human message author requires a user; platform-agent action references the active platform grant and same principal; customer author must equal ticket requester.
+- System actor has no human user/grant and may emit only allow-listed system events.
+- Evidence message FK must prove the message belongs to the same case.
+- Ticket received time is immutable. Closed/resolved timestamps must match allowed lifecycle transitions.
+
+### Append-only and delete restrictions
+
+- Ordinary application DB roles cannot UPDATE/DELETE support messages, case events, assignment history or SLA/statutory clock events.
+- Redaction is a separate command with actor/reason/time and immutable event evidence; it does not erase held evidence.
+- All history/evidence child FKs use RESTRICT, not cascade.
+- Ticket state transition and event insert are one transaction.
+- Assignment handoff closes old row, creates new row and appends event atomically.
+- Evidence is not downloadable until clean scan and current authorization.
+- A support link never authorizes target reads.
+
+### Concurrency requirements
+
+Lock ticket row or use versioned compare-and-swap for create/reply/assign/resolve/close/reopen. Allocate per-case event sequence under the same serialization boundary. A partial unique active-assignment index prevents two current owners. Use idempotency for case create/reply and unique command/event identity for retries. Never hold DB locks while calling storage, mail or other external providers.
+
+### Clock integrity
+
+Internal SLA events can pause/resume only under approved internal policy and must preserve prior target/policy version. Statutory grievance due dates require a counsel-approved instrument/version/applicability record. No internal status, queue pause or support task can pause or reset a statutory clock. Corrections append new calculation evidence and retain old due dates.
+
+### Required PostgreSQL tests
+
+- cross-org typed link insert fails;
+- evidence cannot reference a message from another case;
+- duplicate case sequence fails;
+- concurrent assignment leaves one active assignment;
+- concurrent case/reply idempotency creates one durable result;
+- unauthorized requester cannot read another case;
+- internal note excluded from requester query;
+- revoked/expired support grant blocks next linked-resource access;
+- case state and event history roll back together;
+- legal hold prevents evidence deletion;
+- internal SLA pause cannot mutate statutory clock.
+
+These are target constraints and tests, not deployed SQL.
+
+## 21.12 Related documents and next implementation work
 
 - [DATABASE-SCHEMA.md](DATABASE-SCHEMA.md)
 - [DATABASE-MIGRATIONS.md](DATABASE-MIGRATIONS.md)
