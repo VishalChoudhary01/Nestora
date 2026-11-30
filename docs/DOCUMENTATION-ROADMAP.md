@@ -30,6 +30,7 @@ The following files were found in `docs/` on the documentation branch.
 | `PAYMENT-INTEGRATION.md` | Authored | Razorpay adapter boundary, order creation, checkout verification, webhook inbox, finalization, refunds, settlement, security, and launch gates |
 | `FINANCIAL-DOMAIN.md` | Expanded on `docs/architecture-baseline` | 29-section financial/accounting contract: money/currency/rounding, rent schedules and immutable invoices, derived receivables, payment attempts/collections/allocations, offline records, refunds/chargebacks, deposit liability, expenses, chart-of-accounts boundaries, illustrative balanced journals, gateway clearing/settlement, reconciliation exceptions, financial authorization, concurrency/idempotency, reporting, retention, SaaS billing separation, test contract and explicit Finance/Accounting decision register. Journal examples are illustrative pending qualified approval. |
 | `SAAS-SUBSCRIPTIONS.md` | Authored on `docs/architecture-baseline` | 30-section M9 contract: plan catalogue/versioning, immutable terms, entitlement model, usage metering and concurrent quota reservation, subscription lifecycle, renewal/dunning, checkout/provider ambiguity, invoices/payments/refunds, upgrade/downgrade/cancellation, suspension, platform finance/accounting, API/use cases, schema refinements, jobs, reports, edge cases, tests, security and 20 approval-gated product/finance/legal decisions. No commercial prices, quota values, tax rates or trial/grace durations invented. |
+| `REPORTING-AND-ANALYTICS.md` | Authored on `docs/architecture-baseline` | 34-section reporting contract: owner/manager/accountant/tenant/platform audiences, scope-before-aggregation authorization, metric catalogue, date/as-of/timezone/currency semantics, occupancy, tenancy, receivables/aging, collections/allocations/refunds, deposits, expenses, maintenance, marketplace, subscriptions, tenant statements, accounting/period close, report APIs, async CSV/spreadsheet/PDF exports, projections/cache freshness, privacy, observability, formula/reconciliation tests and 20 approval-gated decisions. No accounting basis, occupancy denominator, tax or SLA policy invented. |
 | `PAYMENT-OPERATIONS-AND-FINANCE-RUNBOOK.md` | Authored on `docs/architecture-baseline` | Human finance-operations procedure covering daily/weekly/month-end controls, provider and bank imports, exact-identity matching, unapplied funds, offline confirmation evidence, duplicate-capture investigations, refund approvals, disputes, settlement and ledger exceptions, emergency suspension, audit evidence, case templates and production rehearsal gates. Operational thresholds/accounting policy remain approval-gated. |
 | `SECURITY.md` | Expanded on `docs/architecture-baseline` | Threat model/trust boundaries, identity/session, tenant isolation, API/XSS/CSRF/SSRF, private files, payment/webhook, database, secrets/KMS, infrastructure, secure SDLC, abuse controls, monitoring, privacy, incident response, test strategy and production release gates |
 | `TESTING.md` | Expanded on `docs/architecture-baseline` | 47-section test strategy: domain/application/component/API, PostgreSQL/Prisma, tenant isolation, payment/ledger, worker/webhook, concurrency, failure injection, E2E, frontend cache, accessibility, mutation testing, CI tiers, test platform readiness and ownership |
@@ -131,7 +132,7 @@ These documents contain decisions that can materially change the database, autho
 ## Priority P2 — Later product and platform capabilities
 
 - `SAAS-SUBSCRIPTIONS.md` — authored on `docs/architecture-baseline`: immutable plan versions, server-side entitlements, usage metering/quotas, subscription lifecycle, renewal/payment/refund, upgrade/downgrade, cancellation/suspension, platform finance, audit, testing and approval-gated commercial/tax decisions.
-- `REPORTING-AND-ANALYTICS.md`: metric definitions, aggregation, accounting dates, export permissions, and reporting performance.
+- `MOBILE-APP-ARCHITECTURE.md`: future Expo/React Native client, API reuse, secure session storage, deep links, push notifications, and offline behavior.
 - `MOBILE-APP-ARCHITECTURE.md`: future Expo/React Native client, API reuse, secure session storage, deep links, push notifications, and offline behavior.
 - `LOCALIZATION-AND-I18N.md`: language catalog, translation workflow, locale formats, currency/date display, and fallback behavior.
 - `LEGAL-AND-COMPLIANCE-CHECKLIST.md`: review checklist for Indian privacy, rental, consumer, payment, tax, and marketplace obligations; professional legal/tax review required.
@@ -547,6 +548,17 @@ Keep the frontend dependent on documented API contracts; never move business or 
 - Recorded 20 explicit Product/Finance/Engineering/Security/Legal/Tax decision gates. Plan names, prices, quotas, trial/grace durations, tax rates, retries and cancellation rights remain intentionally unselected.
 - Identified schema refinements for immutable plan-version references, version-bound entitlements, subscription-specific payment intent identity, usage metering/reservations and subscription invoice items. These are proposed changes, not applied migrations.
 - Indexed the document in README and removed it from the un-authored P2 backlog. No code, provider, schema migration or live billing capability was implemented.
+
+
+
+### Reporting and analytics specification progress
+
+- Authored `REPORTING-AND-ANALYTICS.md` as the P2 reporting source of truth and removed it from the un-authored backlog.
+- Defined operational, financial-operations, accounting, product/platform and audit report families; owner, Manager, Accountant, Operations Staff, Tenant and platform visibility; and scope-before-aggregation authorization.
+- Added metric catalogue and calculation guards for occupancy, invoices/aging, confirmed collections, allocations/unapplied funds, refunds, settlement, deposits, expenses, maintenance, marketplace conversion and subscription receivables.
+- Specified date basis, organization timezone, inclusive-start/exclusive-end windows, as-of snapshots, currency grouping, freshness/completeness, export authorization/retention, formula-injection defense, projections/cache isolation and reconciliation tests.
+- Recorded 20 Product/Finance/Legal/Privacy/Engineering decision gates. Accounting basis, occupancy denominator, aging bands, SLA targets, FX, tax display, small-cohort thresholds and export retention remain approval-gated.
+- Updated README, PRD, FINANCIAL-DOMAIN, API-BUSINESS-LOGIC and PERFORMANCE-AND-SCALING. No report UI, API route, database projection, export worker, analytics pipeline or PDF generator is claimed as implemented.
 
 ### Implementation roadmap execution-matrix expansion
 
