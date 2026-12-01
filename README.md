@@ -48,8 +48,7 @@ Nestora is an India-first rental property management SaaS with an integrated ren
 - [**PostgreSQL and Prisma migration operations**](docs/DATABASE-MIGRATIONS.md) — dependency phases, SQL review, expand-and-contract, resumable backfills, lock and concurrent-index safety, web/worker compatibility, CI/staging/production procedures, recovery and forward-fix, evidence, security, and version-pinned Prisma workflow.
 - [**Repository and monorepo folder structure**](docs/FOLDER-STRUCTURE.md) — current starter versus target workspace layout, app/feature/domain/application/infrastructure ownership, Prisma and worker boundaries, import rules, conditional feature generation, tests and staged migration.
 
-- [**Canonical design system**](docs/DESIGN-SYSTEM.md) — Architectural Ink & Brass visual identity, semantic tokens, typography, themes, Tailwind CSS v4 mapping, responsive rules, component contracts, motion and accessibility pairings.
-- [**Design system**](docs/DESIGN-SYSTEM.md) — canonical Architectural Ink & Brass visual tokens, themes, typography, component contracts, responsive rules, motion and accessibility pairings.
+- [**Canonical design system**](docs/DESIGN-SYSTEM.md) — Architectural Ink & Brass visual identity, semantic tokens, typography, themes, Tailwind CSS v4 mapping, four product shells, specialized controls, marketplace patterns, tables, charts, responsive rules, motion and accessibility pairings.
 - [**Design-system repository audit**](docs/DESIGN-SYSTEM-IMPLEMENTATION-AUDIT.md) — actual starter baseline, documentation ownership and outstanding decisions.
 - [**Design-system implementation guide**](docs/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md) — future file-by-file CSS/Tailwind, font, theme, component and verification sequence; no implementation authorized.
 ### Frontend architecture

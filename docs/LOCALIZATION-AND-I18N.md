@@ -14,6 +14,7 @@
 - DATABASE-SCHEMA.md and DATABASE-CONSTRAINTS.md own persisted preferences and data integrity.
 - API-CONTRACTS.md owns machine-readable wire formats, date/money serialization, error codes and compatibility.
 - FRONTEND-ARCHITECTURE.md owns web rendering and route behavior.
+- DESIGN-SYSTEM.md owns visual typography tokens, font-family priority, type scale and component text geometry; this document owns locale/script selection, glyph coverage requirements, language expansion and localized text verification.
 - MOBILE-APP-ARCHITECTURE.md owns native app locale detection, platform settings and native UI behavior.
 - NOTIFICATIONS.md owns notification delivery and preference semantics.
 - FILE-STORAGE.md owns stored/generated file lifecycle and secure document transfer.
@@ -455,6 +456,21 @@ SEO behavior is owned jointly with SEARCH-AND-MARKETPLACE.md. Translation alone 
 - Labels, validation messages, status announcements and accessibility hints must be translated too.
 - Do not use an icon or color alone when language-specific text is required to identify meaning.
 - Use a polite accessible announcement when locale changes and focus remains valid.
+
+### 19.1 Typography ownership and script verification
+
+DESIGN-SYSTEM.md is the sole visual source for the Manrope primary family, Noto Sans Devanagari fallback, approved weights, typography scale and text-color tokens. This document must not introduce alternate brand fonts or duplicate those token values.
+
+For each supported UI language/script, verify:
+- Latin-only, Devanagari-only and mixed Latin/Devanagari samples in the same heading, form, table and notification contexts.
+- All approved weights (400, 500, 600 and 700) render with real supported font weights; no synthetic bold or missing-glyph tofu.
+- Devanagari conjuncts, matras, vowel signs, punctuation and diacritics do not clip, overlap, detach or collide with line-height boundaries.
+- Long translated labels, pluralized messages, property names and user-entered names wrap without stretching buttons or breaking table geometry.
+- Numbers, dates, INR values and identifiers remain aligned and unambiguous when script/numbering preferences change.
+- Font fallback and font loading do not cause unacceptable layout shift or hide content during loading.
+- Screen-reader pronunciation and language metadata match the rendered text language, not merely the user's preferred locale.
+
+RTL readiness uses logical layout properties and a separate validation pass when an RTL language is approved. The existence of logical-property guidance does not mean an RTL locale is currently supported or released.
 
 ## 20. Search, sorting and input normalization
 

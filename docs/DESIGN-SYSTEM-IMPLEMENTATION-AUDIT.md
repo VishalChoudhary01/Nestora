@@ -122,20 +122,24 @@ Do not copy these values into source files until the canonical design specificat
 
 ---
 
-## 7. Gaps to resolve in the design specification
+## 7. Baseline gaps and current disposition
 
-1. **Canonical token naming:** map the supplied primitive palettes to semantic Tailwind v4 tokens without scattering raw values through components.
-2. **Theme preference model:** system default versus explicit user override, persistence, startup behavior, SSR/hydration and logout/multi-user behavior.
-3. **Font delivery:** Manrope and Devanagari font source, license, weights, subsets, loading strategy and fallback testing.
-4. **Contrast matrix:** calculate and record actual foreground/background pairs for normal, large, disabled, selected, hover, focus, error, semantic and gradient surfaces in both themes.
-5. **Icon policy:** choose a single consistent icon source and define sizing/stroke/accessibility; no icon package is currently installed.
-6. **Motion policy:** define CSS-only interaction motion versus a future library decision; no animation package is currently installed.
-7. **Component contracts:** button, inputs, select, textarea, checkbox, radio, badge, card, dialog, drawer, dropdown, tabs, tooltip, toast, alert, skeleton and table states.
-8. **Operational UI patterns:** dashboard density, financial summaries, payment unknown states, forms, action bars, empty/loading/error states, tables and confirmation flows.
-9. **Responsive shells:** owner/staff workspace, tenant portal and public marketplace share tokens but not necessarily the same navigation or density.
-10. **Design verification:** define contrast, keyboard, focus, zoom/reflow, reduced-motion, responsive and visual regression evidence without claiming tests have already run.
+The original gaps below were recorded before the design-system expansion. Their current state is:
 
----
+| Baseline gap | Current disposition | Evidence / remaining gate |
+|---|---|---|
+| Canonical token naming and Tailwind bridge | **Documented** | DESIGN-SYSTEM.md Sections 3 and 11 establish authored `--ds-*` source tokens and preserve Tailwind `--color-*` / `--font-*` bridge names. Confirm generated utilities during implementation. |
+| Theme preference and Cache Components | **Partially specified; implementation gate remains open** | Preference vocabulary/cookie is documented. DS-010 requires a verified no-flash approach compatible with Cache Components and CSP. |
+| Manrope and Noto Sans Devanagari delivery | **Selected; asset gate remains open** | Font family and typography are specified. DS-002 requires license, source, weights, subsets and glyph coverage review. |
+| Contrast and focus | **Partially documented; rendered gate remains open** | Focus-ring values and static ratios are defined. DS-001/DS-006/DS-009/DS-011 still require dark semantic status and full rendered-state verification. |
+| Icon and motion policy | **Design direction documented; package gates remain open** | Lucide and Motion for React selection rules are recorded; exact package versions/dependencies are not installed. |
+| Component contracts | **Expanded** | Buttons, specialized inputs, identity, uploads, overlays, tables, feedback, listing cards, galleries and component composition are specified in DESIGN-SYSTEM.md Sections 15–25. |
+| Operational and marketplace patterns | **Expanded** | Dashboard, financial/date/identity presentation, marketplace discovery, responsive table and chart patterns are specified. |
+| Product shells | **Expanded** | Owner/staff, tenant, marketplace and platform-admin shell contracts are documented in DESIGN-SYSTEM.md `24.5. |
+| Responsive behavior | **Expanded** | Page gutters, grid, content width, shell breakpoint, safe-area and RTL-ready logical layout rules are documented in DESIGN-SYSTEM.md `13.6. |
+| Verification and evidence | **Defined; not executed** | Design guide contains implementation acceptance checks. No runtime, visual, accessibility or responsive verification has been performed. |
+
+Do not treat “documented” or “expanded” as “implemented” or “verified.” Open technical gates must be closed by the named owner with evidence before the related source change.
 
 ## 8. Files to update and files to create
 
@@ -155,8 +159,8 @@ Do not create ten separate color/typography/spacing/component documents unless a
 - `FRONTEND-ARCHITECTURE.md`: links visual token ownership and the implementation guide while retaining component/rendering boundaries.
 - `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md`: points to the canonical visual token owner; accessibility criteria remain here.
 - `IMPLEMENTATION-ROADMAP.md`: records the future design-system foundation and acceptance gate under M0.
-- `LOCALIZATION-AND-I18N.md`: still requires a typography/script-coverage cross-reference.
-- `UI-ROUTES-AND-NAVIGATION.md`: still requires a shared-shell/responsive-pattern cross-reference.
+- `LOCALIZATION-AND-I18N.md`: typography/font ownership and script-coverage verification now cross-reference the canonical design system.
+- `UI-ROUTES-AND-NAVIGATION.md`: visual shell ownership and responsive shell contracts now cross-reference the canonical design system.
 
 ### Source files reserved for a later, explicitly authorized implementation phase
 
@@ -188,6 +192,6 @@ No source file is changed by this audit. No component, theme provider, font asse
 
 The supplied visual direction is a coherent input for a reusable design system and is compatible with the repository's existing Next.js App Router and Tailwind CSS v4 baseline. The current app is still the default starter, so there are no existing Nestora components or theme implementation to preserve beyond the root layout and stylesheet conventions.
 
-The next documentation-only task is to continue resolving the open design-system gates (dark semantic status/border pairings, licensed font assets and theme bootstrap interaction with Next.js Cache Components), then reconcile localization and UI-route references. The file-by-file plan is `DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md`.
+The visual specification expansion and cross-document reconciliation are complete for this pass. Remaining gates are technical approval/evidence items: dark semantic status/border pairings, licensed font assets, complete rendered contrast checks, package versions, brand assets, chart-library choice and the theme bootstrap interaction with Next.js Cache Components. The file-by-file plan is `DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md`.
 
 **Implementation remains on hold.** Do not change `app/`, `public/`, `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, dependencies, migrations or infrastructure until the user explicitly ends the documentation-only phase.

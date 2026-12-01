@@ -1,7 +1,7 @@
 # Nestora — Design System Implementation Guide
 
 **Status:** Future implementation blueprint; documentation-only  
-**Version:** 1.0  
+**Version:** 1.1  
 **Applies to:** Existing root-level Next.js App Router application  
 **Canonical visual authority:** `DESIGN-SYSTEM.md`  
 **Technical architecture authority:** `FRONTEND-ARCHITECTURE.md` and `FOLDER-STRUCTURE.md`  
@@ -220,9 +220,9 @@ Use distinct names for distinct roles. The conceptual mapping below is a target 
   --text-body--font-weight: 400;
 
   /* Geometry */
-  --radius-control: 8px;
-  --radius-card: 12px;
-  --radius-dialog: 16px;
+  --ds-radius-control: 8px;
+  --ds-radius-card: 12px;
+  --ds-radius-dialog: 16px;
 }
 ~~~~
 
@@ -353,12 +353,17 @@ Create shared primitives incrementally. The first implementation batch should es
 | FormField | Label/help/error composition | Required, optional, invalid, disabled |
 | Badge/Status | Compact status label | Neutral, success, warning, danger, info |
 | Card | Neutral content surface | Default, selected, interactive, disabled |
+| Avatar | Identity representation and initials fallback | Image, initials, unavailable |
 | Spinner/Skeleton | Loading feedback | Loading only; never imply success |
 
 ### 8.2 Second batch — interaction primitives
 
 - Select/combobox.
+- Search input and removable filter chip.
+- Switch and segmented control.
 - Textarea.
+- Single date picker and date-range picker.
+- Phone input and currency/amount input.
 - Checkbox.
 - Radio.
 - Tabs.
@@ -376,7 +381,11 @@ Create shared primitives incrementally. The first implementation batch should es
 - Empty state.
 - Error/retry state.
 - Confirmation/destructive action dialog.
+- File upload/dropzone with server-accepted state.
+- Breadcrumbs and stepper/progress indicators.
 - Financial amount and status presentation helpers.
+- Table toolbar, row selection, bulk actions and pagination.
+- Property listing card and image gallery.
 
 ### 8.4 Component ownership
 
@@ -420,6 +429,8 @@ After the primitive foundation is verified, apply the system to representative s
 3. A tenant portal shell, preserving the simpler task-oriented hierarchy.
 4. A public marketplace page, using the more editorial treatment only on public discovery surfaces.
 5. Staff workspace variants within the same permission-aware organization shell where FRONTEND-ARCHITECTURE.md specifies shared workspace topology.
+6. Platform administration shell with explicit security context and privileged-action hierarchy.
+7. Marketplace search/results and property detail/gallery patterns, following DESIGN-SYSTEM.md Sections 24.5 and 25.2–25.3.
 
 The same design tokens apply across these surfaces. Navigation, content density and feature components vary by context. Do not treat the public marketplace as permission to invent a second brand palette.
 
@@ -434,6 +445,9 @@ Add patterns only where their owning feature and API contracts are defined:
 - Form section and action bar.
 - Empty/loading/error/unknown states.
 - Notification list and toast feedback.
+- Marketplace listing cards, image gallery and responsive search/filter panel.
+- Table toolbar, selection/bulk-action scope and pagination.
+- Chart grammar, accessible data alternative and partial/stale/error states.
 
 Do not render a payment success state before server/provider confirmation. An unknown payment outcome must never be represented as successful or definitively failed.
 
@@ -601,9 +615,15 @@ A prerequisite gate that fails must stop the dependent PR, not be hidden inside 
 - [ ] Buttons do not unexpectedly stretch.
 - [ ] Inputs/fields have stable error/help/focus behavior.
 - [ ] Dialog/drawer keyboard and viewport behavior work.
-- [ ] Tables have an intentional mobile strategy.
+- [ ] Tables have a documented per-table mobile strategy, selected-column mapping and keyboard/touch-accessible row actions.
+- [ ] Search, filters, date/amount/phone controls and uploads preserve their documented loading/error/accepted states.
+- [ ] Listing cards and galleries preserve image ratios, accessible alternatives and failed-media layouts.
+- [ ] Table selection, bulk-action scope, sort state and pagination are explicit.
+- [ ] Charts have a text/data alternative, stable series mapping, labelled units and distinct empty/partial/stale/error states.
+- [ ] Focus-ring contrast passes on all supported surfaces and selected states.
+- [ ] Four product shells retain distinct information hierarchy and responsive behavior.
 - [ ] Payment pending/unknown/confirmed states remain distinct.
-- [ ] Owner, staff, tenant and public marketplace surfaces use the same design tokens.
+- [ ] Owner, staff, tenant, marketplace and platform-admin surfaces use the same design tokens while preserving distinct shell contracts.
 
 ### Accessibility and verification
 - [ ] Keyboard-only operation passes for changed controls.
