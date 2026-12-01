@@ -435,7 +435,7 @@ The license files and upstream catalogue metadata are not copied into the applic
 
 Record the exact upstream revision/asset checksum when font files are acquired. Do not treat a moving main branch URL as a reproducible asset pin.
 
-### 6.2 Root typography
+### 6.4 Root typography
 
 ~~~~css
 font-family: var(--ds-font-sans);

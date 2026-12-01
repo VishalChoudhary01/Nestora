@@ -1,7 +1,7 @@
 # Nestora — Design System Implementation Guide
 
 **Status:** Future implementation blueprint; documentation-only  
-**Version:** 1.1  
+**Version:** 1.2  
 **Applies to:** Existing root-level Next.js App Router application  
 **Canonical visual authority:** `DESIGN-SYSTEM.md`  
 **Technical architecture authority:** `FRONTEND-ARCHITECTURE.md` and `FOLDER-STRUCTURE.md`  
@@ -310,23 +310,58 @@ Verify:
 
 ## 7. Phase 3 — Typography and asset foundation
 
-### 7.1 Font decision
+### 7.1 Verified sources, license and font ranges
 
-The approved stack is Manrope with Noto Sans Devanagari fallback. The inspected repository currently loads Geist/Geist Mono and has no Nestora font assets.
+The Google Fonts catalogue metadata checked on 1 December 2026 records:
+- **Manrope:** SIL Open Font License 1.1; variable weight axis 200–800; Latin and Latin-ext subsets.
+- **Noto Sans Devanagari:** SIL Open Font License 1.1; variable weight axis 100–900; optional width axis 62.5–100; Devanagari, Latin and Latin-ext subsets.
+- The approved Nestora weights (400, 500, 600 and 700) are available within both variable weight ranges.
+- The Noto Sans Devanagari family metadata lists Hindi (hi_Deva) and Bhojpuri (bho_Deva) among its supported script-language entries. That is font coverage metadata, not approval of those UI languages.
 
-Before replacing the starter fonts, verify:
-- Font source and license.
-- Self-hosting/build-time availability.
-- Variable font versus static weights.
-- Required 400, 500, 600 and 700 weights.
-- Latin and Devanagari subsets/glyph coverage.
-- Font-display behavior and layout shift.
-- Italic requirements; none are approved by the current scale.
-- Production build and Preview behavior.
+Official upstream records:
+- Manrope metadata: https://github.com/google/fonts/blob/main/ofl/manrope/METADATA.pb
+- Manrope OFL: https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt
+- Noto Sans Devanagari metadata: https://github.com/google/fonts/blob/main/ofl/notosansdevanagari/METADATA.pb
+- Noto Sans Devanagari OFL: https://github.com/google/fonts/blob/main/ofl/notosansdevanagari/OFL.txt
 
-Next.js `next/font` supports local and Google font loaders and can self-host font assets. The exact source/asset approach remains DS-002 and must be approved before implementation.
+Both are OFL 1.1 font software and may be bundled with software under the license conditions. Include the required copyright/license notice with redistributed font assets; do not sell the font software by itself. Respect reserved-font-name requirements if any modified asset is ever proposed. Keep the original family names and notices. No font binary or license file was added by this documentation change.
 
-### 7.2 Future ownership
+### 7.2 Recommended delivery
+
+Prefer the installed Next.js `next/font/google` loader for both families:
+- Manrope variable weights 200–800, with Latin and Latin-ext.
+- Noto Sans Devanagari variable weights 100–900, with Devanagari and required Latin fallback.
+- Use `display: "swap"` and verify fallback metrics/layout shift on representative English, Hindi and mixed-script pages.
+- Preload the primary Latin font for the English baseline. Do not unconditionally high-priority preload the Devanagari font on English-only visits where the installed loader allows it; verify Hindi routes fetch it promptly.
+- Next.js acquires font files at build time and serves generated assets from the app origin. The visitor browser should not request Google Fonts at runtime. Cold CI builds must have an approved route to obtain the font source.
+- Include OFL notices in the source repository or third-party notices.
+
+**Fallback when build-time acquisition is not acceptable:** use `next/font/local` with original font files from a pinned upstream revision. Record the exact upstream commit, filenames, SHA-256 checksums, OFL notices and source URL in the asset inventory. Do not both import a family through Google loader and bundle a duplicate local copy.
+
+Read the installed Next.js 16.4.6 font guide before implementation, following AGENTS.md. Verify actual exports/options, supported subsets, variable-axis behavior, preloading and generated assets rather than assuming current online documentation exactly matches the installed release.
+
+### 7.3 Font integration and root ownership
+
+- Define both font loaders once in `app/fonts.ts` if that remains the clearest ownership boundary.
+- Reference their CSS variables only from the root layout.
+- Compose the family stack in the single `--ds-font-sans` token. Do not apply a competing family inside individual pages.
+- The fallback order remains Manrope, Noto Sans Devanagari, then the platform sans-serif stack; fallback occurs per glyph and is not a locale-selection mechanism.
+- Keep a platform monospace stack for technical syntax only. Do not add a separate monospace font asset for product UI.
+- Avoid runtime Google Fonts CSS imports, remote stylesheet links and third-party font CDNs.
+- If Next.js build policy cannot obtain the family in CI, stop and approve the local-font fallback instead of allowing silent external runtime requests.
+
+### 7.4 Font verification
+
+- Verify all four design weights (400, 500, 600, 700) using actual variable font axes.
+- Verify Latin, Latin-ext, Devanagari and mixed-script fallback.
+- Test Hindi matras, conjuncts, vowel signs, punctuation and numerals for clipping/overlap.
+- Test line wrapping and layout shift in headings, navigation, buttons, forms, tables, cards and notifications.
+- Inspect font requests: app-origin font assets only, no runtime Google Fonts request.
+- Verify cold build, cached build, Preview and Production output.
+- Check network failure/fallback and unavailable font behavior without hiding text.
+- Confirm notices and asset checksums are included in release evidence.
+
+### 7.3 Future ownership
 
 If separate font declarations are justified:
 - Define the font loader once in `app/fonts.ts`.
@@ -335,7 +370,7 @@ If separate font declarations are justified:
 - Do not load competing font loaders inside individual pages.
 - Keep Devanagari fallback in the system stack and test mixed-script text.
 
-### 7.3 Brand assets
+### 7.5 Brand assets
 
 No Nestora logo/mark or final favicon was observed in the repository audit. Do not use a generic house emoji, generated placeholder or text treatment as an approved logo. Add assets only after a separate brand asset is supplied/approved and usage rights are known.
 

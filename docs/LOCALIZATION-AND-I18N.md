@@ -459,7 +459,9 @@ SEO behavior is owned jointly with SEARCH-AND-MARKETPLACE.md. Translation alone 
 
 ### 19.1 Typography ownership and script verification
 
-DESIGN-SYSTEM.md is the sole visual source for the Manrope primary family, Noto Sans Devanagari fallback, approved weights, typography scale and text-color tokens. This document must not introduce alternate brand fonts or duplicate those token values.
+DESIGN-SYSTEM.md is the sole visual source for the Manrope primary family, Noto Sans Devanagari fallback, approved weights, typography scale and text-color tokens. Both selected families are listed as SIL OFL 1.1 variable fonts in the official Google Fonts catalogue; Manrope provides a 200–800 weight axis and Noto Sans Devanagari provides a 100–900 weight axis plus an optional width axis. This document must not introduce alternate brand fonts or duplicate those token values.
+
+Font fallback is per glyph, not a replacement for locale selection. Localized content still requires correct language metadata. The typography owner must test Devanagari shaping and mixed-script fallback on actual supported browser/device combinations; a font's catalogue language metadata is not evidence that a translation catalogue is ready.
 
 For each supported UI language/script, verify:
 - Latin-only, Devanagari-only and mixed Latin/Devanagari samples in the same heading, form, table and notification contexts.
