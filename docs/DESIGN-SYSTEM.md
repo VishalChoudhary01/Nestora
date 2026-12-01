@@ -1,7 +1,7 @@
 # Nestora — Design System
 
-**Version:** 1.0  
-**Status:** Canonical visual design specification; implementation not started  
+**Version:** 1.1  
+**Status:** Canonical visual design specification; shell and component contracts expanded; implementation not started  
 **Brand direction:** Architectural Ink & Brass  
 **Applies to:** Public rental marketplace, owner workspace, staff workspace, tenant portal and future native client  
 **Web baseline:** Next.js App Router · TypeScript strict target · Tailwind CSS v4  
@@ -30,6 +30,8 @@ This document defines:
 10. Responsive behavior for desktop, tablet and mobile.
 11. Motion, icon and accessibility policies.
 12. Design governance and implementation acceptance.
+13. Product-shell visual contracts for all four web experiences.
+14. Detailed interaction, data-entry, marketplace, table and chart patterns.
 
 ### 1.1 Source-of-truth boundaries
 
@@ -218,20 +220,20 @@ Dark mode is a designed surface hierarchy, not a mechanical inversion. Use the d
 ### 4.5 Semantic status colors — light theme
 
 ~~~~css
---color-success: #075B70;
---color-success-bg: #E6F3F6;
+--ds-color-success: #075B70;
+--ds-color-success-bg: #E6F3F6;
 
---color-warning: #8B570A;
---color-warning-bg: #FFF2D9;
+--ds-color-warning: #8B570A;
+--ds-color-warning-bg: #FFF2D9;
 
---color-danger: #B42318;
---color-danger-bg: #FEECEB;
+--ds-color-danger: #B42318;
+--ds-color-danger-bg: #FEECEB;
 
---color-info: #245B8E;
---color-info-bg: #EAF2FA;
+--ds-color-info: #245B8E;
+--ds-color-info-bg: #EAF2FA;
 
---color-neutral: #475569;
---color-neutral-bg: #EEF1F4;
+--ds-color-neutral: #475569;
+--ds-color-neutral-bg: #EEF1F4;
 ~~~~
 
 Every semantic state needs a foreground color, background color, border treatment, dark-theme equivalent, optional icon treatment and clear written label.
@@ -277,7 +279,7 @@ Gradients are part of the approved brand identity but must be intentional and co
 ### 5.1 Primary brand gradient
 
 ~~~~css
---gradient-brand:
+--ds-gradient-brand:
   linear-gradient(
     135deg,
     #101B29 0%,
@@ -293,7 +295,7 @@ White text may be used only after validating the full rendered gradient area and
 ### 5.2 Brass gradient
 
 ~~~~css
---gradient-brass:
+--ds-gradient-brass:
   linear-gradient(
     135deg,
     #8A5A18 0%,
@@ -309,7 +311,7 @@ Do not place regular text directly on this gradient. Its stops do not provide on
 ### 5.3 Ambient radial gradient
 
 ~~~~css
---gradient-ambient:
+--ds-gradient-ambient:
   radial-gradient(
     ellipse at 80% 0%,
     rgba(86, 116, 147, .30),
@@ -322,7 +324,7 @@ Use for marketing hero backgrounds, login and onboarding atmosphere, and large e
 ### 5.4 Warm radial gradient
 
 ~~~~css
---gradient-warm-glow:
+--ds-gradient-warm-glow:
   radial-gradient(
     circle at center,
     rgba(218, 184, 120, .22),
@@ -357,7 +359,7 @@ Conic gradients are reserved primarily for circular progress, occupancy visualiz
 **Devanagari fallback:** Noto Sans Devanagari
 
 ~~~~css
---font-sans:
+--ds-font-sans:
   "Manrope",
   "Noto Sans Devanagari",
   ui-sans-serif,
@@ -376,7 +378,7 @@ Use the existing Next.js font-loading architecture where sound. The current repo
 ### 6.2 Root typography
 
 ~~~~css
-font-family: var(--font-sans);
+font-family: var(--ds-font-sans);
 font-weight: 400;
 font-synthesis: none;
 ~~~~
@@ -384,10 +386,10 @@ font-synthesis: none;
 ### 6.3 Approved weights
 
 ~~~~css
---font-weight-regular: 400;
---font-weight-medium: 500;
---font-weight-semibold: 600;
---font-weight-bold: 700;
+--ds-font-weight-regular: 400;
+--ds-font-weight-medium: 500;
+--ds-font-weight-semibold: 600;
+--ds-font-weight-bold: 700;
 ~~~~
 
 Do not use arbitrary weights or synthetic bolding. The font assets must actually provide the approved weights or a documented variable-font range.
@@ -421,18 +423,18 @@ Use appropriate Hindi/Devanagari fallback support. Test long translated labels, 
 Use a consistent 4px base spacing system.
 
 ~~~~css
---space-1: 4px;
---space-2: 8px;
---space-3: 12px;
---space-4: 16px;
---space-5: 20px;
---space-6: 24px;
---space-8: 32px;
---space-10: 40px;
---space-12: 48px;
---space-16: 64px;
---space-20: 80px;
---space-24: 96px;
+--ds-space-1: 4px;
+--ds-space-2: 8px;
+--ds-space-3: 12px;
+--ds-space-4: 16px;
+--ds-space-5: 20px;
+--ds-space-6: 24px;
+--ds-space-8: 32px;
+--ds-space-10: 40px;
+--ds-space-12: 48px;
+--ds-space-16: 64px;
+--ds-space-20: 80px;
+--ds-space-24: 96px;
 ~~~~
 
 ### 7.1 Usage guidance
@@ -454,11 +456,11 @@ Do not introduce arbitrary spacing without a documented reason. Use responsive s
 ## 8. Border radius and geometry
 
 ~~~~css
---radius-sm: 4px;
---radius-control: 8px;
---radius-card: 12px;
---radius-lg: 16px;
---radius-pill: 999px;
+--ds-radius-sm: 4px;
+--ds-radius-control: 8px;
+--ds-radius-card: 12px;
+--ds-radius-lg: 16px;
+--ds-radius-pill: 999px;
 ~~~~
 
 Usage:
@@ -477,15 +479,15 @@ Avoid excessively rounded interfaces. Nestora should feel structured and profess
 ### 9.1 Shadows
 
 ~~~~css
---shadow-none: none;
+--ds-shadow-none: none;
 
---shadow-sm:
+--ds-shadow-sm:
   0 1px 2px rgba(23, 38, 56, .06);
 
---shadow-md:
+--ds-shadow-md:
   0 8px 24px rgba(23, 38, 56, .10);
 
---shadow-lg:
+--ds-shadow-lg:
   0 20px 48px rgba(23, 38, 56, .16);
 ~~~~
 
@@ -510,49 +512,51 @@ Both themes are mandatory. Dark mode must not be a simple color inversion.
 ### 10.1 Light theme tokens
 
 ~~~~css
---color-canvas: #F7F5F0;
---color-surface: #FFFFFF;
---color-surface-muted: #F0EEE8;
---color-surface-selected: #EAF0F5;
+--ds-color-canvas: #F7F5F0;
+--ds-color-surface: #FFFFFF;
+--ds-color-surface-muted: #F0EEE8;
+--ds-color-surface-selected: #EAF0F5;
 
---color-text-primary: #252A31;
---color-text-secondary: #56616E;
---color-text-muted: #66717D;
+--ds-color-text-primary: #252A31;
+--ds-color-text-secondary: #56616E;
+--ds-color-text-muted: #66717D;
 
---color-action-primary: #263B52;
---color-action-primary-hover: #1E3044;
---color-action-primary-active: #172638;
---color-action-on-primary: #FFFFFF;
+--ds-color-action-primary: #263B52;
+--ds-color-action-primary-hover: #1E3044;
+--ds-color-action-primary-active: #172638;
+--ds-color-action-on-primary: #FFFFFF;
 
---color-accent: #DAB878;
---color-accent-text: #80531B;
+--ds-color-accent: #DAB878;
+--ds-color-accent-text: #80531B;
 
---color-border: #D7DDE3;
---color-border-strong: #727D88;
+--ds-color-border: #D7DDE3;
+--ds-color-border-strong: #727D88;
+--ds-color-focus-ring: #245B8E;
 ~~~~
 
 ### 10.2 Dark theme tokens
 
 ~~~~css
---color-canvas: #111923;
---color-surface: #182332;
---color-surface-muted: #202E3D;
---color-surface-selected: #29394C;
+--ds-color-canvas: #111923;
+--ds-color-surface: #182332;
+--ds-color-surface-muted: #202E3D;
+--ds-color-surface-selected: #29394C;
 
---color-text-primary: #F2F0EA;
---color-text-secondary: #C5CCD5;
---color-text-muted: #9FAAB8;
+--ds-color-text-primary: #F2F0EA;
+--ds-color-text-secondary: #C5CCD5;
+--ds-color-text-muted: #9FAAB8;
 
---color-action-primary: #D7E2ED;
---color-action-primary-hover: #E2EAF2;
---color-action-primary-active: #C7D5E3;
---color-action-on-primary: #172638;
+--ds-color-action-primary: #D7E2ED;
+--ds-color-action-primary-hover: #E2EAF2;
+--ds-color-action-primary-active: #C7D5E3;
+--ds-color-action-on-primary: #172638;
 
---color-accent: #DAB878;
---color-accent-text: #DAB878;
+--ds-color-accent: #DAB878;
+--ds-color-accent-text: #DAB878;
 
---color-border: #334355;
---color-border-strong: #718094;
+--ds-color-border: #334355;
+--ds-color-border-strong: #718094;
+--ds-color-focus-ring: #AFC8FF;
 ~~~~
 
 Dark semantic status colors remain open as specified in Section 4.6.
@@ -617,6 +621,7 @@ Illustrative mapping:
 
   --color-border: var(--ds-color-border);
   --color-border-strong: var(--ds-color-border-strong);
+  --color-focus-ring: var(--ds-color-focus-ring);
 
   --font-sans: var(--ds-font-sans);
 }
@@ -778,6 +783,28 @@ Additional requirements:
 - Do not change button dimensions at each breakpoint without a reason.
 - Test long labels, Hindi text, long property names and large currency values.
 
+### 13.6 Responsive layout contract
+
+Use these defaults unless a feature-specific content constraint is documented and reviewed. These are layout contracts, not a requirement that every page fill every grid track.
+
+| Viewport | Page gutter | Grid | Default gap | Default content behavior |
+|---|---:|---:|---:|---|
+| Below 640px | 16px | 4 columns | 16px | One-column content; full available width |
+| 640–767px | 20px | 4 columns | 16px | One-column forms; compact metric pairs only when labels remain readable |
+| 768–1023px | 24px | 8 columns | 20px | Two-column content where useful; no permanent desktop-width sidebar |
+| 1024–1279px | 28px | 12 columns | 24px | Desktop workspace shell; reduce widget spans before reducing type size |
+| 1280px and above | 32px | 12 columns | 24px | Full desktop shell; preserve readable content measure |
+
+- Default maximum reading/content width is 1440px, centered within the available main area. Data tables, schedules and operational workspaces may use the full available main area when column width and scanability justify it.
+- The shell itself may occupy the viewport width; the content maximum does not include the sidebar.
+- At 1536px and above, do not keep expanding text lines or card widths. Add whitespace around content rather than stretching every child.
+- Workspace sidebar behavior changes at the shell breakpoint, not merely because a text label wraps. Below 1024px, use an overlay drawer rather than forcing the 248px desktop sidebar into the content area.
+- Use CSS logical properties for inline/block spacing, borders and positioning. Avoid hard-coded left/right assumptions so future RTL layouts can be supported.
+- Account for safe-area insets on fixed mobile navigation, drawers and bottom action surfaces. Safe-area padding must not reduce the actual control hit area.
+- Sticky headers, toolbars and action bars must not obscure focused controls, validation messages, anchor targets or content at 200% zoom.
+- Set stable aspect ratios for media and reserve dimensions for async content to prevent layout shifts. A failed image must not collapse a card or gallery.
+- Never solve narrow layouts by shrinking financial text below the approved body scale, truncating amounts, or hiding an essential action.
+
 ---
 
 ## 14. Operational dashboard design
@@ -880,7 +907,7 @@ Cash, bank transfer, owner-collected UPI and online provider payments must retai
 | Small | 36px |
 | Medium | 40px |
 | Large | 44px |
-| Icon-only | 36px or 44px interaction target |
+| Icon-only | 36px visual control only when the hit area expands to at least 44px; otherwise 44px control and hit area |
 
 ### 16.3 Interaction states
 
@@ -998,18 +1025,18 @@ Motion supports understanding and feedback. It is never decorative without purpo
 ### 21.1 Durations
 
 ~~~~css
---duration-fast: 120ms;
---duration-normal: 180ms;
---duration-slow: 240ms;
---duration-emphasis: 320ms;
+--ds-duration-fast: 120ms;
+--ds-duration-normal: 180ms;
+--ds-duration-slow: 240ms;
+--ds-duration-emphasis: 320ms;
 ~~~~
 
 ### 21.2 Easing
 
 ~~~~css
---ease-standard: cubic-bezier(.2, 0, 0, 1);
---ease-enter: cubic-bezier(0, 0, .2, 1);
---ease-exit: cubic-bezier(.4, 0, 1, 1);
+--ds-ease-standard: cubic-bezier(.2, 0, 0, 1);
+--ds-ease-enter: cubic-bezier(0, 0, .2, 1);
+--ds-ease-exit: cubic-bezier(.4, 0, 1, 1);
 ~~~~
 
 ### 21.3 Interaction timing
@@ -1047,26 +1074,26 @@ Respect `prefers-reduced-motion`. Reduced motion must remove, minimize or replac
 ### 22.1 Light chart series
 
 ~~~~css
---chart-1: #263B52;
---chart-2: #8A5A18;
---chart-3: #075B70;
---chart-4: #245B8E;
---chart-5: #A45138;
+--ds-chart-1: #263B52;
+--ds-chart-2: #8A5A18;
+--ds-chart-3: #075B70;
+--ds-chart-4: #245B8E;
+--ds-chart-5: #A45138;
 ~~~~
 
 ### 22.2 Dark chart series
 
 ~~~~css
---chart-1: #C7D5E3;
---chart-2: #DAB878;
---chart-3: #8BD5E7;
---chart-4: #AFC8FF;
---chart-5: #FFAAA3;
+--ds-chart-1: #C7D5E3;
+--ds-chart-2: #DAB878;
+--ds-chart-3: #8BD5E7;
+--ds-chart-4: #AFC8FF;
+--ds-chart-5: #FFAAA3;
 ~~~~
 
 Use consistent chart semantics. Every chart must support responsive rendering, dark mode, accessible labels, tooltips, legends, empty states, loading states, appropriate numeric formatting, clear units and non-color differentiation where necessary.
 
-Do not assign random colors to the same metric across different pages. Chart colors are not permission to use prohibited brand colors elsewhere or to label a semantic success state green.
+Do not assign random colors to the same metric across different pages. Chart colors are not permission to use prohibited brand colors elsewhere or to label a semantic success state green. The dark-theme warm-coral chart-5 value is a chart-only data-series exception; it is not a brand color or a semantic status color (see Section 22.3).
 
 ---
 
@@ -1161,6 +1188,87 @@ Prioritize property discovery, search and filtering, listing photography, rental
 
 The marketplace can be more editorial and expressive than the authenticated dashboard, but must still use the same approved brand tokens.
 
+### 24.5 Product-shell visual contracts
+
+These shells share one token/component system but do not share one navigation layout. Exact route ownership, navigation groups and permissions remain in UI-ROUTES-AND-NAVIGATION.md.
+
+#### Organization workspace — owner and staff
+
+**Desktop (1024px and above)**
+- Use one shared organization workspace shell for owners, managers, accountants and operations staff. Role labels do not create separate brands or layouts.
+- Persistent sidebar width is 248px; optional collapsed rail is 76px. The 64px header spans the content region and stays visually distinct from the page canvas.
+- Sidebar top region contains the Nestora identity and current workspace selector. Navigation uses grouped labels, compact icons and one clear active treatment.
+- Header contains page/context title or breadcrumb, contextual property selector only where the route needs it, notification entry, approved help entry and account menu.
+- Content uses the responsive grid and gutter contract in Section 13.6. Page title and primary action align to one baseline where the task permits it.
+- The main surface remains neutral. Use cards for coherent groups; tables and work areas may sit directly on the page canvas.
+
+**Tablet and mobile (below 1024px)**
+- Replace the permanent sidebar with an overlay navigation drawer. Do not squeeze the 248px sidebar into the content grid.
+- Use a 56px compact top bar on mobile; keep page title/context and one high-priority action visible where space allows.
+- Drawers show the same capability-filtered navigation groups as desktop. The drawer closes after navigation and restores context on dismissal.
+- Do not introduce a second bottom navigation for the organization workspace by default; its information architecture is broader and permission-dependent.
+
+**Owner/staff variation**
+- Owner and staff use the same shell geometry. Server-derived navigation capabilities determine which destinations/actions are present.
+- Owner dashboards may emphasize portfolio, occupancy and financial oversight. Staff landing pages may emphasize assigned properties/tasks and operational queues.
+- A permission-denied state is not a disabled-looking substitute for authorization. Do not render a protected action as available and then merely hide its result.
+
+#### Tenant portal
+
+**Desktop and tablet**
+- Use a simpler portal shell with a compact top header and restrained horizontal or compact secondary navigation. Do not copy the organization workspace sidebar density.
+- Keep a centered content measure (normally up to 960px) for tenancy, invoices, payment history and maintenance tasks. Detail documents may use a wider reading surface when necessary.
+- Tenant home prioritizes current tenancy, amount due/next due date when valid, outstanding actions, recent payment/receipt and maintenance status.
+- Keep agreement, deposit, notice and notification access discoverable without presenting every item as a separate top-level destination.
+
+**Mobile**
+- Use a compact 56px header and a five-destination bottom navigation aligned to the route document: Home, Rent/Invoices, Payments, Maintenance and Account.
+- Secondary destinations remain reachable from the relevant page/context menu. Do not hide a required payment or maintenance action behind hover.
+- Bottom navigation respects safe areas and never covers the page's final action or focused control.
+- Financial summaries use a clear amount, currency and due/status label. Never use color alone or a green success metaphor.
+
+#### Public rental marketplace
+
+**Shared header**
+- Public pages use a compact 64px desktop header and 56px mobile header. It contains the approved brand mark/wordmark, rental discovery entry, approved informational links and sign-in/account action.
+- Public navigation must not resemble a privileged administration toolbar. Keep account state and owner workspace entry clearly separated.
+- Avoid an oversized marketing header on search/result/detail routes; discovery controls and content take precedence.
+
+**Search and results**
+- Search controls form one coherent region: location/query, property type or key filters, and a clear submit action. Advanced filters live in an anchored panel or responsive sheet.
+- Desktop results may use a filter column and results area; tablet uses a compact filter row/drawer; mobile uses a filter-sheet trigger and horizontally scrollable removable filter chips.
+- Default result grid: three columns at wide desktop, two columns at tablet/medium desktop, one column on narrow mobile. A map/list split is a feature decision and must preserve the result list and accessible location information.
+- Results show listing freshness/availability only from an authoritative published state. Do not imply live availability from stale cached text.
+- Listing cards use the dedicated contract in Section 25.2.
+
+**Property detail**
+- Use a dominant image gallery with clear photo count/navigation and a distinct information column on wide screens. On mobile, place title, location, price and primary inquiry/visit action before long descriptive content.
+- Keep monthly rent, deposit, maintenance charges and other fees distinct. Never compress different charge types into one unlabeled price.
+- Owner identity/contact details follow public marketplace and privacy rules; visual prominence does not authorize exposing private fields.
+- Application and visit-request actions use explicit labels and show pending/confirmed/failed outcomes without optimistic success.
+
+#### Platform administration
+
+**Desktop**
+- Use a distinct administration shell with a 248px navigation sidebar and 64px header. It may share geometry with the organization workspace but must not reuse its organization/property context selector.
+- Show the current platform security context and environment clearly. Privileged actions, step-up state and approval-required actions use explicit text and consistent warning/destructive hierarchy.
+- Separate platform subscriptions/finance, support, moderation, grants and audit areas through navigation grouping and page headings; do not merge them into customer rental ledgers.
+- Dense operational tables may use compact rows only when keyboard/touch targets remain usable.
+
+**Tablet and mobile**
+- Use the overlay navigation drawer rule below 1024px. High-risk actions remain explicit and do not rely on hidden hover menus.
+- Keep security context, selected organization (where an approved support workflow permits it) and step-up expiry visible at the point of action.
+- Do not create an alternate color palette for admin. Distinction comes from shell structure, labels, permissions and information hierarchy.
+
+#### Shared shell rules
+
+- The same semantic tokens and focus system apply to all shells. No shell defines private HEX colors or a competing radius/spacing scale.
+- Active route, selected property/context, unread notifications and pending tasks use different visual patterns so they are not confused.
+- Sidebar collapse state is a presentation preference only; it never controls permission or resource scope.
+- Shell loading uses stable structural placeholders; do not render a successful dashboard layout with fabricated metrics.
+- Every shell has a deliberately designed empty, loading, error, no-access and session-expired state. Keep global navigation stable where the route/security model permits it, while clearly communicating the page state.
+- Header actions keep stable intrinsic sizing. On narrow viewports, move secondary actions into a labelled menu rather than shrinking, wrapping or stretching every button.
+
 ---
 
 ## 25. Component contract catalogue
@@ -1190,6 +1298,88 @@ The following describes visual and interaction responsibilities. It does not cla
 | Notification item | Unread, read, actionable, stale, loading | Read state is per recipient; resource link requires normal authorization |
 
 Feature-specific forms and data-fetching logic remain with feature ownership in FRONTEND-ARCHITECTURE.md. Shared UI components must not contain business rules or database access.
+
+### 25.1 Shared primitive composition
+
+The generic component catalogue above is the minimum set, not a limit on the product. Add a shared primitive only when its appearance/interaction contract is stable across at least two feature contexts. A similar-looking feature control may remain feature-owned when its semantics differ.
+
+All shared controls inherit these rules:
+- Use semantic design tokens; component-specific tokens require a documented repeated need.
+- Default to intrinsic sizing. A parent layout decides when a control becomes full-width.
+- Use visible hover, pressed, focus-visible, selected, disabled, read-only, invalid and loading states where those states apply.
+- Disabled styling must preserve legibility and must not be the sole explanation for why an action is unavailable.
+- Do not use opacity as the only disabled/selected/error distinction.
+- Preserve control dimensions when icons, validation or loading indicators appear.
+- Check every variant in light and dark themes, narrow layouts and 200% zoom.
+- Accessible semantics, keyboard behavior, names and announcements remain governed by ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md.
+
+### 25.2 Property listing card and image gallery
+
+**Property listing card**
+- Default image ratio is 4:3 with a stable media frame and cover cropping. The source crop must not cut off important property evidence; never stretch imagery.
+- The media region occupies the top of the card. The content region presents listing title, locality, key property facts, rent with a clear billing basis (for example, per month), then a restrained secondary action.
+- Rent is the strongest financial value. Deposit, maintenance charges, furnishing, bedrooms and area remain separate labelled facts when present.
+- Show only the most useful two or three attributes on the card. Additional amenities belong on the detail page.
+- Availability/published status is displayed only from the authoritative marketplace state. A badge must never claim that a unit is available merely because a photo/listing is present.
+- Use a neutral surface and subtle border. Hover may strengthen the border or surface slightly; do not add a large shadow, continuous animation or gradient overlay by default.
+- Entire-card navigation is acceptable only when nested actions remain independently operable and the accessible name describes the listing. Do not create nested interactive controls.
+- Missing images use a designed neutral placeholder with meaningful alternative text when the image conveys information; never show a broken-image icon or collapse the card.
+
+**Property image gallery**
+- Desktop uses one dominant image and a small, consistent set of previews/count controls; align the image area with the listing information column.
+- Mobile prioritizes the primary image and a visible photo count with explicit previous/next controls. Swipe may supplement but never replace buttons.
+- Opening an image viewer uses the dialog/overlay contract, shows current index/total, supports close and previous/next, and preserves focus on close.
+- Informative images require appropriate alternative text from approved listing content or a documented neutral fallback. Decorative duplicates are hidden from assistive technology.
+- Loading, failed and unavailable media retain gallery dimensions. Do not expose private originals, upload paths or unapproved metadata.
+
+### 25.3 Search, filters and property discovery
+
+- Search includes a visible label or accessible name, a clear input affordance and an explicit submit path. Do not rely exclusively on placeholder text.
+- Selected filters are reflected as labelled removable chips and in the filter control's selected count where useful.
+- Mobile advanced filters open in a viewport-safe sheet with Apply and Clear actions. Show whether changes are draft or already applied.
+- Sorting is a separate control from filtering and communicates its current choice.
+- Result count is not an availability guarantee. Empty results, failed search, loading and no matches after filters use different messages.
+- Map/list layouts keep textual address/location context available; a map pin alone is not the only representation.
+
+### 25.4 Financial, date and identity presentation
+
+- Currency/amount display pairs the amount with its source currency or an unambiguous currency symbol/context. Currency, precision and source semantics come from the financial/domain owner.
+- Monetary values use tabular numerals and consistent alignment. Never clip the last digit, currency marker or sign. For narrow layouts, wrap the supporting label before truncating the amount.
+- Date-only values are displayed as dates, not converted instants. Timestamped activity shows relevant timezone context when ambiguity matters.
+- Payment status, invoice settlement, refund progress, deposit liability and reconciliation state use domain-approved labels from the owning state/business documents. Never reduce an unknown outcome to Failed or Paid.
+- Person identity rows use avatar/initial fallback, display name, optional role/context label and only those contact details the current viewer may access.
+- Property, tenant and organization names may wrap at word boundaries; identifiers and long email/phone strings use a deliberate break/truncate strategy with a way to inspect the full value.
+
+### 25.5 Table toolbar, selection and pagination
+
+- A table toolbar groups search, filters, sorting, column options and create/export actions by task. The primary action is visually singular.
+- Bulk actions are hidden or disabled until there is a selection; show the selected count and action scope.
+- Select-all must state whether it selects the current page or every matching result. Never imply cross-page selection when only visible rows are selected.
+- Preserve safe query state when a record is opened and the user returns to the list.
+- Pagination and page-size controls remain reachable on mobile; do not place them beyond a wide table's horizontal scroll area.
+- Export actions communicate selected date range/scope and any permission restrictions before generation.
+
+### 25.6 Images and non-logo assets
+
+- Property photography is content, not decoration: retain aspect ratio, predictable crop, responsive source sizing and appropriate alternative text.
+- Use approved brand illustration only for onboarding, marketing or empty states where it adds meaning. It must not replace an action label or error explanation.
+- Do not use emoji as property imagery, company logos, status icons or substitute UI controls.
+- Avatar fallback, empty-state illustration and property-image placeholder share the token system but use distinct semantics.
+- Remote or uploaded media is untrusted content; scanning, transformation, access and security rules remain in FILE-STORAGE.md and SECURITY.md.
+- No logo, photography pack, illustration set or font asset is approved merely because this document describes its visual treatment.
+
+### 25.7 Empty, loading, stale and error patterns
+
+- **Empty:** explains why no records exist and, when permitted, provides one relevant next action.
+- **No results:** explains that the query/filter combination returned nothing and offers a clear reset/edit path.
+- **Loading:** uses content-shaped skeletons only where expected structure is known. Use a spinner for a bounded action, not as a replacement for a page layout.
+- **Partial:** indicates which content is unavailable while preserving usable data that has loaded.
+- **Stale:** labels last-updated context when data freshness matters; do not present stale financial/availability values as current.
+- **Error:** explains the failed task and a safe retry/recovery path. Do not display raw stack traces, provider payloads or internal IDs.
+- **No access:** distinguishes permission denial from empty data without revealing the existence or details of a concealed resource.
+- **Session expired:** preserves a safe return path without showing private page data beneath a misleading success state.
+
+These patterns are visually distinct but remain within the same neutral/status token rules. The owning feature provides the authoritative reason and next action.
 
 ---
 
@@ -1227,9 +1417,9 @@ These are intentionally visible rather than silently guessed.
 | DS-006 | Contrast validation of all interactive, disabled, focus and gradient combinations | Static subset measured; rendered checks pending | Accessibility release review |
 | DS-007 | Chart-library choice and data-accessible fallbacks | Design tokens specified; library not selected here | Analytics UI implementation |
 | DS-008 | Brand logo/mark and favicon assets | Not supplied in repository audit | Brand asset implementation |
-| DS-009 | Semantic status token dark-theme values | Pending DS-001 | Dark status component implementation |
+| DS-009 | Dark semantic status contrast evidence | Values selected under DS-001; measure foreground/background and border against each approved dark surface, including every component state | Dark status component implementation and accessibility review |
 | DS-010 | Root theme bootstrap versus Next.js Cache Components | Preference cookie is selected; root cookie-reading/early-bootstrap mechanism is not approved until dynamic-rendering, cache and CSP impact are verified | Theme bootstrap implementation |
-| DS-011 | Semantic status border tokens and Tailwind class composition | Foreground/background values are specified separately; border values and utility names require explicit approved mapping | Status component implementation |
+| DS-011 | Semantic status border tokens and Tailwind class composition | Foreground/background values are specified separately; light/dark border values and utility names require explicit approved mapping | Status component implementation |
 
 A gate may be closed only by recording a decision and evidence in the relevant owning document. A planned package or design value is not installed or implemented merely because it appears in this table.
 
@@ -1284,6 +1474,14 @@ Do not migrate the repository to a monorepo to implement this design system. Do 
 - Inputs have clear labels, errors, focus and disabled states.
 - Notification feedback distinguishes confirmed, pending, failed and unknown.
 - Financial components preserve authoritative domain meaning.
+
+### Product shells and patterns
+- Owner/staff share one capability-driven organization shell; tenant, marketplace and platform administration have distinct shell contracts.
+- Desktop, tablet and mobile shell behavior matches Section 24.5.
+- Marketplace listing cards, image galleries, filters and property detail layouts follow Section 25.2–25.3.
+- Specialized inputs, uploads, identity rows, table toolbars and pagination follow their component contracts.
+- Tables, charts, empty, loading, stale and error states follow their detailed patterns.
+- Focus-ring contrast passes on all supported surfaces and selected states.
 
 ### Responsive behavior
 - No unintended horizontal page overflow.
