@@ -263,7 +263,7 @@ export function resolveStatusSemantic(
   const normalizedState = state
     ?.trim()
     .toLowerCase()
-    .replace(/[\\s-]+/g, "_");
+    .replace(/[\s-]+/g, "_");
 
   if (!normalizedState) return "neutral";
 
