@@ -134,9 +134,9 @@ The original gaps below were recorded before the design-system expansion. Their 
 | Contrast and focus | **Partially documented; rendered gate remains open** | Focus-ring values and static ratios are defined. DS-001/DS-006/DS-009/DS-011 still require dark semantic status and full rendered-state verification. |
 | Icon and motion policy | **Design direction documented; package gates remain open** | Lucide and Motion for React selection rules are recorded; exact package versions/dependencies are not installed. |
 | Component contracts | **Expanded** | Buttons, specialized inputs, identity, uploads, overlays, tables, feedback, listing cards, galleries and component composition are specified in DESIGN-SYSTEM.md Sections 15–25. |
-| Operational and marketplace patterns | **Expanded** | Dashboard, financial/date/identity presentation, marketplace discovery, responsive table and chart patterns are specified. |
-| Product shells | **Expanded** | Owner/staff, tenant, marketplace and platform-admin shell contracts are documented in DESIGN-SYSTEM.md `24.5. |
-| Responsive behavior | **Expanded** | Page gutters, grid, content width, shell breakpoint, safe-area and RTL-ready logical layout rules are documented in DESIGN-SYSTEM.md `13.6. |
+| Operational and marketplace patterns | **Expanded** | Dashboard, financial/date/identity presentation, marketplace discovery, responsive table and chart patterns are specified. Detailed specialized controls, table density/mobile choices, overlay placement and chart grammar are now explicit in Sections 15.5–15.6, 18.1–18.2, 19.1 and 22.3. |
+| Product shells | **Expanded** | Owner/staff, tenant, marketplace and platform-admin shell contracts are documented in DESIGN-SYSTEM.md §24.5§. |
+| Responsive behavior | **Expanded** | Page gutters, grid, content width, shell breakpoint, safe-area and RTL-ready logical layout rules are documented in DESIGN-SYSTEM.md §13.6§. |
 | Verification and evidence | **Defined; not executed** | Design guide contains implementation acceptance checks. No runtime, visual, accessibility or responsive verification has been performed. |
 
 Do not treat “documented” or “expanded” as “implemented” or “verified.” Open technical gates must be closed by the named owner with evidence before the related source change.

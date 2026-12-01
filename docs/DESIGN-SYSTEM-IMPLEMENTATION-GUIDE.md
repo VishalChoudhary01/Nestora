@@ -614,7 +614,9 @@ A prerequisite gate that fails must stop the dependent PR, not be hidden inside 
 - [ ] Component contracts and visual states are documented.
 - [ ] Buttons do not unexpectedly stretch.
 - [ ] Inputs/fields have stable error/help/focus behavior.
-- [ ] Dialog/drawer keyboard and viewport behavior work.
+- [ ] Search, filters, date/amount/phone controls and uploads preserve documented pending/error/server-accepted states.
+- [ ] Listing cards and galleries preserve image ratios, accessible alternatives and failed-media layouts.
+- [ ] Dialog/drawer placement, safe-area and viewport behavior work.
 - [ ] Tables have a documented per-table mobile strategy, selected-column mapping and keyboard/touch-accessible row actions.
 - [ ] Search, filters, date/amount/phone controls and uploads preserve their documented loading/error/accepted states.
 - [ ] Listing cards and galleries preserve image ratios, accessible alternatives and failed-media layouts.

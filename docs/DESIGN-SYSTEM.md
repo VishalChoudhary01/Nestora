@@ -886,6 +886,37 @@ Payment forms clearly distinguish amount, payment date, payment method, payment 
 
 Cash, bank transfer, owner-collected UPI and online provider payments must retain their true source and supporting details. A financial action must not look successful before server confirmation. Unknown payment outcomes must have a distinct visual state.
 
+### 15.5 Specialized controls
+
+| Control | Visual and sizing contract | States and behavior |
+|---|---|---|
+| Search input | Search icon inside the control; clear action separated from text; full-width only when it is the primary page control | Empty, typed, focused, submitting/loading, no-results and disabled; Enter submits where appropriate; clearing restores the unfiltered state |
+| Filter chip | Compact neutral outline/surface; selected chip uses the selected surface and a clear selected indicator | Default, selected, removable, disabled; a removable chip exposes a labelled remove action; never use color alone |
+| Switch | Approximately 40px visual track with a clearly visible thumb; label is not styled as a separate button | On, off, focused, disabled, pending; use for a binary preference that takes effect directly, not for choosing among several alternatives |
+| Segmented control | Shared 36–40px control height; segments have equal width only when options genuinely represent peers | Selected, unselected, focus, disabled; use for a small mutually exclusive choice, not as a replacement for long navigation |
+| Single date picker | 44px standard input; calendar surface uses the overlay system | Empty, selected, focused, invalid, disabled, read-only, loading; calendar date is explicit and must not shift through timezone conversion |
+| Date-range picker | Two clearly named endpoints or one visibly delimited range field; presets are secondary controls | Empty, partial, complete, invalid, disabled; show the selected range and its date basis (for example due date or created date) |
+| Currency/amount input | 44px standard height; currency code/symbol is visually distinct from editable digits; amounts use tabular numerals in review/display states | Empty, editing, invalid, disabled, read-only, submitting; preserve source currency and precision; do not infer currency or perform business arithmetic in the control |
+| Phone input | Country calling-code selector is separate from the local number field; flag imagery is optional and never the only country label | Empty, editing, invalid, disabled, verification-pending, verified; display formatting never changes the canonical E.164 destination |
+| File upload/dropzone | Clear drop target, selected file list, per-file metadata and progress; provide a button alternative to drag/drop | Idle, drag-over, validating, uploading, uploaded, failed, rejected, cancelled; show allowed formats and size limits before selection; browser selection is not server acceptance |
+| Avatar | Circular or rounded-square portrait container using one documented geometry per context; initials fallback uses neutral surfaces | Image, initials, unavailable; expose a useful accessible name when identity is meaningful and use decorative treatment when adjacent text already names the person |
+| Breadcrumb | Compact text hierarchy with one current-page item; separators are decorative | Default, hover, focus, current; current page is not a dead link; omit unauthorized resource names rather than leaking them |
+| Pagination | Compact previous/next and page/limit context; page-size control is separate where available | First, middle, last, loading, disabled; preserve safe filters and sorting; cursor pagination must not invent total pages |
+| Stepper/progress | Numbered or labelled steps with current/completed/upcoming distinction; progress text accompanies the visual | Current, completed, upcoming, blocked; progress follows authoritative workflow state and never allows a skipped step to appear complete |
+| Progress indicator | Use determinate progress only when a real measurable total exists; otherwise use an indeterminate loading treatment | Determinate, indeterminate, paused, failed, complete; show a label or percentage where useful and never invent completion percentages |
+
+Specialized controls remain presentation primitives. Their owner feature supplies validated values, currency/timezone context, upload policies, verification state and authoritative workflow progress. A control must not decide permission or mutate business state by styling alone.
+
+### 15.6 Validation and submission feedback
+
+- Validation messages belong directly to the field or field group they describe. Use a stable message region where repeated validation would otherwise cause substantial layout jump.
+- A form-level summary may appear for long forms, multi-step forms or multiple errors, but it must link or move focus to the relevant field through the accessibility contract.
+- Required, optional and conditionally required fields must be distinguishable without relying on color.
+- Pending submission locks only the action(s) needed to prevent duplicate submission; do not disable unrelated navigation or erase entered values.
+- On a server validation error, preserve user input unless the owning security/data contract explicitly requires clearing a sensitive field.
+- Upload progress describes transfer/processing only. A document is usable only after the server reports the relevant accepted/scanned state.
+- Unknown outcomes remain neutral/informational and provide the defined re-check/retry path. Never style an uncertain financial action as success or definitive failure.
+
 ---
 
 ## 16. Button system
@@ -924,6 +955,16 @@ Rules:
 - Prevent duplicate submission where applicable.
 - Icon-only actions require accessible names.
 - Destructive actions require clear labels and confirmation appropriate to their impact.
+
+### 16.4 Icon buttons, hit areas and focus treatment
+
+- Icon glyph size is normally 16px, 18px, 20px or 24px. Glyph size is not the hit-area size.
+- Preferred interactive target is at least 44 × 44 CSS px. A visually compact 36px icon control may be used only when its actual interactive hit area expands to at least 44 × 44 CSS px without overlapping adjacent targets.
+- Every icon button has a programmatic accessible name. A tooltip may reinforce the name but cannot replace it.
+- Use the canonical focus-ring token in both themes: 2px ring with 2px separation from the control where the surface permits. Do not remove the ring for pointer interaction if keyboard focus would become unclear.
+- Button labels remain intrinsic-width by default. When a button is intentionally full-width on mobile, that is an action-group layout decision, not a global button default.
+- Loading indicators must not cause label width or button geometry to jump. Keep the action label available to assistive technology and expose the pending state.
+- Destructive, financial and irreversible actions use explicit verbs and consequence-aware confirmation; color is secondary to the text label.
 
 ---
 
@@ -977,6 +1018,34 @@ Use clear column headings, consistent row heights, right-aligned numerical value
 
 Do not turn every desktop table into unrelated cards on mobile. Choose intentionally among horizontal scrolling, prioritized columns, compact rows or dedicated detail views. Never hide essential financial information without an alternative.
 
+### 18.1 Table layout and density contract
+
+| Pattern | Contract |
+|---|---|
+| Header | 44px target row; concise labels; sortable headers show direction and current sort state |
+| Compact data row | 44px minimum; use only for dense operational registers after readability review |
+| Standard data row | 52px baseline; align cells consistently and avoid decorative row padding |
+| Selected row | Selected surface plus a non-color indicator such as checkbox/state; visible in both themes |
+| Hover/focus row | Subtle surface feedback; keyboard focus is visible on the interactive row/action, not simulated by hover alone |
+| Numeric/financial column | Right aligned; tabular numerals; stable currency/precision; avoid wrapping amounts into ambiguous fragments |
+| Row actions | Consistent action column or contextual menu; never depend on hover-only visibility |
+| Bulk actions | Appear only when selection exists; selected count and action scope remain visible |
+| Sticky header | Allowed inside a bounded scrolling table region; account for stacking, focus and mobile viewport |
+| Loading | Row/column-shaped skeletons match expected content density; do not display stale values as current unless marked stale |
+| Empty/error | Distinguish no records, no matches, no access, failed load and not-yet-configured states |
+| Pagination | Keep page context and page-size choice visible; cursor-based APIs must not invent total pages |
+
+Use at most one primary table density per product surface. A feature may offer compact mode for high-volume work, but density preference must not break the preferred 44px touch target for interactive controls.
+
+### 18.2 Responsive table decision
+
+For each table, record one deliberate mobile treatment:
+1. **Horizontal table region** when comparing multiple columns is essential. Provide an explicit scroll container and keep row identity/primary field discoverable.
+2. **Prioritized columns** when secondary data can be removed from the first view without hiding required financial, legal or status facts; expose omitted details through an accessible detail route/expansion.
+3. **Dedicated row/detail composition** when the task is better understood as a compact record summary. Keep field order and meaning consistent with desktop; do not turn records into unrelated cards.
+
+Do not switch patterns based only on CSS convenience. The feature owner records the selected pattern and field-visibility mapping.
+
 ---
 
 ## 19. Modals, drawers and popovers
@@ -995,6 +1064,17 @@ Use a consistent overlay system.
 - Clear action hierarchy.
 
 On mobile, dialogs must not overflow the viewport. Use full-screen or bottom-sheet patterns only when they genuinely improve the workflow. Focus entry, containment and return behavior are governed by ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md.
+
+### 19.1 Overlay visual and placement behavior
+
+- Dialogs use the 16px container radius, a surface token and a restrained backdrop. Do not stack decorative borders and shadows without a hierarchy reason.
+- Popovers and dropdown menus anchor to their trigger and flip/shift when viewport space is insufficient. Never render essential menu content outside the visible viewport.
+- Menus use a compact item rhythm; destructive actions are visually separated from routine navigation and labelled with their consequence.
+- A drawer retains the originating page context in the background, but backdrop and focus containment make the active layer unmistakable.
+- Mobile bottom sheets respect safe-area insets and leave a visible drag/close affordance only where dragging is supported; always provide an explicit close action.
+- Toasts do not cover primary page actions, form errors or persistent notification content. Repeated identical events must not create an unreadable stack.
+- Overlay size is content-led with a viewport cap. Long forms/tables scroll inside the overlay body while the title/action region remains available when useful.
+- Accessibility owns focus trapping, keyboard operation and announcements; this document owns visual layering and spatial treatment.
 
 ---
 
@@ -1094,6 +1174,21 @@ Respect `prefers-reduced-motion`. Reduced motion must remove, minimize or replac
 Use consistent chart semantics. Every chart must support responsive rendering, dark mode, accessible labels, tooltips, legends, empty states, loading states, appropriate numeric formatting, clear units and non-color differentiation where necessary.
 
 Do not assign random colors to the same metric across different pages. Chart colors are not permission to use prohibited brand colors elsewhere or to label a semantic success state green. The dark-theme warm-coral chart-5 value is a chart-only data-series exception; it is not a brand color or a semantic status color (see Section 22.3).
+
+### 22.3 Chart grammar and presentation
+
+- Choose chart type by the question: line for change over time, bar for category comparison, stacked bar only for meaningful part-to-whole comparisons, and donut only for a small number of mutually exclusive parts with a visible total.
+- Use the same metric-to-series mapping across routes and periods. Do not change series colors to make one chart more decorative.
+- Axis labels, units, date basis, aggregation period and comparison baseline must be visible in the chart title/subtitle or adjacent explanatory text.
+- Grid lines are low-emphasis and subordinate to data. Avoid unnecessary 3D, gradients, heavy outlines and chart-area decoration.
+- Tooltips show exact formatted value, series name and relevant date/category. They must be keyboard/touch accessible and must not be the only way to read a data point.
+- Legends use clear labels and are interactive only when filtering behavior is discoverable and keyboard-operable.
+- Each chart has a concise text summary or accessible data table/list alternative for values and trend. Color alone never distinguishes series.
+- Empty, loading, partial, stale and failed states are distinct. Partial/stale charts communicate scope and freshness; a failed request must not be drawn as a zero-value chart.
+- Responsive charts may reduce tick frequency and reflow legends but must not remove units, required data labels or accessible alternatives.
+- Respect reduced motion: render final data immediately or use a non-motion state change when motion is reduced.
+
+The dark palette's `--ds-chart-5: #FFAAA3` is a chart-only warm-coral series color paired with the light palette's `--ds-chart-5: #A45138`. It is not a brand accent, status color or CTA color and does not permit pink elsewhere. Verify contrast and distinguishability in rendered charts before release.
 
 ---
 
