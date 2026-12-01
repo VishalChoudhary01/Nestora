@@ -256,27 +256,23 @@ These pairings have static border/background contrast from 5.47:1 to 6.76:1 and 
 
 ### 4.6 Semantic status colors — dark theme
 
-The supplied brand brief requires dark-mode equivalents but does not define exact dark status foreground, background and border values.
+The following dark-theme status palette is approved for this implementation. It changes only semantic status foreground, background and border roles. It does not alter the approved navy, brass, or neutral brand palettes.
 
-Proposed dark-theme pairings — pending design/accessibility owner approval
+| Status | Foreground | Background | Border | Foreground/background | Minimum foreground/dark surface | Minimum border/dark surface | Minimum fill/dark surface |
+|---|---|---|---|---:|---:|---:|---:|
+| Success | #8BD5C5 | #15352F | #28594E | 7.85:1 | 6.96:1 | 1.47:1 | 1.04:1 |
+| Warning | #F0C77E | #3A2D1A | #68502B | 8.39:1 | 7.39:1 | 1.55:1 | 1.03:1 |
+| Danger | #FFAAA3 | #3D2426 | #704044 | 7.80:1 | 6.46:1 | 1.40:1 | 1.03:1 |
+| Info | #AFC8E8 | #1D3045 | #365675 | 7.85:1 | 6.87:1 | 1.54:1 | 1.03:1 |
+| Neutral | #C5CCD5 | #293442 | #465466 | 7.79:1 | 7.27:1 | 1.52:1 | 1.07:1 |
 
-The following values are a measured proposal, not an approved brand-palette change. They preserve the existing meanings: cyan success, warm-gold warning, red danger, blue information and neutral slate. They are scoped to status foreground/background/border roles only.
+The foreground/background column checks normal status text on its semantic fill. Minimum foreground/dark surface checks the foreground directly against the four established dark foundations: canvas #111923, surface #182332, elevated surface #202E3D and selected surface #29394C. The border and fill columns report the lowest contrast against those same foundations. Ratios are static calculations using opaque HEX values.
 
-| Status | Foreground | Background | Border | Text/background | Border/background | Border/selected surface |
-|---|---|---|---|---:|---:|---:|
-| Success | #8BD5E7 | #18313A | #4F9AAA | 8.30:1 | 4.25:1 | 3.66:1 |
-| Warning | #F2C879 | #352A18 | #B1843F | 8.90:1 | 4.17:1 | 3.50:1 |
-| Danger | #F18A83 | #382126 | #CE7771 | 6.16:1 | 4.60:1 | 3.64:1 |
-| Information | #AFC8FF | #1D2D43 | #6E8FC4 | 8.30:1 | 4.23:1 | 3.58:1 |
-| Neutral | #C5CCD5 | #25313F | #8291A1 | 8.16:1 | 4.10:1 | 3.65:1 |
+**Accessibility limitation of the supplied border and fill values:** dark status borders do not reach 3:1 against their status fill or any of the four base surfaces (the minimum base-surface ratio is 1.40:1). The fills are also intentionally subtle against those surfaces. Preserve these supplied values, but treat the border as decorative and optional, never as the only meaningful component boundary. Do not make state recognition depend on the fill or border. The visible text label is mandatory; a foreground-colored icon may supplement it. Where a component boundary is required to understand an interactive control, use the independently accessible control/focus boundary rather than relying on the status border.
 
-The border/selected-surface ratio is the lowest border contrast against the four approved dark surfaces (#111923, #182332, #202E3D, #29394C). The lowest proposed result is 3.50:1. All listed text/background pairs exceed 4.5:1. These are static calculations; translucent overlays, gradients, disabled states, focus states and actual component composition still require rendered verification.
+All five foreground/background pairings exceed WCAG 2.2 AA normal-text contrast (4.5:1), and every status foreground exceeds 4.5:1 against each approved dark foundation. These are static values; actual font weight/size, opacity, overlays, forced-colors mode, focus, and rendered composition still require verification.
 
-Use these proposed backgrounds as compact semantic fills, not large page surfaces. The border token must remain visible against the status fill and each approved dark base surface. Never use a foreground token alone as a filled badge background.
-
-Decision status: proposal ready for visual review; not approved for production implementation until the design owner accepts the hue/tone and rendered contrast is verified.
-
-The proposed dark danger foreground uses a red-coral tone rather than a pink brand accent. The warm-coral chart series remains a separate chart-only exception and must not be reused for danger status without a design decision.
+Use status fills as compact, restrained treatments rather than large page surfaces. Do not add glow, gradients or neon effects. The danger coral is a semantic state color, not a new brand color. Brass remains the brand accent and is not a substitute for warning status.
 
 ### 4.7 Semantic token mapping
 
@@ -298,7 +294,115 @@ The proposed dark danger foreground uses a red-coral tone rather than a pink bra
 | Border subtle | `#D7DDE3` | `#334355` |
 | Border strong | `#727D88` | `#718094` |
 
-Semantic status tokens are owned by Sections 4.5–4.6. Light values and border tokens are defined; dark values are a measured proposal pending design/accessibility approval and rendered verification. Do not copy proposed dark values into production before the DS-001/DS-009/DS-011 gates are accepted.
+Semantic status tokens are owned by Sections 4.5–4.6. The light values preserve the existing design specification; the dark values are now implemented from the approved palette in Section 4.6. The CSS source of truth is app/globals.css, with role-specific Tailwind v4 mappings.
+
+### 4.8 Shared business-state presentation mapping
+
+Semantic categories describe UI meaning, not a new domain lifecycle. Persisted and derived states remain owned by DATABASE-SCHEMA.md, STATE-MACHINES.md and the relevant domain contract. The shared frontend mapping lives in lib/status.ts; components must not copy state-to-color decisions into local variant objects.
+
+| Common business state | Semantic category | Presentation note |
+|---|---|---|
+| Active, completed, approved, available | Success | Communicate a positive, authoritative state |
+| Inactive, cancelled, draft, unknown | Neutral | No active positive outcome is implied |
+| Pending, awaiting approval, under maintenance | Warning | Requires waiting, review or attention |
+| Processing | Info | Work is in progress; it is not completion |
+| Failed, rejected, overdue | Danger | A negative outcome or overdue obligation |
+| Published, occupied, partially occupied | Info | Informational availability/publication state |
+| Expired | Neutral by default | A resource-specific map may use warning when an expired signature or deadline requires action |
+
+Domain-specific mapping takes precedence over the generic mapping:
+
+| Domain | State | Semantic category |
+|---|---|---|
+| Application | submitted | Info |
+| Application | under_review, more_information_requested | Warning |
+| Application | approved, converted | Success |
+| Application | rejected | Danger |
+| Application | withdrawn, expired | Neutral |
+| Occupancy | vacant, available | Success |
+| Occupancy | occupied, future_occupied, partially_occupied | Info |
+| Occupancy | unknown | Neutral |
+| Occupancy | conflict, unknown_conflict | Warning |
+| Listing | draft, unpublished, expired, archived | Neutral |
+| Listing | published | Info |
+| Listing | paused | Warning |
+| Tenancy | draft, ended, cancelled | Neutral |
+| Tenancy | pending_approval, notice_period, suspended | Warning |
+| Tenancy | active | Success |
+| Tenancy | rejected | Danger |
+| Agreement aggregate | draft, terminated, voided | Neutral |
+| Agreement aggregate | active | Success |
+| Agreement version | pending_signature, partially_signed | Warning |
+| Agreement version | executed | Success |
+| Agreement version | draft, superseded, voided | Neutral |
+| Signer | pending, expired | Warning |
+| Signer | signed | Success |
+| Signer | declined | Danger |
+| Signer | revoked | Neutral |
+| Maintenance | open, assigned | Info |
+| Maintenance | in_progress, reopened | Warning |
+| Maintenance | blocked | Danger |
+| Maintenance | resolved | Success |
+| Maintenance | closed, cancelled | Neutral |
+
+An expired listing and an expired signature intentionally differ. Do not infer an expired agreement, payment link or other resource's meaning from the word expired alone. Add a domain-owned state and an explicit mapping only after the corresponding business owner documents its meaning.
+
+### 4.9 Payment and financial presentation mapping
+
+Payment-related dimensions remain independent. A payment attempt is not a confirmed payment; a refund is not a successful collection; provider settlement is not customer payment confirmation.
+
+| Financial domain | State | Semantic category | Required display meaning |
+|---|---|---|---|
+| Payment attempt | created | Warning | Initiated; not confirmed |
+| Payment attempt | order_requested, order_created | Info | Provider order preparation |
+| Payment attempt | checkout_pending | Warning | Awaiting checkout/provider outcome |
+| Payment attempt | provider_order_outcome_unknown, payment_outcome_unknown, awaiting_reconciliation, review_required | Warning | Outcome unresolved; reconcile the same identity |
+| Payment attempt | succeeded | Success | Server-verified collection and local finalization committed |
+| Payment attempt | failed | Danger | Authoritative failure |
+| Payment attempt | cancelled, expired | Neutral | No confirmed collection implied; late evidence still requires reconciliation |
+| Confirmed payment | confirmed | Success | Canonical confirmed collection |
+| Confirmed payment | reversed | Neutral | Reversed collection; explicit text required |
+| Confirmed payment | disputed | Warning | Dispute/investigation state |
+| Offline submission | pending_confirmation | Warning | Claim awaiting authorized confirmation; not a payment |
+| Offline submission | confirmed | Success | Confirmation command committed and canonical payment exists |
+| Offline submission | rejected | Danger | Submission rejected; no canonical payment created |
+| Offline submission | cancelled | Neutral | Submission cancelled |
+| Refund | requested, pending_approval | Warning | Requested or awaiting approval |
+| Refund | provider_submission_pending, submitted | Info | Submitted/processing; funds are not yet confirmed returned |
+| Refund | outcome_unknown, review_required | Warning | Reconciliation or review required |
+| Refund | succeeded | Info | Refund completed; do not show as a successful payment |
+| Refund | failed, rejected | Danger | Refund did not complete |
+| Settlement | pending, partially_settled | Warning | Gateway settlement outstanding or partial |
+| Settlement | settled | Success | Settlement evidence recorded |
+| Settlement | settlement_exception | Warning | Reconciliation exception |
+| Deposit | expected, settlement_pending | Warning | Expected or awaiting settlement |
+| Deposit | partially_received, held, partially_refunded | Info | Partial or held financial position |
+| Deposit | refunded | Neutral | Refund outcome; explicit text required |
+| Deposit | partially_deducted, disputed | Warning | Requires explanation/review |
+| Deposit | closed | Neutral | Closed position |
+
+A generic payment state of unknown always maps to Neutral, never Success. Requires-reconciliation and domain-specific unresolved provider outcomes map to Warning. Do not collapse unknown, pending, processing and failed into one category. The shared mapping also includes the exact persisted names documented in DATABASE-SCHEMA.md; it does not add or persist new enum values.
+
+**Authority rule:** a success badge, success toast, receipt, or paid label may only render from a server-authoritative state after verified evidence and required local database finalization. A client click, redirect, optimistic mutation, provider order creation, provider acceptance, or ambiguous timeout is not payment confirmation. Never infer a final financial result in the presentation layer.
+
+### 4.10 Component usage
+
+- **Badges:** use compact padding and a consistent control height. Apply foreground and background utilities; the border is optional and decorative in dark mode. Always show a concise text label. Add a static, decorative icon only when it improves recognition; it must not replace the label.
+- **Inline alerts:** use a semantic heading and explanation, with a matching icon and an action only when an actual next step exists. Keep message content readable and do not use a status fill as the only separation from the parent surface.
+- **Toasts:** use the same semantic tokens and clear message text. A payment-success toast is only emitted after the authoritative server result. Provider acceptance or a browser return is not sufficient.
+- **Tables:** use the same shared semantic mapping for every row and screen. Keep badges compact, preserve readable numbers, and retain a text label. Do not color an entire row solely to communicate status.
+- **Forms:** validation failures use Danger with a written explanation; cautions use Warning; successful validation uses Success only after the relevant validation has completed. Do not use a colored border without associated text.
+- **Charts and dashboards:** use status tokens only when a series represents that exact state. Include a legend, textual value/label and accessible summary. Keep unrelated numeric series on the documented chart palette rather than assigning semantic status colors by decoration.
+
+### 4.11 Accessibility and future status governance
+
+- Status meaning must never rely on color alone. Labels are mandatory; icons are supplementary.
+- Normal status text must meet 4.5:1 contrast against its immediate background. Large text may use the applicable WCAG threshold only when its rendered size qualifies.
+- The supplied dark border values are not 3:1 component boundaries. Do not use them as the sole visual boundary of an interactive control or as the sole distinction between adjacent content.
+- Focus indicators are independent control affordances and must be tested against the actual adjacent surface. Do not use the optional status border as a focus indicator.
+- Verify forced-colors, reduced-motion, disabled, selected, hover and focus states in the rendered component. Avoid opacity that lowers text contrast.
+- Keep Success teal, Warning warm gold, Danger coral, Info blue and Neutral slate. Do not add green, violet, purple or pink status palettes; brass remains a brand accent, not an all-purpose warning state.
+- Unknown or unmapped values fall back to Neutral and must remain visible as explicit text. Add new semantic categories only when the five existing meanings cannot accurately represent the documented business meaning; record owner, contrast pairings, dark/light values and migration plan here before adding a token.
 
 ---
 
@@ -654,33 +758,31 @@ Both themes are mandatory. Dark mode must not be a simple color inversion.
 --ds-color-focus-ring: #AFC8FF;
 ~~~~
 
-Dark semantic status values are proposed in Section 4.6 and repeated here for theme-variable ownership. They remain pending design/accessibility owner approval and rendered verification; do not treat this proposal as an approved production palette.
-
-Proposed dark-theme status tokens (same variable names, dark values)
+Dark semantic status values are implemented from the approved palette in Section 4.6. The active runtime selector remains the existing prefers-color-scheme media query; no theme controller or new selector is introduced by this scoped task.
 
 ~~~~css
---ds-color-success: #8BD5E7;
---ds-color-success-bg: #18313A;
---ds-color-success-border: #4F9AAA;
+--ds-color-success: #8BD5C5;
+--ds-color-success-bg: #15352F;
+--ds-color-success-border: #28594E;
 
---ds-color-warning: #F2C879;
---ds-color-warning-bg: #352A18;
---ds-color-warning-border: #B1843F;
+--ds-color-warning: #F0C77E;
+--ds-color-warning-bg: #3A2D1A;
+--ds-color-warning-border: #68502B;
 
---ds-color-danger: #F18A83;
---ds-color-danger-bg: #382126;
---ds-color-danger-border: #CE7771;
+--ds-color-danger: #FFAAA3;
+--ds-color-danger-bg: #3D2426;
+--ds-color-danger-border: #704044;
 
---ds-color-info: #AFC8FF;
---ds-color-info-bg: #1D2D43;
---ds-color-info-border: #6E8FC4;
+--ds-color-info: #AFC8E8;
+--ds-color-info-bg: #1D3045;
+--ds-color-info-border: #365675;
 
 --ds-color-neutral: #C5CCD5;
---ds-color-neutral-bg: #25313F;
---ds-color-neutral-border: #8291A1;
+--ds-color-neutral-bg: #293442;
+--ds-color-neutral-border: #465466;
 ~~~~
 
-The foreground/background and border tokens are separate by design. Map them to distinct Tailwind utility names; do not reuse one color variable for text, background and border variants.
+The foreground, background and border tokens are separate. The Tailwind v4 bridge exposes text-success/bg-success-bg/border-success-border and corresponding warning, danger, info and neutral utilities. Dark border values are decorative only because their measured contrast is below 3:1 against the status fill and approved dark surfaces. The status label remains mandatory.
 
 ### 10.3 Theme selection decision
 

@@ -165,7 +165,7 @@ Do not move page-specific styles, feature styles, reusable component variants or
 
 Tailwind CSS v4 maps utilities by theme-variable namespaces. The same color variable powers background, text and border utilities. Do not expect `bg-success` and `text-success` to have different values if both resolve through one `--color-success`.
 
-Use distinct names for distinct roles. The conceptual mapping below is a target contract, not code to apply now:
+Use distinct names for distinct roles. The runtime status token mapping is implemented in app/globals.css; this excerpt records the source-to-utility contract:
 
 ~~~~css
 @theme inline {
@@ -189,17 +189,22 @@ Use distinct names for distinct roles. The conceptual mapping below is a target 
   --color-default: var(--ds-color-border);
   --color-strong: var(--ds-color-border-strong);
 
-  /* Status foreground/background names remain separate */
+  /* Status foreground, background and border remain separate */
   --color-success: var(--ds-color-success);
   --color-success-bg: var(--ds-color-success-bg);
+  --color-success-border: var(--ds-color-success-border);
   --color-warning: var(--ds-color-warning);
   --color-warning-bg: var(--ds-color-warning-bg);
+  --color-warning-border: var(--ds-color-warning-border);
   --color-danger: var(--ds-color-danger);
   --color-danger-bg: var(--ds-color-danger-bg);
+  --color-danger-border: var(--ds-color-danger-border);
   --color-info: var(--ds-color-info);
   --color-info-bg: var(--ds-color-info-bg);
+  --color-info-border: var(--ds-color-info-border);
   --color-neutral: var(--ds-color-neutral);
   --color-neutral-bg: var(--ds-color-neutral-bg);
+  --color-neutral-border: var(--ds-color-neutral-border);
 
   /* Font family and weights */
   --font-sans: var(--ds-font-sans);
@@ -240,7 +245,7 @@ A status component composes three distinct utility roles:
 
 The authored source variables are `--ds-color-{status}`, `--ds-color-{status}-bg` and `--ds-color-{status}-border`; the Tailwind v4 bridge must expose separate `--color-{status}`, `--color-{status}-bg` and `--color-{status}-border` names. Do not map foreground, background and border roles onto one shared color variable.
 
-DESIGN-SYSTEM.md records the light border values and a measured dark-theme proposal. The dark values are not approved for production use. Close DS-001/DS-009/DS-011 only after design/accessibility owner review, rendered checks against all approved dark surfaces and generated-utility verification. Do not substitute an unreviewed HEX border or silently promote a proposal to an approved token.
+The active light and dark status values are implemented in app/globals.css. The single typed state-to-semantic mapping is implemented in lib/status.ts; use resolveStatusSemantic(domain, state) or getStatusToneClasses(domain, state) rather than copying mappings into components. Unknown or missing values resolve to Neutral. Payment-attempt, payment, offline-submission, refund and settlement domains remain separate. The supplied dark borders are decorative only (below 3:1); labels and appropriate icons carry state meaning. Generated-utility and rendered-component verification remains a release check.
 
 ### 5.5 Spacing and typography namespace rules
 
@@ -658,7 +663,11 @@ A prerequisite gate that fails must stop the dependent PR, not be hidden inside 
 - [ ] Primitive values match DESIGN-SYSTEM.md exactly.
 - [ ] Semantic tokens map correctly in light/dark.
 - [ ] Tailwind v4 generated utility names are tested.
-- [ ] Foreground and background utility tokens are distinct.
+- [ ] Foreground, background and border utility tokens are distinct for all five semantic categories.
+- [ ] Operational, application, occupancy, agreement, maintenance and financial states use lib/status.ts; component-local copies are absent.
+- [ ] Unknown/missing financial outcomes resolve to Neutral; reconciliation-required outcomes resolve to Warning.
+- [ ] Payment success is shown only after server-authoritative confirmation/finalization.
+- [ ] Dark status labels pass AA contrast; the supplied low-contrast borders are never used as essential boundaries.
 - [ ] No arbitrary HEX colors scattered across feature components.
 - [ ] System/light/dark preference is deterministic.
 - [ ] Theme bootstrap does not cause unintended route-wide dynamic rendering.

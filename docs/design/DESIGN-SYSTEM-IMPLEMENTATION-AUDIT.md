@@ -1,10 +1,10 @@
 # Nestora — Design System Repository Audit and Pre-Implementation Plan
 
-**Status:** Phase 1 repository audit complete; documentation-only  
+**Status:** Repository audit plus scoped semantic status foundation; broader design-system implementation remains gated  
 **Audit date:** 30 November 2026  
 **Branch inspected:** `docs/architecture-baseline`  
 **Design direction supplied:** Architectural Ink & Brass, Version 1.0  
-**Implementation status:** Not started; no source files or dependencies changed
+**Implementation status:** Semantic status CSS tokens, Tailwind role mappings and shared status-to-semantic mapping implemented; reusable UI components and product screens remain absent
 
 > This audit records the repository as inspected. It does not claim that the supplied brand design has been implemented, that the application is production-ready, or that accessibility conformance has been tested. The approved visual values in the supplied design prompt are inputs to the next design-specification phase; this report does not modify them.
 
@@ -12,7 +12,7 @@
 
 ## 1. Audit outcome
 
-The repository is a minimal root-level Next.js App Router starter, not an implemented Nestora frontend. The supplied design direction is compatible with the current Tailwind CSS v4 baseline, but there is no existing reusable component system, brand-token source of truth, explicit theme preference mechanism, Manrope font setup, or motion/icon library.
+The repository remains a minimal root-level Next.js App Router starter, not an implemented Nestora frontend. The scoped status-token foundation now exists in app/globals.css and lib/status.ts. There is still no reusable badge/alert/toast/table/chart/form component system, complete brand-token implementation, explicit theme preference mechanism, Manrope font setup, or motion/icon library.
 
 The repository already has substantial frontend architecture, navigation, localization and accessibility documentation. Those documents define technical ownership and quality expectations, but none is currently the canonical visual brand/design-token specification.
 
@@ -50,7 +50,7 @@ The current `app/globals.css` contains:
 - one `prefers-color-scheme: dark` media query;
 - a body rule that explicitly sets Arial/Helvetica rather than the configured Geist variable.
 
-There are no Architectural Navy, Antique Brass, neutral, semantic, gradient, spacing, radius, elevation, border, responsive or motion tokens in the current stylesheet.
+The scoped status categories are now present. The stylesheet still does not implement the broader Architectural Navy, Antique Brass, neutral surface, gradient, spacing, radius, elevation, responsive or motion token set.
 
 ### 3.2 Fonts
 
@@ -131,7 +131,7 @@ The original gaps below were recorded before the design-system expansion. Their 
 | Canonical token naming and Tailwind bridge | **Documented** | DESIGN-SYSTEM.md Sections 3 and 11 establish authored `--ds-*` source tokens and preserve Tailwind `--color-*` / `--font-*` bridge names. Confirm generated utilities during implementation. |
 | Theme preference and Cache Components | **Static-shell-safe strategy proposed; CSP/first-paint gate remains open** | ADR-023 and DESIGN-SYSTEM.md propose a browser-only beforeInteractive bootstrap and prohibit root server cookie reads. DS-010 still requires installed Next.js verification, first-paint evidence and Security approval of CSP script authorization. |
 | Manrope and Noto Sans Devanagari delivery | **Sources/licenses checked; integration gate remains open** | Official Google Fonts metadata records OFL 1.1, Manrope wght 200–800 and Noto Sans Devanagari wght 100–900 with required subsets. Preferred Next.js build-time self-hosting and pinned local fallback are documented. DS-002 still requires installed-loader behavior, notice inclusion, preload/fallback and glyph verification. |
-| Contrast and focus | **Static status proposal documented; approval/rendered gate remains open** | Dark five-state foreground/background/border candidates have static ratios (minimum text 6.16:1, minimum border vs selected dark surface 3.50:1). DS-001/DS-009 require design/accessibility owner approval; DS-006 still requires full rendered-state verification; DS-011 requires generated-utility verification. |
+| Semantic status tokens | **Implemented; static contrast audited** | Exact light and approved dark values are in app/globals.css; Tailwind v4 exposes separate foreground/background/border utilities. Dark foreground/background text contrast is 7.79:1–8.39:1 and foreground against all approved dark foundations is at least 6.46:1. Supplied dark borders are only 1.40:1–1.55:1 at their weakest against base surfaces and are decorative only. Actual rendered component checks remain open. |
 | Icon and motion policy | **AnimateIcons selected; dependency gate remains open** | `@animateicons/react@0.13.0` reviewed under MIT; Lucide-style collection is default, Huge selective, and Next.js App Router per-icon imports are required. Reduced-motion behavior and third-party notices are documented. Package is not installed; peer/build/export and bundle verification remain pending. Motion for app-level orchestration is a separate dependency decision. |
 | Component contracts | **Expanded** | Buttons, specialized inputs, identity, uploads, overlays, tables, feedback, listing cards, galleries and component composition are specified in DESIGN-SYSTEM.md Sections 15–25. |
 | Operational and marketplace patterns | **Expanded** | Dashboard, financial/date/identity presentation, marketplace discovery, responsive table and chart patterns are specified. Detailed specialized controls, table density/mobile choices, overlay placement and chart grammar are now explicit in Sections 15.5–15.6, 18.1–18.2, 19.1 and 22.3. |
@@ -190,8 +190,8 @@ No source file is changed by this audit. No component, theme provider, font asse
 
 ## 10. Audit conclusion
 
-The supplied visual direction is a coherent input for a reusable design system and is compatible with the repository's existing Next.js App Router and Tailwind CSS v4 baseline. The current app is still the default starter, so there are no existing Nestora components or theme implementation to preserve beyond the root layout and stylesheet conventions.
+The supplied visual direction is a coherent input for a reusable design system and is compatible with the repository's existing Next.js App Router and Tailwind CSS v4 baseline. The current app is still the default starter, so there are no existing Nestora status components to integrate. The scoped change preserves the root layout, the existing prefers-color-scheme selector, and the installed Tailwind CSS v4 setup.
 
-The visual specification expansion and cross-document reconciliation are complete for this pass. Dark semantic status/border values now have a measured proposal, but require design/accessibility owner approval and rendered confirmation before implementation. Remaining gates also include complete rendered contrast checks, package versions, brand assets, chart-library choice and the theme bootstrap interaction with Next.js Cache Components. Font metadata and OFL terms are checked, but source revision/checksum capture and runtime integration verification remain outstanding until the font assets are acquired. The file-by-file plan is `design/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md`.
+The visual specification expansion and cross-document reconciliation remain the canonical source of truth. The scoped dark semantic status values, Tailwind role mappings and typed status-to-semantic mapping are implemented. No reusable status components exist, so badge/alert/toast/table/form/chart rendering could not be exercised. The supplied dark borders remain decorative because they do not meet 3:1 non-text contrast. Remaining gates include actual rendered contrast checks, package versions, brand assets, chart-library choice and the theme bootstrap interaction with Next.js Cache Components. Font metadata and OFL terms are checked, but source revision/checksum capture and runtime integration verification remain outstanding until the font assets are acquired. The file-by-file plan is `design/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md`.
 
 **Implementation remains on hold.** Do not change `app/`, `public/`, `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, dependencies, migrations or infrastructure until the user explicitly ends the documentation-only phase.

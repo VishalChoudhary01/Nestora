@@ -3,6 +3,27 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+
+  /* Light semantic status tokens */
+  --ds-color-success: #075B70;
+  --ds-color-success-bg: #E6F3F6;
+  --ds-color-success-border: #075B70;
+
+  --ds-color-warning: #8B570A;
+  --ds-color-warning-bg: #FFF2D9;
+  --ds-color-warning-border: #8B570A;
+
+  --ds-color-danger: #B42318;
+  --ds-color-danger-bg: #FEECEB;
+  --ds-color-danger-border: #B42318;
+
+  --ds-color-info: #245B8E;
+  --ds-color-info-bg: #EAF2FA;
+  --ds-color-info-border: #245B8E;
+
+  --ds-color-neutral: #475569;
+  --ds-color-neutral-bg: #EEF1F4;
+  --ds-color-neutral-border: #475569;
 }
 
 @theme inline {
@@ -10,12 +31,54 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Semantic status roles: foreground, background and border stay distinct. */
+  --color-success: var(--ds-color-success);
+  --color-success-bg: var(--ds-color-success-bg);
+  --color-success-border: var(--ds-color-success-border);
+
+  --color-warning: var(--ds-color-warning);
+  --color-warning-bg: var(--ds-color-warning-bg);
+  --color-warning-border: var(--ds-color-warning-border);
+
+  --color-danger: var(--ds-color-danger);
+  --color-danger-bg: var(--ds-color-danger-bg);
+  --color-danger-border: var(--ds-color-danger-border);
+
+  --color-info: var(--ds-color-info);
+  --color-info-bg: var(--ds-color-info-bg);
+  --color-info-border: var(--ds-color-info-border);
+
+  --color-neutral: var(--ds-color-neutral);
+  --color-neutral-bg: var(--ds-color-neutral-bg);
+  --color-neutral-border: var(--ds-color-neutral-border);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+
+    /* Dark semantic status tokens */
+    --ds-color-success: #8BD5C5;
+    --ds-color-success-bg: #15352F;
+    --ds-color-success-border: #28594E;
+
+    --ds-color-warning: #F0C77E;
+    --ds-color-warning-bg: #3A2D1A;
+    --ds-color-warning-border: #68502B;
+
+    --ds-color-danger: #FFAAA3;
+    --ds-color-danger-bg: #3D2426;
+    --ds-color-danger-border: #704044;
+
+    --ds-color-info: #AFC8E8;
+    --ds-color-info-bg: #1D3045;
+    --ds-color-info-border: #365675;
+
+    --ds-color-neutral: #C5CCD5;
+    --ds-color-neutral-bg: #293442;
+    --ds-color-neutral-border: #465466;
   }
 }
 

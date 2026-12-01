@@ -32,11 +32,11 @@ The following documents intentionally remain in the parent `docs/` folder becaus
 
 ## Remaining design and implementation gates
 
-These are open approval or evidence requirements, not missing source-code tasks to perform during this documentation phase.
+These are remaining approval or verification requirements after the scoped semantic status-token implementation. The status CSS foundation and shared mapping are implemented; rendered product components do not yet exist.
 
 | Gate | Current state | Required to close |
 |---|---|---|
-| DS-001 / DS-009 / DS-011 — dark semantic status values and borders | Five-state values have static contrast calculations but remain proposals. | Design/accessibility owner approval, rendered checks on every approved surface/state and approved Tailwind utility mapping. |
+| DS-001 / DS-009 / DS-011 — dark semantic status values and borders | Approved five-state values and role-specific Tailwind mappings are implemented in app/globals.css. | Verify generated utilities and rendered use. Supplied dark borders are below 3:1 and must remain decorative; status labels/icons must convey meaning. |
 | DS-002 — fonts | Manrope and Noto Sans Devanagari sources, OFL 1.1 terms, variable ranges and preferred delivery are documented. | Verify installed Next.js loader behavior, acquire pinned assets, retain required license notices and test glyph/fallback/preload behavior. |
 | DS-003 — AnimateIcons | `@animateicons/react@0.13.0` is reviewed; Lucide-style is default and Huge is selective. | Install only after authorization; verify peer compatibility, ESM imports, production tree-shaking/bundle output and third-party notices. |
 | DS-004 — app-level motion | AnimateIcons includes its own icon-motion runtime. | Decide whether wider Motion for React orchestration is actually needed; verify version, client-boundary impact and duplicate-runtime cost before adding it. |
@@ -47,8 +47,8 @@ These are open approval or evidence requirements, not missing source-code tasks 
 | DS-010 — theme bootstrap | ADR-023 proposes a same-origin `beforeInteractive` bootstrap while keeping server output independent of the preference cookie. | Verify first-paint, Cache Components, hydration and blocked-script fallback behavior on installed Next.js 16.4.6; obtain Security approval of CSP script authorization. |
 | Visual and accessibility release evidence | Contracts and test matrices are documented, not executed. | Validate all four product shells, responsive widths, keyboard/screen-reader behavior, reduced motion, zoom/reflow and contrast on actual rendered screens. |
 
-## Documentation-only boundary
+## Scoped implementation boundary
 
-The current phase permits Markdown documentation changes only. No application code, CSS, font/icon assets, packages, lockfiles, configuration, migrations or infrastructure may change until implementation is explicitly authorized. A reviewed package version, token proposal, wireframe contract or acceptance checklist is not evidence of runtime installation or implementation.
+The current authorization covers only the semantic status-token foundation and the shared presentation mapping in app/globals.css and lib/status.ts. It does not authorize dashboard/product screens, new status components, theme preference/bootstrap, font/icon/motion integration, dependencies, lockfiles, configuration, migrations or infrastructure. A token implementation does not prove that a rendered UI component has passed visual or accessibility verification.
 
-When implementation is later authorized, update the owning documents and record actual test/build evidence. Do not mark a gate closed merely because an implementation plan exists.
+All later work remains gated until separately authorized. Update the owning documents with actual test/build evidence and do not mark rendered checks complete merely because static token calculations pass.
