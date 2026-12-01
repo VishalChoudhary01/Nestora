@@ -1236,6 +1236,10 @@ The following ratios are calculated from the exact foreground/background values 
 | Dark secondary `#C5CCD5` | Dark surface `#182332` | 9.79:1 | Passes normal-text threshold |
 | Dark muted `#9FAAB8` | Dark surface `#182332` | 6.73:1 | Passes normal-text threshold |
 | Dark action text `#172638` | Dark primary action `#D7E2ED` | 11.67:1 | Passes normal-text threshold |
+| Light focus ring `#245B8E` | Light canvas `#F7F5F0` | 6.51:1 | Exceeds 3:1 non-text contrast target |
+| Light focus ring `#245B8E` | Light selected surface `#EAF0F5` | 6.17:1 | Exceeds 3:1 non-text contrast target |
+| Dark focus ring `#AFC8FF` | Dark canvas `#111923` | 10.55:1 | Exceeds 3:1 non-text contrast target |
+| Dark focus ring `#AFC8FF` | Dark selected surface `#29394C` | 7.02:1 | Exceeds 3:1 non-text contrast target |
 
 ### 23.3 Contrast caveats and required validation
 
