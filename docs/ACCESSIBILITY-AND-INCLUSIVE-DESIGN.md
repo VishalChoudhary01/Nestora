@@ -219,6 +219,7 @@ Implementation rules:
 - Icon-only controls require a contextual accessible name, not a generic “button”.
 - Decorative icons are hidden from the accessibility tree.
 - Do not announce both icon label and visible text twice.
+- AnimateIcons motion is supplementary to the control's accessible name, focus and state. Verify its reduced-motion behavior in the composed component; do not rely on package defaults without testing.
 - Use fieldset/legend or equivalent grouping for related controls.
 - Use live regions/status announcements sparingly for asynchronous updates; avoid repeating entire page sections.
 - Use assertive announcements only for urgent, time-critical information; routine updates use polite announcements.
@@ -372,7 +373,7 @@ Floor plans/images:
 
 ## 18. Motion, animation and visual effects
 
-- Respect the prefers-reduced-motion preference on web and the corresponding platform accessibility setting in native apps.
+- Respect the prefers-reduced-motion preference on web and the corresponding platform accessibility setting in native apps. AnimateIcons' built-in reduced-motion behavior must be verified alongside any surrounding component or application-level animation.
 - Reduce, remove or replace parallax, scroll-linked motion, auto-rotation, large transforms and decorative looping animation when reduced motion is enabled.
 - Essential transitions may use subtle, brief feedback only when it does not create vestibular discomfort or delay access to content.
 - Never use motion as the only indication of state change.

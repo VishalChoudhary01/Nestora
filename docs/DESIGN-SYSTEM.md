@@ -1238,21 +1238,72 @@ On mobile, dialogs must not overflow the viewport. Use full-screen or bottom-she
 
 ## 20. Icon system
 
-**Design-level selection:** Lucide icons are the single default interface icon family.
+**Selected icon system:** AnimateIcons — https://animateicons.in/  
+**React package:** `@animateicons/react`  
+**Reviewed package version:** `0.13.0` (latest observed release on 1 December 2026; recheck before installation).
 
-The repository currently has no icon package installed. This is a future implementation choice, not a dependency change in this documentation phase.
+AnimateIcons is the single approved packaged icon system for Nestora. The reviewed release publishes 1,500 icons across two visual collections: 999 Lucide-style icons and 501 Huge icons. This is a catalogue snapshot, not a promise that future catalogue counts remain fixed.
 
-Rules:
-- Prefer consistent outline icons.
-- Default stroke width: 1.75px; allow 2px where small-size clarity requires it.
-- Standard sizes: 16px, 18px, 20px and 24px.
-- Do not mix multiple icon libraries on the same interface.
-- Use official brand assets for third-party logos rather than approximating company marks with generic icons.
-- Icon-only controls require accessible names and appropriate interaction targets.
-- Decorative icons are hidden from assistive technology when adjacent text already supplies the meaning.
-- Do not use icons as the only indicator of payment, legal or workflow state.
+### 20.1 Collection hierarchy
 
-Exact package version and asset policy are pinned during implementation; no icon dependency is added now.
+- **Default:** use the `lucide` collection for product UI. Its quieter outline language fits the operational dashboard, forms, property navigation, tables and tenant portal.
+- **Selective:** use the `huge` collection only when its bolder, more expressive visual weight is deliberately useful and reviewed in context. Do not mix it randomly with default icons or switch an entire screen to a second visual language.
+- Use approved official brand assets for third-party logos where required. A similarly named icon is not automatically an approved trademark asset.
+- Do not add Lucide React, Hugeicons, React Icons, Font Awesome or another packaged icon set alongside AnimateIcons.
+
+### 20.2 React and Next.js integration contract
+
+The reviewed `@animateicons/react@0.13.0` package:
+- Publishes under the MIT license and has React/React DOM peer support for React 18 and 19.
+- Includes its icon animation runtime; its changelog records bundled Motion 14.3.0. Do not add a separate Motion dependency solely to make AnimateIcons icons animate.
+- Provides typed React components and imperative animation handles.
+- Supports rendering with plain props in React Server Components; refs, event handlers and client hooks belong in Client Components.
+- Has per-icon ESM subpath exports. For Next.js App Router, import each icon from its own file so only used icons enter the page bundle. Do not import the whole `lucide` or `huge` barrel in an App Router screen.
+
+Illustrative import:
+
+```tsx
+import { BellRingIcon } from "@animateicons/react/lucide/bell-ring-icon";
+```
+
+The individual-file deep imports are ESM-only. This is appropriate for the Nestora Next.js ESM build. Recheck the package's export map and exact install version before the dependency change. Do not install the package during this documentation phase.
+
+### 20.3 Supported icon API and token usage
+
+The documented component props are:
+- `size`: numeric pixel size; default 24.
+- `color`: icon color; default `currentColor`.
+- `className`: styling hook for the icon wrapper.
+- `duration`: motion speed multiplier; default 1. A larger value plays more slowly; it is not a duration in seconds.
+- `isAnimated`: enables/disables the default hover animation; default true.
+
+Use the existing standard sizes: 16px, 18px, 20px and 24px. Use 16px only where the shape remains clear; navigation and primary action icons normally use 18–20px, and prominent actions may use 24px.
+
+Use `currentColor` and approved text/semantic tokens. Do not hardcode arbitrary HEX values in individual icon instances. The published API does not document a `strokeWidth` prop; the icon artwork owns its stroke geometry. Remove any assumption that every icon can be normalized with a runtime stroke-width prop or broad CSS selector.
+
+### 20.4 Animation policy
+
+AnimateIcons animates on hover by default. Its documented motion is designed to play and return to rest, and the package respects the user's reduced-motion preference. That behavior supplements Nestora's own motion rules; it does not replace them.
+
+- Motion must be purposeful and attached to the icon's action or meaning. Do not animate every icon just because the package can.
+- Use `isAnimated={false}` for repeated/dense icons, static status indicators, financial/payment/legal states, table cells, form adornments and places where movement would distract from scanning.
+- Allow a restrained hover animation for selected actionable icons when it reinforces affordance without delaying activation.
+- Touch has no hover state. Do not require a click animation for an action to feel responsive; the action's normal pressed/selected/loading feedback remains authoritative.
+- The default hover behavior is not a keyboard-focus behavior. Where an icon animation is deliberately tied to keyboard focus or click, use the documented imperative handle or the `useIconHover` hook for its supported hover/click triggers inside a Client Component. The hook's documented trigger values are `hover`, `click` and `both`; do not assume it provides a focus trigger.
+- Focus rings, accessible names, pressed/selected state and server-confirmed status must work without animation.
+- Do not use icon animation as the only indication of payment, legal, authorization or workflow state.
+- Keep the default library motion at its reviewed speed. Adjust `duration` only for a documented icon/context reason; do not create per-instance timing inconsistency.
+
+### 20.5 Accessibility, reduced motion and licensing
+
+- Every icon-only button/link receives its accessible name from the interactive control. The icon artwork alone is not the control's name.
+- Hide decorative icons from the accessibility tree when adjacent text already supplies the meaning. Verify the rendered SVG/wrapper semantics; do not assume an icon component automatically has the correct ARIA behavior.
+- Pair status icons with approved text/shape cues; color and movement alone never communicate meaning.
+- AnimateIcons includes reduced-motion behavior. Still verify the composed Nestora control with `prefers-reduced-motion: reduce`; app-level animation around the icon must also respect the preference.
+- The package is MIT-licensed. Its published third-party notices identify Lucide shapes under ISC, Feather-derived shapes under MIT and Hugeicons shapes under MIT. Preserve the package's `LICENSE` and `THIRD_PARTY_NOTICES.md` in the dependency/license inventory and any copied-source distribution.
+- If an individual icon is copied through the AnimateIcons CLI or shadcn registry instead of using the package, preserve the relevant license/attribution and track the copied source. Do not silently fork or edit icon path/motion data.
+
+Exact dependency version, export paths, peer compatibility, build output and license inventory are checked again during implementation. No icon dependency is installed by this document.
 
 ---
 
@@ -1678,7 +1729,7 @@ These are intentionally visible rather than silently guessed.
 |---|---|---|---|
 | DS-001 | Dark semantic status foreground/background/border tokens | Proposed five-state foreground/background/border set with measured static contrast; pending design and accessibility owner approval | Theme token implementation |
 | DS-002 | Manrope and Noto Sans Devanagari delivery and asset compliance | Official Google Fonts metadata confirms OFL 1.1, variable weight axes and required subsets; preferred next/font/google build-time self-host path documented. Exact loader exports, preload behavior, license-notice inclusion and runtime glyph/fallback checks remain pending | Font integration and release verification |
-| DS-003 | Icon package exact version and installed dependency | Lucide selected as the single icon family; package absent | Component implementation |
+| DS-003 | AnimateIcons React package and icon collection policy | `@animateicons/react@0.13.0` reviewed; Lucide-style collection is the default and Huge is selective. MIT package with Lucide/Feather/Hugeicons third-party notices; per-icon ESM imports required for Next App Router. Package remains uninstalled; exact peer/build/license verification is an implementation gate | Component implementation and release inventory |
 | DS-004 | Motion package exact version and installed dependency | CSS for simple motion; Motion for React for orchestration; package absent | Animated component implementation |
 | DS-005 | Theme preference persistence | Single `nestora_theme` browser cookie selected; account-level sync excluded | Theme controller implementation |
 | DS-006 | Contrast validation of all interactive, disabled, focus and gradient combinations | Static subset measured; rendered checks pending | Accessibility release review |

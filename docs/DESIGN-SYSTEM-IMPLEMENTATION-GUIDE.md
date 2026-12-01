@@ -513,16 +513,21 @@ Do not render a payment success state before server/provider confirmation. An un
 
 ### 10.1 Icons
 
-`DESIGN-SYSTEM.md` selects Lucide as the default icon family. The repository does not currently declare an icon package.
+DESIGN-SYSTEM.md selects AnimateIcons as the single packaged icon system. The reviewed package is `@animateicons/react@0.13.0`; it is not installed yet.
 
 When implementation is authorized:
-- Verify an exact compatible package version.
-- Add it only through a reviewed dependency change.
-- Use the same family consistently.
-- Keep size/stroke conventions centralized.
-- Use actual brand assets for third-party marks.
-- Supply accessible names for icon-only actions.
-- Hide decorative icons from the accessibility tree when text already communicates the same meaning.
+- Recheck the published package version and its React/React DOM peer range; pin the exact reviewed version rather than using a floating range.
+- Add only `@animateicons/react` through a reviewed dependency change. Do not add Lucide React, Hugeicons, React Icons or another icon package.
+- Use the `lucide` collection as the standard product UI family. Use `huge` selectively only with a design reason.
+- In Next.js App Router, use individual ESM imports such as `@animateicons/react/lucide/bell-ring-icon`; do not use the collection barrels in route/component files because they can include the whole collection in the client bundle.
+- Plain icon props may render in Server Components. Ref-driven animation, event handlers and `useIconHover` belong in small Client Components.
+- Centralize size usage (16/18/20/24px) and use `currentColor` with semantic tokens. Do not assume a `strokeWidth` prop exists.
+- Remember `duration` is a speed multiplier, not seconds. Keep default timing unless a reviewed context requires a change.
+- Disable automatic hover animation for dense/repeated icons and static financial/status/form/table indicators. Motion is supplementary; it never replaces normal interaction feedback.
+- AnimateIcons bundles its icon motion runtime. Do not add a separate Motion dependency solely for icon animation. If application-level Motion APIs are used for layout/gesture orchestration, review that dependency separately and inspect for duplicate runtime weight.
+- Use official brand assets for third-party marks where required.
+- Supply accessible names on the interactive parent; hide decorative icon artwork from assistive technology where adjacent text already names the control.
+- Verify package reduced-motion behavior in Nestora's composed controls and preserve `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 
 Do not introduce a second icon system for isolated features.
 
@@ -660,6 +665,12 @@ A prerequisite gate that fails must stop the dependent PR, not be hidden inside 
 - [ ] No first-paint flash or hydration warnings.
 
 ### Typography and assets
+- [ ] AnimateIcons package version/React peers/export paths verified before install.
+- [ ] Next App Router uses per-icon ESM imports; no collection barrel imports.
+- [ ] Lucide-style collection is the default; Huge collection use is intentional.
+- [ ] Icon-only controls have accessible parent labels and decorative icons are hidden when appropriate.
+- [ ] Reduced-motion behavior is verified for AnimateIcons and app-level transitions.
+- [ ] MIT and third-party notices are retained.
 - [ ] Manrope source/license/weights verified.
 - [ ] Noto Sans Devanagari coverage verified.
 - [ ] Font loading is centralized.
