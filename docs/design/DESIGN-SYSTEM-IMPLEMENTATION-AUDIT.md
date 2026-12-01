@@ -4,7 +4,7 @@
 **Audit date:** 30 November 2026  
 **Branch inspected:** `docs/architecture-baseline`  
 **Design direction supplied:** Architectural Ink & Brass, Version 1.0  
-**Implementation status:** Semantic status CSS tokens, Tailwind role mappings and shared status-to-semantic mapping implemented; reusable UI components and product screens remain absent
+**Implementation status:** Semantic status CSS tokens, Tailwind role mappings, shared status-to-semantic mapping, Badge, inline Alert and Toast presentation primitives implemented; product screens and toast lifecycle manager remain absent
 
 > This audit records the repository as inspected. It does not claim that the supplied brand design has been implemented, that the application is production-ready, or that accessibility conformance has been tested. The approved visual values in the supplied design prompt are inputs to the next design-specification phase; this report does not modify them.
 
@@ -12,7 +12,7 @@
 
 ## 1. Audit outcome
 
-The repository remains a minimal root-level Next.js App Router starter, not an implemented Nestora frontend. The scoped status-token foundation now exists in app/globals.css and lib/status.ts. There is still no reusable badge/alert/toast/table/chart/form component system, complete brand-token implementation, explicit theme preference mechanism, Manrope font setup, or motion/icon library.
+The repository remains a minimal root-level Next.js App Router starter, not an implemented Nestora frontend. The scoped status foundation now exists in app/globals.css and lib/status.ts, with app-local StatusBadge, StatusAlert and StatusToast primitives under components/ui/. There is still no product screen, table/chart/form component system, toast lifecycle manager, complete brand-token implementation, explicit theme preference mechanism, Manrope font setup or packaged icon/motion library.
 
 The repository already has substantial frontend architecture, navigation, localization and accessibility documentation. Those documents define technical ownership and quality expectations, but none is currently the canonical visual brand/design-token specification.
 
@@ -133,23 +133,27 @@ The original gaps below were recorded before the design-system expansion. Their 
 | Manrope and Noto Sans Devanagari delivery | **Sources/licenses checked; integration gate remains open** | Official Google Fonts metadata records OFL 1.1, Manrope wght 200–800 and Noto Sans Devanagari wght 100–900 with required subsets. Preferred Next.js build-time self-hosting and pinned local fallback are documented. DS-002 still requires installed-loader behavior, notice inclusion, preload/fallback and glyph verification. |
 | Semantic status tokens | **Implemented; static contrast audited** | Exact light and approved dark values are in app/globals.css; Tailwind v4 exposes separate foreground/background/border utilities. Dark foreground/background text contrast is 7.79:1–8.39:1 and foreground against all approved dark foundations is at least 6.46:1. Supplied dark borders are only 1.40:1–1.55:1 at their weakest against base surfaces and are decorative only. Actual rendered component checks remain open. |
 | Icon and motion policy | **AnimateIcons selected; dependency gate remains open** | `@animateicons/react@0.13.0` reviewed under MIT; Lucide-style collection is default, Huge selective, and Next.js App Router per-icon imports are required. Reduced-motion behavior and third-party notices are documented. Package is not installed; peer/build/export and bundle verification remain pending. Motion for app-level orchestration is a separate dependency decision. |
-| Component contracts | **Expanded** | Buttons, specialized inputs, identity, uploads, overlays, tables, feedback, listing cards, galleries and component composition are specified in DESIGN-SYSTEM.md Sections 15–25. |
+| Component contracts | **Specified; first status primitives implemented** | StatusBadge, StatusAlert and StatusToast plus their decorative icon are implemented in components/ui/. Other button/input/form/table/chart/overlay/product components remain documented only. |
 | Operational and marketplace patterns | **Expanded** | Dashboard, financial/date/identity presentation, marketplace discovery, responsive table and chart patterns are specified. Detailed specialized controls, table density/mobile choices, overlay placement and chart grammar are now explicit in Sections 15.5–15.6, 18.1–18.2, 19.1 and 22.3. |
 | Product shells | **Expanded** | Owner/staff, tenant, marketplace and platform-admin shell contracts are documented in DESIGN-SYSTEM.md Section 24.5. |
 | Responsive behavior | **Expanded** | Page gutters, grid, content width, shell breakpoint, safe-area and RTL-ready logical layout rules are documented in DESIGN-SYSTEM.md Section 13.6. |
-| Verification and evidence | **Defined; not executed** | Design guide contains implementation acceptance checks. No runtime, visual, accessibility or responsive verification has been performed. |
+| Verification and evidence | **Static source review only** | Component semantics and token wiring were reviewed from source. Runtime rendering, generated CSS, visual contrast, keyboard/assistive-technology and responsive checks remain unexecuted. |
 
 Do not treat “documented” or “expanded” as “implemented” or “verified.” Open technical gates must be closed by the named owner with evidence before the related source change.
 
 ## 8. Files to update and files to create
 
-### Created
+### Created or implemented in this design-system sequence
 
 | File | Status and purpose |
 |---|---|
-| `docs/design/DESIGN-SYSTEM.md` | Created. Canonical visual source of truth: brand primitives, semantic tokens, gradients, typography, spacing, geometry, themes, responsive rules, components, motion, icon policy, accessibility pairings and governance. |
-| `docs/design/DESIGN-SYSTEM-IMPLEMENTATION-AUDIT.md` | Created. Phase 1 repository audit and pre-implementation plan. |
-| `docs/design/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` | Created in this documentation step. File-by-file execution plan, CSS/Tailwind mapping, theme/font/component sequence and verification gates. |
+| `docs/design/DESIGN-SYSTEM.md` | Canonical visual source of truth. |
+| `docs/design/DESIGN-SYSTEM-IMPLEMENTATION-AUDIT.md` | Repository audit and implementation evidence ledger. |
+| `docs/design/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` | File-by-file implementation plan and acceptance gates. |
+| `components/ui/status-icon.tsx` | Decorative shared status glyph. |
+| `components/ui/status-badge.tsx` | Shared status badge using lib/status.ts. |
+| `components/ui/alert.tsx` | Shared inline status alert. |
+| `components/ui/toast.tsx` | Presentational toast item with accessible live announcement. |
 
 Do not create ten separate color/typography/spacing/component documents unless a later maintenance need proves that a split is beneficial. One source of truth prevents token drift.
 
@@ -162,15 +166,20 @@ Do not create ten separate color/typography/spacing/component documents unless a
 - `LOCALIZATION-AND-I18N.md`: typography/font ownership and script-coverage verification now cross-reference the canonical design system.
 - `UI-ROUTES-AND-NAVIGATION.md`: visual shell ownership and responsive shell contracts now cross-reference the canonical design system.
 
-### Source files reserved for a later, explicitly authorized implementation phase
+### Source files implemented in the scoped status slice
 
-- `app/globals.css`: one global stylesheet remains the token and Tailwind CSS v4 semantic-theme integration point.
+- `app/globals.css`: light/dark status variables and Tailwind CSS v4 semantic role mappings.
+- `lib/status.ts`: shared domain-to-semantic mapping and tone-class resolution.
+
+### Source files reserved for later implementation
+
+- `app/globals.css`: remaining brand/neutral/typography/spacing/theme tokens may be added in place; do not create a second global stylesheet.
 - `app/layout.tsx`: root font loading, document language/metadata and the single approved theme bootstrap/provider integration.
 - `app/page.tsx`: replace the Create Next App starter only when an actual screen/design scope is approved.
 - `public/` or the approved asset location: only licensed/approved brand and font assets, if a local-asset strategy is selected.
 - Shared UI/provider/component files: create only after the design specification and existing folder-ownership rules have been reconciled.
 
-No source file is changed by this audit. No component, theme provider, font asset, dependency, design token or UI page is created.
+The scoped status slice adds only the four shared presentation primitives listed above. No theme provider, font asset, dependency, product UI page or unrelated component was created.
 
 ---
 

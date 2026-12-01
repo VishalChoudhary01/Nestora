@@ -72,7 +72,7 @@ The paths below identify future owners. Paths marked “create later” do not c
 | `app/page.tsx` | Default starter page | Later page composition for an approved screen | Do not redesign as part of token foundation without a separate screen scope |
 | `app/fonts.ts` | Does not exist | Central definitions for approved font loaders/variables if this clarifies ownership | Create only after font source, license and weights are approved |
 | `providers/theme-provider.tsx` | Does not exist | One client-side preference controller/context for `system`, `light`, `dark` | Create only if the selected bootstrap/provider design requires it |
-| `components/ui/` | Does not exist | Generic primitives: Button, Input, Badge, Card, Dialog, Drawer, Tabs, Toast, Alert, Skeleton, Table and other reusable controls | Create incrementally; no feature/business imports |
+| `components/ui/` | Created for the initial status slice | `StatusBadge`, `StatusAlert`, `StatusToast` and shared decorative status icon; later generic primitives only when their scope is approved | Keep presentation-only; no feature/business imports |
 | `components/layouts/` | Does not exist | Structural workspace, public and tenant shells once route/security topology is ready | Do not build every shell during token foundation |
 | `components/shared/` | Does not exist | Stable cross-feature UI patterns that are not domain-specific | Promote only after reuse and stable contracts are demonstrated |
 | `features/` | Does not exist | Feature-owned pages, forms, query/mutation hooks and view models, following FRONTEND-ARCHITECTURE.md | Not created as part of the initial design-token foundation |
@@ -432,7 +432,7 @@ Create shared primitives incrementally. The first implementation batch should es
 - Dropdown/popover.
 - Dialog.
 - Drawer.
-- Toast and inline Alert.
+- Toast and inline Alert (the presentational status variants are implemented early under the scoped status-system slice).
 
 ### 8.3 Third batch — data-dense primitives
 
@@ -460,6 +460,26 @@ Generic UI components must not:
 - Invent status labels that contradict STATE-MACHINES.md.
 
 A generic Status component renders a supplied semantic variant and label. The owning feature maps authoritative domain status into that presentation model, using BUSINESS-RULES.md and STATE-MACHINES.md. Server authorization remains authoritative.
+
+#### 8.4.1 Implemented status presentation slice
+
+The initial app-local shared UI slice contains:
+
+| File | Export | Contract |
+|---|---|---|
+| `components/ui/status-icon.tsx` | `StatusIcon` | Small inline SVG; decorative and always hidden from assistive technology |
+| `components/ui/status-badge.tsx` | `StatusBadge` | Requires `domain`, `state` and visible `label`; optional size, icon and decorative border |
+| `components/ui/alert.tsx` | `StatusAlert` | Requires variant, title and explanation; optional action content |
+| `components/ui/toast.tsx` | `StatusToast` | Requires variant and title; optional description/action; caller controls its lifetime and placement |
+
+Implementation rules:
+- Use `lib/status.ts` for domain-state-to-semantic mapping; never duplicate the table in a component.
+- Do not import business modules, fetch, mutate domain state, authorize actions or calculate finance.
+- No icon package, animation dependency, client state, provider, portal or timer is introduced in this slice.
+- Danger alert/toast uses `role="alert"` and assertive announcement; other categories use `role="status"` and polite announcement.
+- A visible title/label is always required. Icons are decorative supplements.
+- Toast dismissal and stacking belong to a future owner/provider integration; the item itself does not auto-dismiss.
+- Status accent stripes use the status foreground token so the visible edge remains discernible. The low-contrast dark status border tokens are not used as essential boundaries.
 
 ### 8.5 Component API and behavior
 
@@ -672,6 +692,16 @@ A prerequisite gate that fails must stop the dependent PR, not be hidden inside 
 - [ ] System/light/dark preference is deterministic.
 - [ ] Theme bootstrap does not cause unintended route-wide dynamic rendering.
 - [ ] No first-paint flash or hydration warnings.
+
+### Status components
+- [ ] StatusBadge requires and renders a visible text label for every semantic category.
+- [ ] StatusBadge uses lib/status.ts and unknown values fall back to Neutral.
+- [ ] Optional status borders are decorative and never used as focus/essential boundaries.
+- [ ] StatusAlert and StatusToast expose the correct role, aria-live and atomic announcement behavior.
+- [ ] Danger announcements are assertive; other status announcements are polite.
+- [ ] Icons are hidden from assistive technology and never replace visible text.
+- [ ] Toast item does not own timers, stacking, positioning or dismissal; caller controls its lifecycle.
+- [ ] Payment success feedback is rendered only after an authoritative server result.
 
 ### Typography and assets
 - [ ] AnimateIcons package version/React peers/export paths verified before install.

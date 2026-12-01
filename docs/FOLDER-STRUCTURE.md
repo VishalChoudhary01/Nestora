@@ -36,6 +36,7 @@ The structure should make module ownership obvious to people and AI coding agent
 
 The inspected branch currently has:
 - Root-level app/ containing Next.js App Router entry points: layout.tsx, page.tsx, globals.css and favicon.
+- Root-level components/ui/ containing the shared status presentation primitives.
 - Root-level package.json and package-lock.json using npm.
 - Root-level tsconfig.json, next.config.ts, eslint.config.mjs and public/.
 - docs/ including the design-owned specification group under docs/design/, plus AGENTS.md.

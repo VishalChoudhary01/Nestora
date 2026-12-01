@@ -387,12 +387,19 @@ A generic payment state of unknown always maps to Neutral, never Success. Requir
 
 ### 4.10 Component usage
 
-- **Badges:** use compact padding and a consistent control height. Apply foreground and background utilities; the border is optional and decorative in dark mode. Always show a concise text label. Add a static, decorative icon only when it improves recognition; it must not replace the label.
-- **Inline alerts:** use a semantic heading and explanation, with a matching icon and an action only when an actual next step exists. Keep message content readable and do not use a status fill as the only separation from the parent surface.
-- **Toasts:** use the same semantic tokens and clear message text. A payment-success toast is only emitted after the authoritative server result. Provider acceptance or a browser return is not sufficient.
+- **Badges:** use compact padding and a consistent control height. Apply foreground and background utilities; the border is optional and decorative in dark mode. Always show a concise text label. Add a static, decorative icon only when it improves recognition; it must not replace the label. The first shared implementation is `components/ui/status-badge.tsx` (`StatusBadge`), backed by `lib/status.ts`.
+- **Inline alerts:** use a semantic heading and explanation, with a matching icon and an action only when an actual next step exists. Keep message content readable and do not use a status fill as the only separation from the parent surface. The presentational implementation is `components/ui/alert.tsx` (`StatusAlert`); Danger is assertive, other variants are polite.
+- **Toasts:** use the same semantic tokens and clear message text. A payment-success toast is only emitted after the authoritative server result. Provider acceptance or a browser return is not sufficient. `components/ui/toast.tsx` (`StatusToast`) provides the live-announcement item only; the caller owns its lifetime, stacking, positioning and dismissal. It does not introduce a timer, provider, portal or business logic.
 - **Tables:** use the same shared semantic mapping for every row and screen. Keep badges compact, preserve readable numbers, and retain a text label. Do not color an entire row solely to communicate status.
 - **Forms:** validation failures use Danger with a written explanation; cautions use Warning; successful validation uses Success only after the relevant validation has completed. Do not use a colored border without associated text.
 - **Charts and dashboards:** use status tokens only when a series represents that exact state. Include a legend, textual value/label and accessible summary. Keep unrelated numeric series on the documented chart palette rather than assigning semantic status colors by decoration.
+
+**Shared status primitive contracts**
+- `StatusBadge` requires a domain, state and visible label. Optional icon and border are presentation-only.
+- `StatusAlert` requires a semantic variant, heading and explanation. Optional action content is supplied by the owning feature.
+- `StatusToast` requires a semantic variant and title; description/action are optional. It is a presentational item, not a toast manager. Its caller controls when it is mounted/unmounted.
+- All three primitives remain framework-neutral React components under `components/ui/`, defaulting to Server Component-compatible rendering. No `use client` boundary is added until a component actually needs browser state or event handlers.
+- The shared inline SVG in `components/ui/status-icon.tsx` is decorative (`aria-hidden`); visible text remains mandatory.
 
 ### 4.11 Accessibility and future status governance
 
