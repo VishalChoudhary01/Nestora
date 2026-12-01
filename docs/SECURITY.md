@@ -858,7 +858,7 @@ No permanent blanket exception. An exception must identify affected endpoints/da
 2. Session idle/absolute TTL, rotation and step-up thresholds.
 3. Argon2id parameters selected through production-like benchmark.
 4. Exact CSRF token and Origin/Referer validation design.
-5. CSP nonce/hash strategy and required third-party sources.
+5. CSP nonce/hash strategy and required third-party sources, including authorization of the first-party pre-hydration theme bootstrap without broad unsafe directives or unreviewed request-time rendering.
 6. Whether PostgreSQL RLS will be enabled as defense-in-depth and its pooled-connection context design.
 7. File malware scanning provider, isolation and scan-failure policy.
 8. Encryption/KMS provider, key ownership, versioning and recovery.
@@ -868,6 +868,8 @@ No permanent blanket exception. An exception must identify affected endpoints/da
 12. Legal/privacy review of applicable India and future jurisdiction obligations.
 13. Incident severity thresholds, on-call rota and notification decision authority.
 14. Security test tooling and CI blocking thresholds.
+
+The theme bootstrap described by ADR-023 is executable first-party code. Security review must authorize its exact delivery mechanism together with the Next.js runtime/streaming scripts. A nonce/hash or same-origin allow-list choice must be tested in report-only mode. Do not add a request-wide nonce or relax script-src solely to avoid a theme flash.
 
 Record accepted technical decisions in ADR.md. Do not invent statutory retention or breach notification periods; obtain qualified review.
 

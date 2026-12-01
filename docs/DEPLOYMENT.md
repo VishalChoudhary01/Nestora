@@ -587,11 +587,13 @@ Before public launch:
 - configure canonical host and safe redirects;
 - configure cookie domain/path/Secure/SameSite attributes for actual hostnames;
 - configure CSRF allowed origins and credentialed CORS allow-list;
-- configure CSP/security headers and test required Next.js/provider sources;
+- configure CSP/security headers and test required Next.js/provider sources, including the ADR-023 pre-hydration theme bootstrap;
 - enable HSTS only after HTTPS and subdomain readiness are verified;
 - ensure Preview domains are protected and not indexed/shared inadvertently;
 - configure robots/SEO policy separately for public marketplace vs authenticated/private screens;
 - prevent sensitive values from appearing in URLs, browser history and Referer headers.
+
+For the theme bootstrap, verify both CSP report-only and enforced behavior, no first-paint flash, same-origin execution, and unchanged cacheable HTML across preference-cookie values. Do not add unsafe-inline, unsafe-eval or a route-wide request nonce solely for this visual preference.
 
 Do not use wildcard CORS with credentials. Do not assume a Vercel preview URL is a production domain. Do not expose storage bucket endpoints or internal services through DNS.
 

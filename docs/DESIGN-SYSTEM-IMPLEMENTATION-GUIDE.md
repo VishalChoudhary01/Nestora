@@ -268,33 +268,51 @@ DESIGN-SYSTEM.md records the light border values and a measured dark-theme propo
 - Logout does not clear the preference.
 - Cross-device account synchronization is out of scope.
 
-### 6.2 Root attribute behavior
+### 6.2 Root attribute and pre-hydration behavior
 
-- Explicit `light`: root `data-theme="light"`.
-- Explicit `dark`: root `data-theme="dark"`.
-- `system`: no explicit theme override; CSS media preference selects the theme before client hydration.
-- There must be one effective theme owner. No duplicate React contexts, unrelated local-storage value or competing provider.
-- The client preference control updates the same cookie and theme-attribute contract.
-- System preference changes while the page remains open must be reflected when `system` is selected; an explicit user override must remain stable.
+Use the proposed theme bootstrap decision in DESIGN-SYSTEM.md and ADR-023.
 
-### 6.3 Next.js Cache Components and rendering gate
+- Explicit `light`: the early bootstrap sets root `data-theme="light"`.
+- Explicit `dark`: the early bootstrap sets root `data-theme="dark"`.
+- `system`, missing or invalid cookie: the bootstrap removes the explicit theme attribute; CSS `prefers-color-scheme` decides the palette.
+- The single bootstrap runs from the root layout through `next/script` with `strategy="beforeInteractive"`. Its exact delivery must be verified against installed Next.js 16.4.6 behavior.
+- The bootstrap reads only the exact `nestora_theme` preference, validates the allowed values and performs no request, persistence write or other side effect.
+- A single client theme controller owns user changes. It updates the cookie and root attribute together; the system media preference is followed only while the selected value is `system`.
+- No localStorage mirror, second provider, theme-specific server cache key or request-header propagation is introduced.
+- Keep the theme selector's server markup deterministic. Read the selected value for the interactive control after hydration. If needed, use `suppressHydrationWarning` only on the root html element for the expected root theme-attribute mutation.
 
-The repository's `next.config.ts` currently enables `cacheComponents: true`. Next.js documents `cookies()` as a Dynamic API; reading it in a root layout can affect rendering/caching scope.
+### 6.3 Cache Components and rendering decision
 
-Before implementing:
-1. Read the installed Next.js 16.4.6 documentation from the local package.
-2. Confirm current Cache Components behavior and supported request-data boundaries.
-3. Compare server cookie reading, a narrowly scoped request-aware theme boundary, and a CSP-compatible before-paint bootstrap.
-4. Determine whether the chosen approach causes unnecessary request-time rendering of otherwise cacheable public pages.
-5. Confirm whether an inline/pre-hydration script requires a nonce/hash under the application's Content Security Policy.
-6. Verify that server HTML and hydrated client state agree.
-7. Record the final mechanism in `DESIGN-SYSTEM.md` and, if architectural trade-offs are material, `ADR.md`.
+The repository's `next.config.ts` enables `cacheComponents: true`. Next.js defines `cookies()` and `headers()` as request-time Dynamic APIs. With Cache Components, request-time components must be isolated behind Suspense for a static shell; a `use cache` scope cannot directly read those APIs.
 
-Do not set `force-dynamic` on the whole application simply to make a theme toggle work. Do not disable Cache Components or PPR as a shortcut. If a safe no-flash strategy cannot be achieved without a material rendering trade-off, stop and document the decision.
+For this browser-only visual preference:
+1. Do not call `cookies()` or `headers()` from the root layout or public page tree.
+2. Do not use a request-time Server Component/Suspense boundary only to set the root html theme. A child boundary cannot set the root attribute before paint without a fallback/late theme change.
+3. Do not mark the whole route `force-dynamic`, disable Cache Components/PPR, or add middleware/proxy request variation just for the preference.
+4. Keep server HTML and its cache output identical across theme cookie values; apply appearance in the browser.
+5. For genuinely request-specific server features unrelated to theme, keep their request APIs isolated and do not move them into a cached scope.
 
-### 6.4 Theme verification
+### 6.4 Content Security Policy gate
+
+The bootstrap is executable first-party code. SECURITY.md owns the CSP strategy and approval. The final policy must authorize the exact bootstrap and normal Next.js runtime scripts without `unsafe-inline`/`unsafe-eval` shortcuts.
+
+- Do not introduce request-specific CSP nonces across all routes solely to authorize the theme bootstrap; nonce-based CSP may make otherwise cacheable HTML request-specific.
+- Verify the selected static hash, same-origin asset or approved nonce strategy with CSP in report-only mode, then enforce it only after Next.js hydration/streaming scripts and the theme bootstrap are confirmed to work.
+- If CSP blocks the early bootstrap, do not move it to `afterInteractive` and claim a no-flash experience. Revisit the CSP/boot design before implementation.
+
+### 6.5 Required references and implementation gate
+
+Read the installed Next.js 16.4.6 documentation under `node_modules/next/dist/docs/`, following AGENTS.md. Also consult the official Cache Components, cookies, use-cache, Script and CSP references listed in DESIGN-SYSTEM.md. Current public docs explain the principles, but installed-version behavior is authoritative.
+
+Do not set `force-dynamic` on the whole application simply to make a theme toggle work. Do not disable Cache Components or PPR as a shortcut. Stop if the bootstrap cannot be proven to run before the first theme-dependent paint under the approved CSP.
+
+### 6.6 Theme verification
 
 Verify:
+- Cold production first paint with explicit `light` while OS is dark and explicit `dark` while OS is light; no wrong-theme frame before paint.
+- Confirm bootstrap executes before React hydration and before first theme-dependent paint on cold/warm cache and throttled network.
+- Confirm the same cacheable server HTML is served regardless of the preference cookie; no theme-driven route-wide Dynamic API.
+- Confirm CSP report-only and enforced policy authorize the bootstrap and all required Next.js runtime/streaming scripts without adding `unsafe-inline` or `unsafe-eval`.
 - First paint with `system` + OS light.
 - First paint with `system` + OS dark.
 - Explicit light while OS is dark.
@@ -304,7 +322,8 @@ Verify:
 - Reload and new-tab persistence.
 - Cookie absence, malformed value and unsupported-value fallback.
 - Logout/account switch does not leak private state or clear the browser theme.
-- No hydration warnings, flash, stale cached theme or route-wide rendering regression.
+- No hydration warnings beyond the narrowly documented root attribute mutation, no flash, stale cached theme or route-wide rendering regression.
+- Bootstrap missing/blocked/invalid-cookie behavior falls back to the OS system theme while content remains usable.
 
 ---
 

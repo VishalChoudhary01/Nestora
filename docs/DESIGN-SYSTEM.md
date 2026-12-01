@@ -690,7 +690,8 @@ The repository audit found no existing theme provider, explicit theme selector o
 - Three preference values: `system`, `light`, `dark`; default preference is `system`.
 - Store the browser preference in one same-origin cookie named `nestora_theme`, with values limited to those three values. The cookie is a non-sensitive UI preference, not authentication state.
 - For explicit `light` or `dark`, the root HTML element uses the matching `data-theme` attribute. For `system`, leave an explicit theme override unset so CSS can resolve `prefers-color-scheme` before client hydration.
-- The preference value is known to the root theme controller at startup. The exact pre-paint bootstrap mechanism (server cookie read versus a narrowly scoped, CSP-compatible early bootstrap) must be validated against the repository's Next.js `cacheComponents: true` setup before implementation; do not blindly read the cookie in the root layout.
+- The root layout's server-rendered HTML remains independent of the preference cookie. Do not call `cookies()` or `headers()` in the root layout solely to choose the visual theme.
+- Apply explicit light/dark preference through the proposed static-shell-safe pre-hydration bootstrap below. The bootstrap decision and its CSP/rendering constraints are recorded in ADR-023 and the implementation guide.
 - The root theme controller updates the attribute immediately when the user changes the preference and persists the preference cookie. Do not store a second divergent theme value in local component state.
 - Use a one-year persistence period, `Path=/`, `SameSite=Lax` and `Secure` in production. The cookie is not HttpOnly because the user-facing theme control must update it; it must contain no sensitive data.
 - Logout does not clear the visual preference. It is browser-level presentation preference, not private account data.
@@ -698,7 +699,40 @@ The repository audit found no existing theme provider, explicit theme selector o
 
 This is a documented design decision, not a claim that the cookie or controller exists. If implementation later selects a third-party theme provider, it must replace the single root controller rather than operate alongside it and must be reconciled through an ADR.
 
-### 10.4 Theme implementation requirements
+### Proposed theme bootstrap decision — static-shell-safe preference application
+
+The browser preference remains the single persisted source of truth. Apply it with one small first-party bootstrap before React hydration rather than reading it in a root Server Component.
+
+**Selected direction**
+1. Keep the root layout's HTML output independent of the theme cookie. Do not call Next.js `cookies()`, `headers()` or another request-time API in the root layout solely to determine visual theme.
+2. Keep the non-sensitive `nestora_theme` cookie readable by same-origin JavaScript. Valid values remain `system`, `light` and `dark`; absence, malformed values and unsupported values resolve to `system`.
+3. Load one small same-origin theme bootstrap through the App Router root layout using `next/script` with `strategy="beforeInteractive"`. The bootstrap reads only `nestora_theme`, validates the exact allow-list and sets or removes `data-theme` on `document.documentElement` before hydration. It does not inspect auth/session cookies, make a network request, fetch user data, write to localStorage or change any server/cache key.
+4. Explicit light/dark sets `data-theme` to that value. System removes the attribute so CSS `prefers-color-scheme` controls the initial palette. CSS must define a safe system-mode baseline and matching `color-scheme` behavior.
+5. A single client theme controller owns preference changes after hydration. It writes the same cookie and updates the root attribute immediately. It listens to OS preference changes only while system is selected. Do not add a second persistence store.
+6. Keep server-rendered theme-selector markup hydration-stable. Read the saved preference for interactive selector state after hydration; do not render request-specific selection text from a cookie read during server rendering. If the pre-hydration attribute mutation triggers an expected root-attribute hydration warning, narrowly suppress it on the root html element only; never suppress warnings on the application subtree.
+7. The bootstrap must be proven to execute before the first theme-dependent paint in the installed Next.js 16.4.6 production build. `beforeInteractive` guarantees execution before Next.js code and hydration; it is not accepted as proof of no first-paint flash without browser verification.
+
+**Cache and rendering boundary**
+- Do not read `nestora_theme` through `cookies()` in the root layout or public page tree.
+- Keep public HTML/cache output independent of the preference cookie. A user's browser applies the appearance locally after receiving the same cacheable document.
+- Do not wrap the entire application in a request-time theme component/Suspense boundary merely to set the root attribute. A small boundary inside body cannot set the root attribute before paint without a fallback/late theme change.
+- Do not mark routes or the whole application `force-dynamic`, disable Cache Components/PPR, add middleware/proxy request variation or pass theme preference through a cache key solely for visual theme.
+- Do not read cookies/headers from a `use cache` scope. Runtime APIs must be read outside cached scopes and passed as explicit inputs where a genuinely request-specific server feature requires them.
+
+**CSP boundary**
+- The bootstrap is executable first-party application code and must be included in the approved `script-src` policy.
+- Prefer authorizing only the exact same-origin bootstrap asset/script through the Security-owned CSP strategy. Do not add `unsafe-inline` or `unsafe-eval` for convenience.
+- The application's CSP nonce/hash strategy is still a Security decision. A request-specific nonce can require request-time rendering; do not add a global per-request nonce only to support theme initialization. Security must approve how the bootstrap and normal Next.js runtime scripts are authorized together, including report-only results, before enforcement.
+- If the final CSP blocks the bootstrap, do not silently move it to `afterInteractive` and claim flash-free behavior. Revisit the CSP/boot strategy while preserving the static-shell requirement.
+
+**Failure behavior**
+- If the cookie is absent/invalid or the script is unavailable/blocked, render the OS system theme. The application remains usable; explicit saved preference may not apply until the bootstrap is available.
+- Never expose a blank screen, flash a hard-coded light theme or delay content while waiting for theme code.
+- The preference is presentation state only and never participates in authentication, authorization, financial logic or tenant isolation.
+
+**Status:** Proposed implementation decision for architecture review. The exact script delivery and CSP authorization require implementation verification; no source code or CSP policy is approved by this proposal.
+
+### 10.5 Theme implementation requirements
 
 1. Preserve the single root theme owner.
 2. Prevent an initial incorrect-theme flash.
@@ -1651,7 +1685,7 @@ These are intentionally visible rather than silently guessed.
 | DS-007 | Chart-library choice and data-accessible fallbacks | Design tokens specified; library not selected here | Analytics UI implementation |
 | DS-008 | Brand logo/mark and favicon assets | Not supplied in repository audit | Brand asset implementation |
 | DS-009 | Dark semantic status contrast evidence | Static proposed text/background and border/surface ratios documented; rendered checks across component states remain open | Dark status component implementation and accessibility review |
-| DS-010 | Root theme bootstrap versus Next.js Cache Components | Preference cookie is selected; root cookie-reading/early-bootstrap mechanism is not approved until dynamic-rendering, cache and CSP impact are verified | Theme bootstrap implementation |
+| DS-010 | Root theme bootstrap versus Next.js Cache Components and CSP | Proposed one same-origin beforeInteractive bootstrap; root server rendering must not read the theme cookie. Verify first-paint timing on Next.js 16.4.6 and obtain Security approval for script-src authorization without broadening policy or forcing request-time rendering | Theme bootstrap implementation and CSP release review |
 | DS-011 | Semantic status border tokens and Tailwind class composition | Separate light and proposed dark border variables plus distinct Tailwind foreground/background/border utility names are documented; pending owner approval and generated-utility verification | Status component implementation |
 
 A gate may be closed only by recording a decision and evidence in the relevant owning document. A planned package or design value is not installed or implemented merely because it appears in this table.
