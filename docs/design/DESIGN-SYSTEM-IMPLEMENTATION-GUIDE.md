@@ -4,7 +4,7 @@
 **Version:** 1.2  
 **Applies to:** Existing root-level Next.js App Router application  
 **Canonical visual authority:** `DESIGN-SYSTEM.md`  
-**Technical architecture authority:** `FRONTEND-ARCHITECTURE.md` and `FOLDER-STRUCTURE.md`  
+**Technical architecture authority:** `../FRONTEND-ARCHITECTURE.md` and `../FOLDER-STRUCTURE.md`  
 **Accessibility authority:** `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md`  
 **Implementation authorization:** Not granted by this document
 
@@ -19,12 +19,12 @@
 Use this guide with:
 - `DESIGN-SYSTEM.md` — exact visual tokens and visual rules.
 - `DESIGN-SYSTEM-IMPLEMENTATION-AUDIT.md` — observed repository baseline and gaps.
-- `FRONTEND-ARCHITECTURE.md` — Server/Client Component and feature ownership.
-- `FOLDER-STRUCTURE.md` — current root-level structure and staged target structure.
+- `../FRONTEND-ARCHITECTURE.md` — Server/Client Component and feature ownership.
+- `../FOLDER-STRUCTURE.md` — current root-level structure and staged target structure.
 - `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` — WCAG, interaction, keyboard, screen reader and verification requirements.
-- `LOCALIZATION-AND-I18N.md` — script support and locale formatting.
-- `UI-ROUTES-AND-NAVIGATION.md` — route and shell ownership.
-- `IMPLEMENTATION-ROADMAP.md` — milestone sequencing and evidence.
+- `../LOCALIZATION-AND-I18N.md` — script support and locale formatting.
+- `../UI-ROUTES-AND-NAVIGATION.md` — route and shell ownership.
+- `../IMPLEMENTATION-ROADMAP.md` — milestone sequencing and evidence.
 
 No document in this group authorizes implementation while the user has explicitly kept the project in documentation-only mode.
 
@@ -57,7 +57,7 @@ The repository audit observed:
 
 ### 2.2 Current path versus future path
 
-The implementation path below assumes the repository remains as audited. If a separately approved workspace migration later moves the app, update this guide and `FOLDER-STRUCTURE.md` first. Do not pre-create the target monorepo layout to implement design tokens.
+The implementation path below assumes the repository remains as audited. If a separately approved workspace migration later moves the app, update this guide and `../FOLDER-STRUCTURE.md` first. Do not pre-create the target monorepo layout to implement design tokens.
 
 ---
 
@@ -294,7 +294,7 @@ For this browser-only visual preference:
 
 ### 6.4 Content Security Policy gate
 
-The bootstrap is executable first-party code. SECURITY.md owns the CSP strategy and approval. The final policy must authorize the exact bootstrap and normal Next.js runtime scripts without `unsafe-inline`/`unsafe-eval` shortcuts.
+The bootstrap is executable first-party code. `../SECURITY.md` owns the CSP strategy and approval. The final policy must authorize the exact bootstrap and normal Next.js runtime scripts without `unsafe-inline`/`unsafe-eval` shortcuts.
 
 - Do not introduce request-specific CSP nonces across all routes solely to authorize the theme bootstrap; nonce-based CSP may make otherwise cacheable HTML request-specific.
 - Verify the selected static hash, same-origin asset or approved nonce strategy with CSP in report-only mode, then enforce it only after Next.js hydration/streaming scripts and the theme bootstrap are confirmed to work.
@@ -380,7 +380,7 @@ Read the installed Next.js 16.4.6 font guide before implementation, following AG
 - Check network failure/fallback and unavailable font behavior without hiding text.
 - Confirm notices and asset checksums are included in release evidence.
 
-### 7.3 Future ownership
+### 7.5 Optional local font ownership
 
 If separate font declarations are justified:
 - Define the font loader once in `app/fonts.ts`.
@@ -389,7 +389,7 @@ If separate font declarations are justified:
 - Do not load competing font loaders inside individual pages.
 - Keep Devanagari fallback in the system stack and test mixed-script text.
 
-### 7.5 Brand assets
+### 7.6 Brand assets
 
 No Nestora logo/mark or final favicon was observed in the repository audit. Do not use a generic house emoji, generated placeholder or text treatment as an approved logo. Add assets only after a separate brand asset is supplied/approved and usage rights are known.
 

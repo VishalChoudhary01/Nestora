@@ -587,7 +587,7 @@ Before public launch:
 - configure canonical host and safe redirects;
 - configure cookie domain/path/Secure/SameSite attributes for actual hostnames;
 - configure CSRF allowed origins and credentialed CORS allow-list;
-- configure CSP/security headers and test required Next.js/provider sources, including the ADR-023 pre-hydration theme bootstrap;
+- configure CSP/security headers and test required Next.js/provider sources, including the design/ADR-023-THEME-BOOTSTRAP.md pre-hydration theme bootstrap;
 - enable HSTS only after HTTPS and subdomain readiness are verified;
 - ensure Preview domains are protected and not indexed/shared inadvertently;
 - configure robots/SEO policy separately for public marketplace vs authenticated/private screens;

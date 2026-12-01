@@ -9,7 +9,7 @@
 **Backend:** Existing modular monolith, PostgreSQL/Prisma, shared application use cases and provider adapters  
 **Delivery:** Development builds, signed store builds, controlled beta and staged production rollout
 
-**Accessibility source of truth:** `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` owns cross-client accessibility principles, WCAG2ICT guidance, native VoiceOver/TalkBack requirements, Dynamic Type, focus/announcement behavior, document accessibility and test/release evidence. This document owns native implementation and platform/device specifics; legal applicability of IS 17802 and RPwD Rules is decided in `LEGAL-AND-COMPLIANCE-CHECKLIST.md`.
+**Accessibility source of truth:** `design/ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` owns cross-client accessibility principles, WCAG2ICT guidance, native VoiceOver/TalkBack requirements, Dynamic Type, focus/announcement behavior, document accessibility and test/release evidence. This document owns native implementation and platform/device specifics; legal applicability of IS 17802 and RPwD Rules is decided in `LEGAL-AND-COMPLIANCE-CHECKLIST.md`.
 
 **Source-of-truth ownership**
 - PRD.md and IMPLEMENTATION-ROADMAP.md own product scope and M11 sequencing.

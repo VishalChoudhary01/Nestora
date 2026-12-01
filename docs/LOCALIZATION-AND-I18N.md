@@ -14,7 +14,7 @@
 - DATABASE-SCHEMA.md and DATABASE-CONSTRAINTS.md own persisted preferences and data integrity.
 - API-CONTRACTS.md owns machine-readable wire formats, date/money serialization, error codes and compatibility.
 - FRONTEND-ARCHITECTURE.md owns web rendering and route behavior.
-- DESIGN-SYSTEM.md owns visual typography tokens, font-family priority, type scale and component text geometry; this document owns locale/script selection, glyph coverage requirements, language expansion and localized text verification.
+- design/DESIGN-SYSTEM.md owns visual typography tokens, font-family priority, type scale and component text geometry; this document owns locale/script selection, glyph coverage requirements, language expansion and localized text verification.
 - MOBILE-APP-ARCHITECTURE.md owns native app locale detection, platform settings and native UI behavior.
 - NOTIFICATIONS.md owns notification delivery and preference semantics.
 - FILE-STORAGE.md owns stored/generated file lifecycle and secure document transfer.
@@ -459,7 +459,7 @@ SEO behavior is owned jointly with SEARCH-AND-MARKETPLACE.md. Translation alone 
 
 ### 19.1 Typography ownership and script verification
 
-DESIGN-SYSTEM.md is the sole visual source for the Manrope primary family, Noto Sans Devanagari fallback, approved weights, typography scale and text-color tokens. Both selected families are listed as SIL OFL 1.1 variable fonts in the official Google Fonts catalogue; Manrope provides a 200–800 weight axis and Noto Sans Devanagari provides a 100–900 weight axis plus an optional width axis. This document must not introduce alternate brand fonts or duplicate those token values.
+design/DESIGN-SYSTEM.md is the sole visual source for the Manrope primary family, Noto Sans Devanagari fallback, approved weights, typography scale and text-color tokens. Both selected families are listed as SIL OFL 1.1 variable fonts in the official Google Fonts catalogue; Manrope provides a 200–800 weight axis and Noto Sans Devanagari provides a 100–900 weight axis plus an optional width axis. This document must not introduce alternate brand fonts or duplicate those token values.
 
 Font fallback is per glyph, not a replacement for locale selection. Localized content still requires correct language metadata. The typography owner must test Devanagari shaping and mixed-script fallback on actual supported browser/device combinations; a font's catalogue language metadata is not evidence that a translation catalogue is ready.
 

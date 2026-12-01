@@ -869,7 +869,7 @@ No permanent blanket exception. An exception must identify affected endpoints/da
 13. Incident severity thresholds, on-call rota and notification decision authority.
 14. Security test tooling and CI blocking thresholds.
 
-The theme bootstrap described by ADR-023 is executable first-party code. Security review must authorize its exact delivery mechanism together with the Next.js runtime/streaming scripts. A nonce/hash or same-origin allow-list choice must be tested in report-only mode. Do not add a request-wide nonce or relax script-src solely to avoid a theme flash.
+The theme bootstrap described by design/ADR-023-THEME-BOOTSTRAP.md is executable first-party code. Security review must authorize its exact delivery mechanism together with the Next.js runtime/streaming scripts. A nonce/hash or same-origin allow-list choice must be tested in report-only mode. Do not add a request-wide nonce or relax script-src solely to avoid a theme flash.
 
 Record accepted technical decisions in ADR.md. Do not invent statutory retention or breach notification periods; obtain qualified review.
 

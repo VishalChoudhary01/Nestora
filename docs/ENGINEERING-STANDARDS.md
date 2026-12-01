@@ -223,7 +223,7 @@ The target form stack is React Hook Form plus Zod where those packages have been
 
 ### 5.6 Accessibility and inclusive implementation
 
-Follow `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` for the target standard, semantic component contract, keyboard/focus, screen-reader behavior, contrast, zoom/reflow, reduced motion, form errors, charts/maps and native accessibility. Do not add ARIA where native semantics suffice, remove focus indicators without an equivalent, rely on color alone, or use hover-only information. Every shared interactive primitive must document accessible name/role/state, keyboard model, focus entry/exit, error/status announcements and tests. WCAG 2.2 AA is the proposed web engineering baseline, not proof of legal compliance or IS 17802 conformity.
+Follow `design/ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` for the target standard, semantic component contract, keyboard/focus, screen-reader behavior, contrast, zoom/reflow, reduced motion, form errors, charts/maps and native accessibility. Do not add ARIA where native semantics suffice, remove focus indicators without an equivalent, rely on color alone, or use hover-only information. Every shared interactive primitive must document accessible name/role/state, keyboard model, focus entry/exit, error/status announcements and tests. WCAG 2.2 AA is the proposed web engineering baseline, not proof of legal compliance or IS 17802 conformity.
 
 ### 5.6 Styling and UI consistency
 

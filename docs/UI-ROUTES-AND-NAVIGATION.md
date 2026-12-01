@@ -6,7 +6,7 @@
 **Primary API:** `/api/v1`
 **Identity model:** One authenticated user may have organization memberships, tenant relationships, applicant relationships, and/or platform grants; these contexts are not interchangeable.
 **Authorization:** Server-enforced RBAC + resource/relationship scope; navigation visibility is a presentation aid only.
-**Related documents:** `PRD.md`, `DESIGN-SYSTEM.md` (visual shell and responsive pattern authority), `FRONTEND-ARCHITECTURE.md`, `FRONTEND-STATE-MANAGEMENT.md`, `FOLDER-STRUCTURE.md`, `API-CONTRACTS.md`, `API-ROUTES.md`, `AUTHENTICATION.md`, `AUTHORIZATION.md`, `ROLE-PERMISSIONS-MATRIX.md`, `BUSINESS-RULES.md`, `STATE-MACHINES.md`
+**Related documents:** `PRD.md`, `design/DESIGN-SYSTEM.md` (visual shell and responsive pattern authority), `FRONTEND-ARCHITECTURE.md`, `FRONTEND-STATE-MANAGEMENT.md`, `FOLDER-STRUCTURE.md`, `API-CONTRACTS.md`, `API-ROUTES.md`, `AUTHENTICATION.md`, `AUTHORIZATION.md`, `ROLE-PERMISSIONS-MATRIX.md`, `BUSINESS-RULES.md`, `STATE-MACHINES.md`
 
 ---
 
@@ -23,7 +23,7 @@ This document is the canonical information architecture and URL map for Nestora'
 
 It is a screen/URL contract for product, design, engineering, QA, and AI coding agents. It is not an API specification and does not claim that these screens or routes are already implemented.
 
-**Visual boundary:** this document owns route hierarchy, capability-driven navigation content, direct-link behavior and screen ownership. DESIGN-SYSTEM.md owns visual treatment, shell geometry, typography, spacing, surface tokens, responsive shell patterns and component appearance. The route map must not define a second sidebar/header size system or duplicate brand tokens. The four shell contracts in DESIGN-SYSTEM.md §24.5 are the visual counterpart to the route/navigation structures specified here.
+**Visual boundary:** this document owns route hierarchy, capability-driven navigation content, direct-link behavior and screen ownership. design/DESIGN-SYSTEM.md owns visual treatment, shell geometry, typography, spacing, surface tokens, responsive shell patterns and component appearance. The route map must not define a second sidebar/header size system or duplicate brand tokens. The four shell contracts in design/DESIGN-SYSTEM.md §24.5 are the visual counterpart to the route/navigation structures specified here.
 
 ## 2. Navigation principles
 

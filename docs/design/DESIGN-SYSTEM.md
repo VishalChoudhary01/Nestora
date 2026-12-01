@@ -7,7 +7,7 @@
 **Web baseline:** Next.js App Router · TypeScript strict target · Tailwind CSS v4  
 **Primary font:** Manrope  
 **Accessibility target:** WCAG 2.2 Level AA engineering baseline  
-**Related source of truth:** PRD.md, FRONTEND-ARCHITECTURE.md, FRONTEND-STATE-MANAGEMENT.md, UI-ROUTES-AND-NAVIGATION.md, LOCALIZATION-AND-I18N.md, ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md, FOLDER-STRUCTURE.md, IMPLEMENTATION-ROADMAP.md
+**Related source of truth:** [PRD](../PRD.md), [Frontend architecture](../FRONTEND-ARCHITECTURE.md), [Frontend state](../FRONTEND-STATE-MANAGEMENT.md), [UI routes](../UI-ROUTES-AND-NAVIGATION.md), [Localization](../LOCALIZATION-AND-I18N.md), [Accessibility](ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md), [Folder structure](../FOLDER-STRUCTURE.md), [Implementation roadmap](../IMPLEMENTATION-ROADMAP.md), [Theme bootstrap ADR-023](ADR-023-THEME-BOOTSTRAP.md)
 
 > This document is the canonical owner of Nestora's visual identity, design tokens, component appearance, interaction states and presentation rules. It is a specification, not evidence that the design has been implemented. It does not replace product/business rules, authorization, API contracts, data models or frontend architecture. Implementation remains gated until the documentation-only phase is explicitly closed.
 
@@ -298,7 +298,7 @@ The proposed dark danger foreground uses a red-coral tone rather than a pink bra
 | Border subtle | `#D7DDE3` | `#334355` |
 | Border strong | `#727D88` | `#718094` |
 
-Semantic status tokens are intentionally not listed in this table because their dark equivalents remain unresolved.
+Semantic status tokens are owned by Sections 4.5–4.6. Light values and border tokens are defined; dark values are a measured proposal pending design/accessibility approval and rendered verification. Do not copy proposed dark values into production before the DS-001/DS-009/DS-011 gates are accepted.
 
 ---
 
@@ -435,14 +435,6 @@ The license files and upstream catalogue metadata are not copied into the applic
 
 Record the exact upstream revision/asset checksum when font files are acquired. Do not treat a moving main branch URL as a reproducible asset pin.
 
-### 6.4 Root typography
-
-~~~~css
-font-family: var(--ds-font-sans);
-font-weight: 400;
-font-synthesis: none;
-~~~~
-
 ### 6.3 Font loading and runtime delivery
 
 **Preferred web delivery:** use the installed Next.js next/font/google loader for Manrope and Noto Sans Devanagari, after verifying the exact font exports and options against the installed Next.js 16.4.6 documentation.
@@ -461,6 +453,14 @@ Future loader configuration must:
 **Offline/reproducible-build fallback:** if CI/build policy does not permit a build-time font fetch, use next/font/local with original or properly licensed font files acquired from a pinned upstream revision. Store the exact source revision, file checksum, license and any required copyright notice with the asset inventory. Do not use both delivery methods for the same family.
 
 Do not add a second font loader or a new runtime font service. Read the installed Next.js font documentation required by AGENTS.md before implementing; the design specification does not override version-specific loader behavior.
+
+### 6.4 Root typography
+
+~~~~css
+font-family: var(--ds-font-sans);
+font-weight: 400;
+font-synthesis: none;
+~~~~
 
 ### 6.5 Approved weights
 
@@ -699,7 +699,7 @@ The repository audit found no existing theme provider, explicit theme selector o
 
 This is a documented design decision, not a claim that the cookie or controller exists. If implementation later selects a third-party theme provider, it must replace the single root controller rather than operate alongside it and must be reconciled through an ADR.
 
-### Proposed theme bootstrap decision — static-shell-safe preference application
+### 10.4 Proposed theme bootstrap decision — static-shell-safe preference application
 
 The browser preference remains the single persisted source of truth. Apply it with one small first-party bootstrap before React hydration rather than reading it in a root Server Component.
 
@@ -1730,7 +1730,7 @@ These are intentionally visible rather than silently guessed.
 | DS-001 | Dark semantic status foreground/background/border tokens | Proposed five-state foreground/background/border set with measured static contrast; pending design and accessibility owner approval | Theme token implementation |
 | DS-002 | Manrope and Noto Sans Devanagari delivery and asset compliance | Official Google Fonts metadata confirms OFL 1.1, variable weight axes and required subsets; preferred next/font/google build-time self-host path documented. Exact loader exports, preload behavior, license-notice inclusion and runtime glyph/fallback checks remain pending | Font integration and release verification |
 | DS-003 | AnimateIcons React package and icon collection policy | `@animateicons/react@0.13.0` reviewed; Lucide-style collection is the default and Huge is selective. MIT package with Lucide/Feather/Hugeicons third-party notices; per-icon ESM imports required for Next App Router. Package remains uninstalled; exact peer/build/license verification is an implementation gate | Component implementation and release inventory |
-| DS-004 | Motion package exact version and installed dependency | CSS for simple motion; Motion for React for orchestration; package absent | Animated component implementation |
+| DS-004 | App-level Motion for React package and runtime strategy | AnimateIcons bundles its own icon-motion runtime; no separate Motion package is required for icons. App-level orchestration may use Motion for React only if a concrete layout/gesture/exit need justifies it; package version, duplicate-runtime/bundle impact and React/Next compatibility remain unverified | Animated layout/interaction implementation |
 | DS-005 | Theme preference persistence | Single `nestora_theme` browser cookie selected; account-level sync excluded | Theme controller implementation |
 | DS-006 | Contrast validation of all interactive, disabled, focus and gradient combinations | Static subset measured; rendered checks pending | Accessibility release review |
 | DS-007 | Chart-library choice and data-accessible fallbacks | Design tokens specified; library not selected here | Analytics UI implementation |

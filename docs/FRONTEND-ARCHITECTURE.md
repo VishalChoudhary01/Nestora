@@ -9,7 +9,7 @@
 **Server state:** TanStack Query where client-side caching and interaction are needed
 **Forms:** React Hook Form + Zod
 **Client state:** React state/context by default; Redux Toolkit only for justified cross-feature client state
-**Related documents:** PRD.md, ADR.md, ARCHITECTURE.md, FOLDER-STRUCTURE.md, UI-ROUTES-AND-NAVIGATION.md, FRONTEND-STATE-MANAGEMENT.md, SEARCH-AND-MARKETPLACE.md, API-CONTRACTS.md, API-ROUTES.md, API-BUSINESS-LOGIC.md, AUTHENTICATION.md, AUTHORIZATION.md, ROLE-PERMISSIONS-MATRIX.md, ADMIN-GOVERNANCE.md, BUSINESS-RULES.md, STATE-MACHINES.md, PAYMENT-INTEGRATION.md, PAYMENT-RESILIENCE-AND-RECOVERY.md, FILE-STORAGE.md, NOTIFICATIONS.md, AUDIT-LOGGING.md, DATA-LIFECYCLE.md, PERFORMANCE-AND-SCALING.md, OBSERVABILITY.md, TESTING.md, DEPLOYMENT.md, LOCALIZATION-AND-I18N.md, ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md
+**Related documents:** PRD.md, ADR.md, ARCHITECTURE.md, FOLDER-STRUCTURE.md, UI-ROUTES-AND-NAVIGATION.md, FRONTEND-STATE-MANAGEMENT.md, SEARCH-AND-MARKETPLACE.md, API-CONTRACTS.md, API-ROUTES.md, API-BUSINESS-LOGIC.md, AUTHENTICATION.md, AUTHORIZATION.md, ROLE-PERMISSIONS-MATRIX.md, ADMIN-GOVERNANCE.md, BUSINESS-RULES.md, STATE-MACHINES.md, PAYMENT-INTEGRATION.md, PAYMENT-RESILIENCE-AND-RECOVERY.md, FILE-STORAGE.md, NOTIFICATIONS.md, AUDIT-LOGGING.md, DATA-LIFECYCLE.md, PERFORMANCE-AND-SCALING.md, OBSERVABILITY.md, TESTING.md, DEPLOYMENT.md, LOCALIZATION-AND-I18N.md, design/ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md
 
 ---
 
@@ -226,11 +226,11 @@ Avoid copying business rules into feature utilities. A displayed amount is forma
 
 ## 7.2 Accessibility ownership
 
-`ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` is the cross-client source of truth for semantic controls, keyboard/focus, screen-reader output, contrast, zoom/reflow, reduced motion, forms, charts/maps, documents and accessibility test evidence. This architecture owns the component boundaries and server/client rendering constraints; it does not redefine the conformance target. Every shared UI primitive must satisfy the component contract and have keyboard/assistive-technology tests. A visually hidden label or automated scan alone is not sufficient evidence.
+`design/ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` is the cross-client source of truth for semantic controls, keyboard/focus, screen-reader output, contrast, zoom/reflow, reduced motion, forms, charts/maps, documents and accessibility test evidence. This architecture owns the component boundaries and server/client rendering constraints; it does not redefine the conformance target. Every shared UI primitive must satisfy the component contract and have keyboard/assistive-technology tests. A visually hidden label or automated scan alone is not sufficient evidence.
 
 ## 8. Shared design system and UI primitives
 
-`DESIGN-SYSTEM.md` is the canonical visual source for brand values, primitive/semantic tokens, typography, theme appearance, component states, responsive presentation, icon and motion policy. `DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` owns the future file-by-file execution order and verification plan. This architecture remains authoritative for App Router composition, Server/Client boundaries, feature ownership and data flow; do not duplicate visual token values here.
+`design/DESIGN-SYSTEM.md` is the canonical visual source for brand values, primitive/semantic tokens, typography, theme appearance, component states, responsive presentation, icon and motion policy. `design/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` owns the future file-by-file execution order and verification plan. This architecture remains authoritative for App Router composition, Server/Client boundaries, feature ownership and data flow; do not duplicate visual token values here.
 
 Use a small, consistent design system rather than implementing every control independently.
 
@@ -246,7 +246,7 @@ Shared UI should include, as required:
 - Confirm/destructive action dialog.
 - Accessible navigation, mobile menu and workspace switcher.
 
-Use Tailwind CSS v4 in line with existing project configuration and tokens from `DESIGN-SYSTEM.md`. Follow `DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` for the future CSS-first mapping and staged file plan. Keep color, typography, spacing, focus and semantic state tokens centralized. Do not scatter hardcoded colors across features.
+Use Tailwind CSS v4 in line with existing project configuration and tokens from `design/DESIGN-SYSTEM.md`. Follow `design/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` for the future CSS-first mapping and staged file plan. Keep color, typography, spacing, focus and semantic state tokens centralized. Do not scatter hardcoded colors across features.
 
 Design guidance:
 - Prefer semantic HTML and clear hierarchy over decorative wrappers.

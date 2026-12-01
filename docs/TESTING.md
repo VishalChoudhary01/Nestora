@@ -33,7 +33,7 @@ The test system must establish that:
 
 ## 1.1 Accessibility test ownership
 
-`ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` owns the cross-client accessibility test matrix, critical task coverage, manual evidence, A0–A3 defect severity and release gates. Test automation must not be presented as WCAG or IS 17802 certification. Critical web journeys require keyboard and screen-reader testing, zoom/reflow and contrast checks; native M11 requires VoiceOver and TalkBack on supported devices. Keep audit scope, browser/OS/assistive-technology versions and known exceptions attached to the test evidence.
+`design/ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` owns the cross-client accessibility test matrix, critical task coverage, manual evidence, A0–A3 defect severity and release gates. Test automation must not be presented as WCAG or IS 17802 certification. Critical web journeys require keyboard and screen-reader testing, zoom/reflow and contrast checks; native M11 requires VoiceOver and TalkBack on supported devices. Keep audit scope, browser/OS/assistive-technology versions and known exceptions attached to the test evidence.
 
 ## 1.1 Native mobile test ownership
 

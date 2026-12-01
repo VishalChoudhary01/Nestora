@@ -38,7 +38,7 @@ The inspected branch currently has:
 - Root-level app/ containing Next.js App Router entry points: layout.tsx, page.tsx, globals.css and favicon.
 - Root-level package.json and package-lock.json using npm.
 - Root-level tsconfig.json, next.config.ts, eslint.config.mjs and public/.
-- docs/ and AGENTS.md.
+- docs/ including the design-owned specification group under docs/design/, plus AGENTS.md.
 - No src/ directory, no apps/web/, no worker app, no pnpm workspace file and no Turbo configuration in the inspected root listing.
 
 The current package manifest contains the Next.js/React application baseline and Tailwind-related tooling. Its existing tsconfig.json has strict: true, but also currently has allowJs: true; the target implementation standard is TypeScript-only and should close that gap as part of a reviewed implementation/configuration change. The existing alias maps @/* to the repository root and will need deliberate revision if the app is moved under apps/web/.
@@ -221,6 +221,14 @@ The tree below is the long-term target. Feature-specific internal files are expa
     │       └── package.json
     │
     ├── docs/
+    │   ├── design/
+    │   │   ├── README.md
+    │   │   ├── DESIGN-SYSTEM.md
+    │   │   ├── DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md
+    │   │   ├── DESIGN-SYSTEM-IMPLEMENTATION-AUDIT.md
+    │   │   ├── ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md
+    │   │   └── ADR-023-THEME-BOOTSTRAP.md
+    │   └── domain-and-architecture-docs (*.md)
     ├── scripts/
     ├── .github/workflows/
     ├── AGENTS.md
@@ -805,6 +813,8 @@ Every script documents purpose, environment, side effects and safe usage. Destru
 
 ## 20. Documentation and decision ownership
 
+Design-owned specifications are grouped under `docs/design/`. This is an organizational boundary for Markdown source-of-truth documents; it does not create a frontend source folder or authorize implementation.
+
 | Concern | Canonical document |
 |---|---|
 | Product intent/scope | PRD.md |
@@ -813,6 +823,10 @@ Every script documents purpose, environment, side effects and safe usage. Destru
 | Repository ownership/tree | FOLDER-STRUCTURE.md |
 | Frontend component/server boundary | FRONTEND-ARCHITECTURE.md |
 | UI paths/navigation | UI-ROUTES-AND-NAVIGATION.md |
+| Visual design tokens, shell/component appearance and icon/motion policy | `docs/design/DESIGN-SYSTEM.md` |
+| Design-system implementation sequence and repository-specific UI gap audit | `docs/design/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md`, `docs/design/DESIGN-SYSTEM-IMPLEMENTATION-AUDIT.md` |
+| Cross-client accessibility requirements and evidence | `docs/design/ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` |
+| Theme bootstrap architecture decision (registered in the global ADR catalogue) | `docs/design/ADR-023-THEME-BOOTSTRAP.md` |
 | Frontend state/cache | FRONTEND-STATE-MANAGEMENT.md |
 | API routes/permissions | API-ROUTES.md |
 | API payload contracts | API-CONTRACTS.md |

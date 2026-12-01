@@ -16,7 +16,7 @@ The repository is a minimal root-level Next.js App Router starter, not an implem
 
 The repository already has substantial frontend architecture, navigation, localization and accessibility documentation. Those documents define technical ownership and quality expectations, but none is currently the canonical visual brand/design-token specification.
 
-**Completed documentation approach:** `DESIGN-SYSTEM.md` is now the one canonical visual specification. `DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` translates it into a future file-by-file execution plan. `FRONTEND-ARCHITECTURE.md` remains the technical component/rendering authority and `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` remains the accessibility authority.
+**Completed documentation approach:** `design/DESIGN-SYSTEM.md` is now the one canonical visual specification. `design/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` translates it into a future file-by-file execution plan. `FRONTEND-ARCHITECTURE.md` remains the technical component/rendering authority and `design/ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` remains the accessibility authority.
 
 ---
 
@@ -87,8 +87,8 @@ The existing `AGENTS.md` specifically instructs contributors to read the install
 
 | Existing document | Current responsibility | Required design-system relationship |
 |---|---|---|
-| `FRONTEND-ARCHITECTURE.md` | App Router, rendering, component boundaries, feature ownership, styling centralization and responsive behavior | Link to `DESIGN-SYSTEM.md` for visual tokens and component appearance; keep rendering/architecture rules here. |
-| `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` | WCAG 2.2 AA engineering target, keyboard/focus, contrast, motion, forms and tests | Link to the canonical tokens/components; keep accessibility criteria here. It already states that visual tokens belong to design-token specifications. |
+| `FRONTEND-ARCHITECTURE.md` | App Router, rendering, component boundaries, feature ownership, styling centralization and responsive behavior | Link to `design/DESIGN-SYSTEM.md` for visual tokens and component appearance; keep rendering/architecture rules here. |
+| `design/ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md` | WCAG 2.2 AA engineering target, keyboard/focus, contrast, motion, forms and tests | Link to the canonical tokens/components; keep accessibility criteria here. It already states that visual tokens belong to design-token specifications. |
 | `LOCALIZATION-AND-I18N.md` | Locale selection, language catalogues, typography/script coverage and localized presentation | Cross-reference Manrope/Devanagari font coverage and typography rules without owning the brand palette. |
 | `UI-ROUTES-AND-NAVIGATION.md` | Public, workspace, tenant and platform route/screen map and responsive navigation | Consume shell/navigation visual patterns from the design system; retain route and capability ownership here. |
 | `FRONTEND-STATE-MANAGEMENT.md` | Server/cache, URL, form and client state ownership | Reference the selected theme preference state only after that decision is documented. |
@@ -147,17 +147,17 @@ Do not treat “documented” or “expanded” as “implemented” or “verif
 
 | File | Status and purpose |
 |---|---|
-| `docs/DESIGN-SYSTEM.md` | Created. Canonical visual source of truth: brand primitives, semantic tokens, gradients, typography, spacing, geometry, themes, responsive rules, components, motion, icon policy, accessibility pairings and governance. |
-| `docs/DESIGN-SYSTEM-IMPLEMENTATION-AUDIT.md` | Created. Phase 1 repository audit and pre-implementation plan. |
-| `docs/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` | Created in this documentation step. File-by-file execution plan, CSS/Tailwind mapping, theme/font/component sequence and verification gates. |
+| `docs/design/DESIGN-SYSTEM.md` | Created. Canonical visual source of truth: brand primitives, semantic tokens, gradients, typography, spacing, geometry, themes, responsive rules, components, motion, icon policy, accessibility pairings and governance. |
+| `docs/design/DESIGN-SYSTEM-IMPLEMENTATION-AUDIT.md` | Created. Phase 1 repository audit and pre-implementation plan. |
+| `docs/design/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md` | Created in this documentation step. File-by-file execution plan, CSS/Tailwind mapping, theme/font/component sequence and verification gates. |
 
 Do not create ten separate color/typography/spacing/component documents unless a later maintenance need proves that a split is beneficial. One source of truth prevents token drift.
 
 ### Documentation reconciliation status
 
-- `README.md`: indexes the canonical design system, repository audit and implementation guide.
+- `README.md`: links to the consolidated `docs/design/README.md` index.
 - `FRONTEND-ARCHITECTURE.md`: links visual token ownership and the implementation guide while retaining component/rendering boundaries.
-- `ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md`: points to the canonical visual token owner; accessibility criteria remain here.
+- `design/ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md`: points to the canonical visual token owner; accessibility criteria remain here.
 - `IMPLEMENTATION-ROADMAP.md`: records the future design-system foundation and acceptance gate under M0.
 - `LOCALIZATION-AND-I18N.md`: typography/font ownership and script-coverage verification now cross-reference the canonical design system.
 - `UI-ROUTES-AND-NAVIGATION.md`: visual shell ownership and responsive shell contracts now cross-reference the canonical design system.
@@ -179,7 +179,7 @@ No source file is changed by this audit. No component, theme provider, font asse
 | Phase | Deliverable | Gate |
 |---|---|---|
 | 1 — Repository audit | This report | Complete |
-| 2 — Canonical design specification | `DESIGN-SYSTEM.md` using the supplied exact brand values and documented open decisions | Review design tokens, theme, fonts and accessibility pairings |
+| 2 — Canonical design specification | `design/DESIGN-SYSTEM.md` using the supplied exact brand values and documented open decisions | Review design tokens, theme, fonts and accessibility pairings |
 | 3 — Documentation reconciliation | Update frontend/accessibility/localization/roadmap/README references | Cross-document consistency review |
 | 4 — Styling foundation | Global CSS, Tailwind v4 token mapping, theme bootstrap and font loading | Requires explicit implementation authorization |
 | 5 — Shared components | Accessible primitives and component states | Requires approved component contracts and tests |
@@ -192,6 +192,6 @@ No source file is changed by this audit. No component, theme provider, font asse
 
 The supplied visual direction is a coherent input for a reusable design system and is compatible with the repository's existing Next.js App Router and Tailwind CSS v4 baseline. The current app is still the default starter, so there are no existing Nestora components or theme implementation to preserve beyond the root layout and stylesheet conventions.
 
-The visual specification expansion and cross-document reconciliation are complete for this pass. Dark semantic status/border values now have a measured proposal, but require design/accessibility owner approval and rendered confirmation before implementation. Remaining gates also include complete rendered contrast checks, package versions, brand assets, chart-library choice and the theme bootstrap interaction with Next.js Cache Components. Font metadata and OFL terms are checked, but source revision/checksum capture and runtime integration verification remain outstanding until the font assets are acquired. The file-by-file plan is `DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md`.
+The visual specification expansion and cross-document reconciliation are complete for this pass. Dark semantic status/border values now have a measured proposal, but require design/accessibility owner approval and rendered confirmation before implementation. Remaining gates also include complete rendered contrast checks, package versions, brand assets, chart-library choice and the theme bootstrap interaction with Next.js Cache Components. Font metadata and OFL terms are checked, but source revision/checksum capture and runtime integration verification remain outstanding until the font assets are acquired. The file-by-file plan is `design/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md`.
 
 **Implementation remains on hold.** Do not change `app/`, `public/`, `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, dependencies, migrations or infrastructure until the user explicitly ends the documentation-only phase.

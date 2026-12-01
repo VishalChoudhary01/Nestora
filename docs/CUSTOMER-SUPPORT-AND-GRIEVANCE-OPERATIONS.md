@@ -646,7 +646,7 @@ Use NOTIFICATIONS.md for delivery, retries, preferences and provider callbacks.
 
 ## 32. Accessibility and language access
 
-Support workflows and templates must follow ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md and LOCALIZATION-AND-I18N.md.
+Support workflows and templates must follow design/ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md and LOCALIZATION-AND-I18N.md.
 
 At minimum:
 - Forms must support labels, keyboard operation, focus, readable errors and screen-reader announcements.

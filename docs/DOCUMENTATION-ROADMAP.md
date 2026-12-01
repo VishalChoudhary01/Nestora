@@ -11,11 +11,16 @@ This file is an index and execution plan. It does not claim that a listed specif
 
 # 1. Current documentation inventory
 
-The table below is generated from the current `docs/` directory on `docs/architecture-baseline`. Every file is listed exactly once. The presence of a document does not mean its proposed behavior is implemented or approved.
+The table below inventories Markdown documents under `docs/`, including the design-owned `docs/design/` subdirectory. Every file is listed exactly once; folder grouping does not imply runtime implementation. The presence of a document does not mean its proposed behavior is implemented or approved.
 
 | Document | Scope |
 |---|---|
-| [`ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md`](ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md) | accessibility and inclusive design.md specification. |
+| [`design/README.md`](design/README.md) | Entry point, ownership map and remaining design-system gates. |
+| [`design/ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md`](design/ACCESSIBILITY-AND-INCLUSIVE-DESIGN.md) | Cross-client accessibility requirements, inclusive interaction and release evidence. |
+| [`design/ADR-023-THEME-BOOTSTRAP.md`](design/ADR-023-THEME-BOOTSTRAP.md) | Detailed proposed theme-bootstrap architecture decision; indexed from ADR.md. |
+| [`design/DESIGN-SYSTEM.md`](design/DESIGN-SYSTEM.md) | Canonical brand, token, component, shell, responsive, icon and motion specification. |
+| [`design/DESIGN-SYSTEM-IMPLEMENTATION-AUDIT.md`](design/DESIGN-SYSTEM-IMPLEMENTATION-AUDIT.md) | Observed repository baseline, design gaps and implementation-readiness status. |
+| [`design/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md`](design/DESIGN-SYSTEM-IMPLEMENTATION-GUIDE.md) | Future file-by-file implementation plan and validation sequence. |
 | [`ADMIN-GOVERNANCE.md`](ADMIN-GOVERNANCE.md) | admin governance.md specification. |
 | [`ADR.md`](ADR.md) | Accepted technical decisions and consequences. |
 | [`API-BUSINESS-LOGIC.md`](API-BUSINESS-LOGIC.md) | api business logic.md specification. |
@@ -84,7 +89,7 @@ The table below is generated from the current `docs/` directory on `docs/archite
 | [`VERIFICATION-FLOWS.md`](VERIFICATION-FLOWS.md) | verification flows.md specification. |
 | [`WEBHOOKS-AND-IDEMPOTENCY.md`](WEBHOOKS-AND-IDEMPOTENCY.md) | webhooks and idempotency.md specification. |
 
-**Inventory check:** 68 Markdown files found; no missing or stale inventory entries. README index verification is tracked separately below.
+**Inventory check:** 73 Markdown files found under `docs/`; the inventory includes nested design documents and is checked for missing or stale entries. README index verification is tracked separately below.
 
 ---
 
