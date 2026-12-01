@@ -1,6 +1,6 @@
 # Nestora — Design System
 
-**Version:** 1.1  
+**Version:** 1.2  
 **Status:** Canonical visual design specification; shell and component contracts expanded; implementation not started  
 **Brand direction:** Architectural Ink & Brass  
 **Applies to:** Public rental marketplace, owner workspace, staff workspace, tenant portal and future native client  
@@ -405,6 +405,36 @@ Use the existing Next.js font-loading architecture where sound. The current repo
 - Prefer self-hosted local assets when licensed files are available; otherwise document the approved Next.js font-loading approach.
 - Avoid loading multiple competing sans-serif families.
 
+### 6.2 Verified font sources and licensing
+
+The upstream Google Fonts catalogue was checked on 1 December 2026. Both selected families are identified as SIL Open Font License (OFL) fonts. The metadata records the following variable-font coverage:
+
+| Family | Upstream catalogue metadata | Variable axes | Available subsets | Design-system use |
+|---|---|---|---|---|
+| Manrope | Google Fonts ofl/manrope; OFL 1.1 | wght 200–800 | Latin, Latin-ext, Cyrillic, Greek, Vietnamese and menu | Primary Latin sans-serif |
+| Noto Sans Devanagari | Google Fonts ofl/notosansdevanagari; OFL 1.1 | wght 100–900; wdth 62.5–100 | Devanagari, Latin, Latin-ext and menu | Script fallback for Devanagari content |
+
+The approved design weights (400, 500, 600 and 700) fall inside both variable-font weight ranges. Use the weight axis only; retain Noto Sans Devanagari's default width unless a future typography review explicitly approves width variation. Do not expose arbitrary weight/width values through page-level styling.
+
+The Noto Sans Devanagari catalogue lists Hindi (hi_Deva) and Bhojpuri (bho_Deva), among other languages, as supported script-language metadata. Font coverage does not mean those languages' translation catalogues or product support have been approved.
+
+**OFL handling**
+- Both families are published under SIL Open Font License 1.1.
+- The license permits font software to be bundled and distributed with software, subject to its conditions; the font software must not be sold by itself.
+- Every redistributed copy must carry the required copyright notice and OFL license, either as a readable license file or compliant embedded metadata.
+- A modified font must comply with the reserved-font-name restrictions and remain under the OFL. Do not rename, subset, convert or otherwise alter upstream font files without a deliberate licensing/asset review.
+- Keep the upstream copyright and original family identity. Do not imply that Nestora designed either typeface.
+
+The license files and upstream catalogue metadata are not copied into the application by this documentation change. They must accompany any future vendored font assets or be included in the application's third-party notices where the selected delivery path requires it.
+
+**Reviewed upstream records**
+- Manrope metadata: https://github.com/google/fonts/blob/main/ofl/manrope/METADATA.pb
+- Manrope license: https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt
+- Noto Sans Devanagari metadata: https://github.com/google/fonts/blob/main/ofl/notosansdevanagari/METADATA.pb
+- Noto Sans Devanagari license: https://github.com/google/fonts/blob/main/ofl/notosansdevanagari/OFL.txt
+
+Record the exact upstream revision/asset checksum when font files are acquired. Do not treat a moving main branch URL as a reproducible asset pin.
+
 ### 6.2 Root typography
 
 ~~~~css
@@ -413,7 +443,26 @@ font-weight: 400;
 font-synthesis: none;
 ~~~~
 
-### 6.3 Approved weights
+### 6.3 Font loading and runtime delivery
+
+**Preferred web delivery:** use the installed Next.js next/font/google loader for Manrope and Noto Sans Devanagari, after verifying the exact font exports and options against the installed Next.js 16.4.6 documentation.
+
+Next.js downloads Google font files during the build and serves generated font assets from the application's own origin. A visitor's browser should not make a runtime request to Google Fonts. The build environment must have access to the font source when the build cache does not already contain the assets.
+
+Future loader configuration must:
+- Load Manrope as a variable font over the supported 200–800 weight range, with required Latin and Latin-ext coverage.
+- Load Noto Sans Devanagari as a variable font over 100–900, with Devanagari and required Latin fallback coverage.
+- Use display: swap and stable fallback metrics; verify layout shift with actual English, Hindi and mixed-script content.
+- Keep the Devanagari font out of unconditional high-priority preloads for English-only traffic where the installed loader permits it. Validate that Hindi routes fetch the required font when its glyphs are rendered and do not produce prolonged fallback text.
+- Expose each font through one CSS variable and compose the family stack in one global token. Do not apply competing font-family classes to nested pages.
+- Avoid a runtime Google Fonts CSS @import, remote stylesheet link, or third-party font CDN.
+- Include the required OFL notices in the source repository/third-party notices, even though the font binaries are emitted as build assets.
+
+**Offline/reproducible-build fallback:** if CI/build policy does not permit a build-time font fetch, use next/font/local with original or properly licensed font files acquired from a pinned upstream revision. Store the exact source revision, file checksum, license and any required copyright notice with the asset inventory. Do not use both delivery methods for the same family.
+
+Do not add a second font loader or a new runtime font service. Read the installed Next.js font documentation required by AGENTS.md before implementing; the design specification does not override version-specific loader behavior.
+
+### 6.5 Approved weights
 
 ~~~~css
 --ds-font-weight-regular: 400;
@@ -424,7 +473,7 @@ font-synthesis: none;
 
 Do not use arbitrary weights or synthetic bolding. The font assets must actually provide the approved weights or a documented variable-font range.
 
-### 6.4 Typography scale
+### 6.6 Typography scale
 
 | Token | Size | Line height | Weight |
 |---|---:|---:|---:|
@@ -440,13 +489,29 @@ Do not use arbitrary weights or synthetic bolding. The font assets must actually
 | Label | 13px | 18px | 600 |
 | Caption | 12px | 16px | 500 |
 
-### 6.5 Typography behavior
+### 6.7 Typography behavior
 
 Use tabular numerals for currency, invoice numbers, transaction identifiers, dates, financial tables and statistical dashboard values.
 
 Use appropriate Hindi/Devanagari fallback support. Test long translated labels, Hindi text, mixed Latin/Devanagari content, property names and large financial values. Do not assume the Latin font's metrics will produce a suitable Devanagari layout.
 
 ---
+
+### 6.8 Monospace role
+
+Use the platform monospace stack only for code samples, inline technical syntax and developer-facing snippets:
+
+~~~~css
+--ds-font-mono:
+  ui-monospace,
+  SFMono-Regular,
+  Menlo,
+  Monaco,
+  Consolas,
+  monospace;
+~~~~
+
+Do not add a separate monospace font asset for the product UI baseline. Financial values, invoice numbers, dates and transaction identifiers use tabular numerals in the primary sans-serif family; they do not need a monospace face.
 
 ## 7. Spacing system
 
@@ -680,6 +745,7 @@ Illustrative mapping:
   --color-focus-ring: var(--ds-color-focus-ring);
 
   --font-sans: var(--ds-font-sans);
+  --font-mono: var(--ds-font-mono);
 }
 ~~~~
 
@@ -1577,7 +1643,7 @@ These are intentionally visible rather than silently guessed.
 | ID | Decision/gate | Current position | Required before |
 |---|---|---|---|
 | DS-001 | Dark semantic status foreground/background/border tokens | Proposed five-state foreground/background/border set with measured static contrast; pending design and accessibility owner approval | Theme token implementation |
-| DS-002 | Manrope and Noto Sans Devanagari asset source, licensing, weights and subsets | Manrope selected; asset strategy unverified | Font integration |
+| DS-002 | Manrope and Noto Sans Devanagari delivery and asset compliance | Official Google Fonts metadata confirms OFL 1.1, variable weight axes and required subsets; preferred next/font/google build-time self-host path documented. Exact loader exports, preload behavior, license-notice inclusion and runtime glyph/fallback checks remain pending | Font integration and release verification |
 | DS-003 | Icon package exact version and installed dependency | Lucide selected as the single icon family; package absent | Component implementation |
 | DS-004 | Motion package exact version and installed dependency | CSS for simple motion; Motion for React for orchestration; package absent | Animated component implementation |
 | DS-005 | Theme preference persistence | Single `nestora_theme` browser cookie selected; account-level sync excluded | Theme controller implementation |
@@ -1598,7 +1664,7 @@ Implementation remains outside the current documentation-only phase. When explic
 
 1. Reconfirm repository branch, working tree, package manifest and installed framework versions.
 2. Re-read AGENTS.md and the installed Next.js documentation relevant to the planned changes.
-3. Resolve DS-001, DS-002 and DS-006 before making visual tokens authoritative in source.
+3. Resolve DS-001 and DS-006; confirm DS-002's installed loader behavior, generated font assets, OFL notice inclusion and script rendering before font integration.
 4. Update the existing `app/globals.css`; do not create a second global stylesheet.
 5. Integrate semantic tokens with the installed Tailwind CSS v4 CSS-first setup.
 6. Integrate Manrope and the approved Devanagari fallback through one root font mechanism.
