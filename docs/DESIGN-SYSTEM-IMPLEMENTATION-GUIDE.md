@@ -230,15 +230,17 @@ The implementation must extend the full typography/spacing/radius/shadow/breakpo
 
 ### 5.4 Status component class composition
 
-A status component composes one foreground, one background and (when approved) one border token:
+A status component composes three distinct utility roles:
 
-- Success: `text-success` + `bg-success-bg` + approved success border.
-- Warning: `text-warning` + `bg-warning-bg` + approved warning border.
-- Danger: `text-danger` + `bg-danger-bg` + approved danger border.
-- Information: `text-info` + `bg-info-bg` + approved information border.
-- Neutral: `text-neutral` + `bg-neutral-bg` + approved neutral border.
+- Success: `text-success` + `bg-success-bg` + `border-success-border`.
+- Warning: `text-warning` + `bg-warning-bg` + `border-warning-border`.
+- Danger: `text-danger` + `bg-danger-bg` + `border-danger-border`.
+- Information: `text-info` + `bg-info-bg` + `border-info-border`.
+- Neutral: `text-neutral` + `bg-neutral-bg` + `border-neutral-border`.
 
-The exact border utility name must match the approved DS-011 mapping. Do not substitute an unreviewed HEX border or invent a color.
+The authored source variables are `--ds-color-{status}`, `--ds-color-{status}-bg` and `--ds-color-{status}-border`; the Tailwind v4 bridge must expose separate `--color-{status}`, `--color-{status}-bg` and `--color-{status}-border` names. Do not map foreground, background and border roles onto one shared color variable.
+
+DESIGN-SYSTEM.md records the light border values and a measured dark-theme proposal. The dark values are not approved for production use. Close DS-001/DS-009/DS-011 only after design/accessibility owner review, rendered checks against all approved dark surfaces and generated-utility verification. Do not substitute an unreviewed HEX border or silently promote a proposal to an approved token.
 
 ### 5.5 Spacing and typography namespace rules
 

@@ -240,13 +240,43 @@ Every semantic state needs a foreground color, background color, border treatmen
 
 Never communicate a state through color alone.
 
+Light-theme status border tokens
+
+The light border value for each status uses the same hue/value as its established semantic foreground, but remains a separate token for composition and future tuning.
+
+~~~~css
+--ds-color-success-border: #075B70;
+--ds-color-warning-border: #8B570A;
+--ds-color-danger-border: #B42318;
+--ds-color-info-border: #245B8E;
+--ds-color-neutral-border: #475569;
+~~~~
+
+These pairings have static border/background contrast from 5.47:1 to 6.76:1 and border/approved-light-surface contrast from 5.22:1 to 7.67:1. Keep a separate border token even where its value matches the foreground.
+
 ### 4.6 Semantic status colors — dark theme
 
 The supplied brand brief requires dark-mode equivalents but does not define exact dark status foreground, background and border values.
 
-**Status: unresolved; do not invent or implement values yet.**
+Proposed dark-theme pairings — pending design/accessibility owner approval
 
-The design-system implementation review must propose and measure dark-mode pairs for success, warning, danger, information and neutral states against the approved dark surfaces. Preserve semantic meaning and prohibited-color restrictions. Record the foreground/background/border combination and contrast result before approving a value.
+The following values are a measured proposal, not an approved brand-palette change. They preserve the existing meanings: cyan success, warm-gold warning, red danger, blue information and neutral slate. They are scoped to status foreground/background/border roles only.
+
+| Status | Foreground | Background | Border | Text/background | Border/background | Border/selected surface |
+|---|---|---|---|---:|---:|---:|
+| Success | #8BD5E7 | #18313A | #4F9AAA | 8.30:1 | 4.25:1 | 3.66:1 |
+| Warning | #F2C879 | #352A18 | #B1843F | 8.90:1 | 4.17:1 | 3.50:1 |
+| Danger | #F18A83 | #382126 | #CE7771 | 6.16:1 | 4.60:1 | 3.64:1 |
+| Information | #AFC8FF | #1D2D43 | #6E8FC4 | 8.30:1 | 4.23:1 | 3.58:1 |
+| Neutral | #C5CCD5 | #25313F | #8291A1 | 8.16:1 | 4.10:1 | 3.65:1 |
+
+The border/selected-surface ratio is the lowest border contrast against the four approved dark surfaces (#111923, #182332, #202E3D, #29394C). The lowest proposed result is 3.50:1. All listed text/background pairs exceed 4.5:1. These are static calculations; translucent overlays, gradients, disabled states, focus states and actual component composition still require rendered verification.
+
+Use these proposed backgrounds as compact semantic fills, not large page surfaces. The border token must remain visible against the status fill and each approved dark base surface. Never use a foreground token alone as a filled badge background.
+
+Decision status: proposal ready for visual review; not approved for production implementation until the design owner accepts the hue/tone and rendered contrast is verified.
+
+The proposed dark danger foreground uses a red-coral tone rather than a pink brand accent. The warm-coral chart series remains a separate chart-only exception and must not be reused for danger status without a design decision.
 
 ### 4.7 Semantic token mapping
 
@@ -559,7 +589,33 @@ Both themes are mandatory. Dark mode must not be a simple color inversion.
 --ds-color-focus-ring: #AFC8FF;
 ~~~~
 
-Dark semantic status colors remain open as specified in Section 4.6.
+Dark semantic status values are proposed in Section 4.6 and repeated here for theme-variable ownership. They remain pending design/accessibility owner approval and rendered verification; do not treat this proposal as an approved production palette.
+
+Proposed dark-theme status tokens (same variable names, dark values)
+
+~~~~css
+--ds-color-success: #8BD5E7;
+--ds-color-success-bg: #18313A;
+--ds-color-success-border: #4F9AAA;
+
+--ds-color-warning: #F2C879;
+--ds-color-warning-bg: #352A18;
+--ds-color-warning-border: #B1843F;
+
+--ds-color-danger: #F18A83;
+--ds-color-danger-bg: #382126;
+--ds-color-danger-border: #CE7771;
+
+--ds-color-info: #AFC8FF;
+--ds-color-info-bg: #1D2D43;
+--ds-color-info-border: #6E8FC4;
+
+--ds-color-neutral: #C5CCD5;
+--ds-color-neutral-bg: #25313F;
+--ds-color-neutral-border: #8291A1;
+~~~~
+
+The foreground/background and border tokens are separate by design. Map them to distinct Tailwind utility names; do not reuse one color variable for text, background and border variants.
 
 ### 10.3 Theme selection decision
 
@@ -644,11 +700,13 @@ This example describes the token mapping only. It is not a request to edit the s
 - `bg-accent` for the brass accent surface; `text-accent-foreground` for readable accent text.
 - `border-default`
 - `border-strong`
-- `bg-success-bg`, `text-success` and the approved success border token.
-- `bg-warning-bg`, `text-warning` and the approved warning border token.
-- `bg-danger-bg`, `text-danger` and the approved danger border token.
-- `bg-info-bg`, `text-info` and the approved information border token.
-- `bg-neutral-bg`, `text-neutral` and the approved neutral border token.
+- `bg-success-bg`, `text-success` and `border-success-border`.
+- `bg-warning-bg`, `text-warning` and `border-warning-border`.
+- `bg-danger-bg`, `text-danger` and `border-danger-border`.
+- `bg-info-bg`, `text-info` and `border-info-border`.
+- `bg-neutral-bg`, `text-neutral` and `border-neutral-border`.
+
+Authored source variables use three distinct roles: `--ds-color-{status}`, `--ds-color-{status}-bg` and `--ds-color-{status}-border`. Tailwind exposes matching `--color-{status}`, `--color-{status}-bg` and `--color-{status}-border` bridge names. The same utility names resolve through the active theme; dark values remain approval-gated.
 
 Tailwind's color utilities share one named color token across background, text and border variants. A foreground and pale status background must therefore use different token names (for example `text-success` plus `bg-success-bg`); do not map both to one `--color-success` and expect them to differ by utility.
 
@@ -1236,6 +1294,16 @@ The following ratios are calculated from the exact foreground/background values 
 | Dark secondary `#C5CCD5` | Dark surface `#182332` | 9.79:1 | Passes normal-text threshold |
 | Dark muted `#9FAAB8` | Dark surface `#182332` | 6.73:1 | Passes normal-text threshold |
 | Dark action text `#172638` | Dark primary action `#D7E2ED` | 11.67:1 | Passes normal-text threshold |
+| Proposed dark success #8BD5E7 | Proposed success bg #18313A | 8.30:1 | Passes normal-text threshold (proposal) |
+| Proposed dark warning #F2C879 | Proposed warning bg #352A18 | 8.90:1 | Passes normal-text threshold (proposal) |
+| Proposed dark danger #F18A83 | Proposed danger bg #382126 | 6.16:1 | Passes normal-text threshold (proposal) |
+| Proposed dark info #AFC8FF | Proposed info bg #1D2D43 | 8.30:1 | Passes normal-text threshold (proposal) |
+| Proposed dark neutral #C5CCD5 | Proposed neutral bg #25313F | 8.16:1 | Passes normal-text threshold (proposal) |
+| Proposed success border #4F9AAA | Dark selected surface #29394C | 3.66:1 | Exceeds 3:1 non-text target (proposal) |
+| Proposed warning border #B1843F | Dark selected surface #29394C | 3.50:1 | Exceeds 3:1 non-text target (proposal) |
+| Proposed danger border #CE7771 | Dark selected surface #29394C | 3.64:1 | Exceeds 3:1 non-text target (proposal) |
+| Proposed info border #6E8FC4 | Dark selected surface #29394C | 3.58:1 | Exceeds 3:1 non-text target (proposal) |
+| Proposed neutral border #8291A1 | Dark selected surface #29394C | 3.65:1 | Exceeds 3:1 non-text target (proposal) |
 | Light focus ring `#245B8E` | Light canvas `#F7F5F0` | 6.51:1 | Exceeds 3:1 non-text contrast target |
 | Light focus ring `#245B8E` | Light selected surface `#EAF0F5` | 6.17:1 | Exceeds 3:1 non-text contrast target |
 | Dark focus ring `#AFC8FF` | Dark canvas `#111923` | 10.55:1 | Exceeds 3:1 non-text contrast target |
@@ -1246,7 +1314,7 @@ The following ratios are calculated from the exact foreground/background values 
 - The light muted-text/canvas pair has limited margin above 4.5:1; do not reduce its contrast through opacity or overlays.
 - The brass gradient cannot use one text color across its full range. Keep text on a solid surface or a validated overlay.
 - The ambient and warm radial gradients are translucent; validate actual composited backgrounds.
-- Dark semantic status pairings remain unresolved and must be approved before implementation.
+- Proposed dark semantic status values pass the static pair checks shown above, but remain pending owner approval and rendered verification before implementation.
 - Focus indicators, borders, icons, chart labels, disabled controls and interactive states require their own rendered checks.
 - Test both themes, high-contrast/forced-colors behavior, zoom and reflow.
 - Do not use color alone to communicate statuses.
@@ -1508,7 +1576,7 @@ These are intentionally visible rather than silently guessed.
 
 | ID | Decision/gate | Current position | Required before |
 |---|---|---|---|
-| DS-001 | Dark semantic status foreground/background/border tokens | Open; prompt requires equivalents but provides no exact values | Theme token implementation |
+| DS-001 | Dark semantic status foreground/background/border tokens | Proposed five-state foreground/background/border set with measured static contrast; pending design and accessibility owner approval | Theme token implementation |
 | DS-002 | Manrope and Noto Sans Devanagari asset source, licensing, weights and subsets | Manrope selected; asset strategy unverified | Font integration |
 | DS-003 | Icon package exact version and installed dependency | Lucide selected as the single icon family; package absent | Component implementation |
 | DS-004 | Motion package exact version and installed dependency | CSS for simple motion; Motion for React for orchestration; package absent | Animated component implementation |
@@ -1516,9 +1584,9 @@ These are intentionally visible rather than silently guessed.
 | DS-006 | Contrast validation of all interactive, disabled, focus and gradient combinations | Static subset measured; rendered checks pending | Accessibility release review |
 | DS-007 | Chart-library choice and data-accessible fallbacks | Design tokens specified; library not selected here | Analytics UI implementation |
 | DS-008 | Brand logo/mark and favicon assets | Not supplied in repository audit | Brand asset implementation |
-| DS-009 | Dark semantic status contrast evidence | Values selected under DS-001; measure foreground/background and border against each approved dark surface, including every component state | Dark status component implementation and accessibility review |
+| DS-009 | Dark semantic status contrast evidence | Static proposed text/background and border/surface ratios documented; rendered checks across component states remain open | Dark status component implementation and accessibility review |
 | DS-010 | Root theme bootstrap versus Next.js Cache Components | Preference cookie is selected; root cookie-reading/early-bootstrap mechanism is not approved until dynamic-rendering, cache and CSP impact are verified | Theme bootstrap implementation |
-| DS-011 | Semantic status border tokens and Tailwind class composition | Foreground/background values are specified separately; light/dark border values and utility names require explicit approved mapping | Status component implementation |
+| DS-011 | Semantic status border tokens and Tailwind class composition | Separate light and proposed dark border variables plus distinct Tailwind foreground/background/border utility names are documented; pending owner approval and generated-utility verification | Status component implementation |
 
 A gate may be closed only by recording a decision and evidence in the relevant owning document. A planned package or design value is not installed or implemented merely because it appears in this table.
 
